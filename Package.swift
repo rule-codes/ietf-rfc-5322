@@ -20,12 +20,18 @@ let package = Package(
             name: "RFC 5322 Foundation Integration",
             targets: ["RFC 5322 Foundation Integration"]
         ),
+        .library(
+            name: "RFC 5322 ISO 8601",
+            targets: ["RFC 5322 ISO 8601"]
+        ),
     ],
     traits: [
-        .trait(name: "Coder", description: "Wire coders for RFC 5322 types")
+        .trait(name: "Coder", description: "Wire coders for RFC 5322 types"),
+        .trait(name: "ISO_8601", description: "Conversions between RFC 5322 and ISO 8601 date-times"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/ietf-rfc-1123",
             branch: "main"
@@ -144,6 +150,23 @@ let package = Package(
             dependencies: [
                 .target(name: "RFC 5322"),
                 .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .target(
+            name: "RFC 5322 ISO 8601",
+            dependencies: [
+                .target(name: "RFC 5322"),
+                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "RFC 5322 ISO 8601 Tests",
+            dependencies: [
+                .target(name: "RFC 5322 ISO 8601"),
+                .target(name: "RFC 5322"),
+                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "Time", package: "time"),
             ]
         ),
         .testTarget(

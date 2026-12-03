@@ -1,6 +1,6 @@
 # ietf-rfc-5322
 
-Use this package when you need to read or write the parts of an email message as RFC 5322 defines them: mailboxes, header fields, the Date field, Message-IDs, or a whole message ready to send. Start from `IETF.RFC.`5322`.Message` to build a message, and from `IETF.RFC.`5322`.Mailbox`, `IETF.RFC.`5322`.Header` or `IETF.RFC.`5322`.DateTime` for a single field. For addresses with non-ASCII characters, use swift-rfc-6531. For a subject or display name in non-ASCII text, encode it first with swift-rfc-2047. For a message model that also covers MIME bodies, use swift-email-standard.
+Use this package when you need to read or write the parts of an email message as RFC 5322 defines them: mailboxes, header fields, the Date field, Message-IDs, or a whole message ready to send. Start from `IETF.RFC.`5322`.Message` to build a message, and from `IETF.RFC.`5322`.Mailbox`, `IETF.RFC.`5322`.Header` or `IETF.RFC.`5322`.DateTime` for a single field. For addresses with non-ASCII characters, use swift-rfc-6531. For a subject or display name in non-ASCII text, encode it first with swift-rfc-2047. For a message model that also covers MIME bodies, use email. To convert a date-time to or from `` ISO.`8601`.DateTime ``, add the product `RFC 5322 ISO 8601` with the trait `ISO_8601`.
 
 ## Laws
 
@@ -18,3 +18,4 @@ Use this package when you need to read or write the parts of an email message as
 - There are no leap seconds: days are a uniform 86 400 seconds, so a second of `60` is refused with `invalidSecond` rather than read as the next midnight.
 - `IETF.RFC.`5322`.DateTime.init(_:)` requires the day name and refuses one that doesn't match the date. `IETF.RFC.`5322`.DateTime.Coder` also accepts a date without a day name or seconds. Either way the offset must be a plus or minus sign followed by four digits.
 - With `RFC 5322 Foundation Integration`, every type encodes as its text form and decodes through the same validation.
+- With `ISO_8601`, a conversion keeps the instant and the UTC offset. Converting an `` ISO.`8601`.DateTime `` drops the fraction of a second, because RFC 5322 has whole seconds only. An RFC 5322 offset that is not a whole number of minutes can't become an ISO 8601 offset, so converting it throws.
