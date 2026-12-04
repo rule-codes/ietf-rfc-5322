@@ -70,9 +70,7 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart {
             }
 
             self.storage = .quoted([Byte](bytes))
-        }
-
-        else {
+        } else {
 
             guard first != ASCII.Code.period && last != ASCII.Code.period else {
                 throw Error.leadingOrTrailingDot

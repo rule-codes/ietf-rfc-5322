@@ -235,7 +235,7 @@
                     Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: ","))
                     IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
                 }
-                .mapFailure { (_) -> Failure in .malformed }
+                .mapFailure { _ -> Failure in .malformed }
             }
         }
     }
@@ -269,7 +269,7 @@
                     to: { ($0.first.first, $0.first.second, $0.second) },
                     from: { .init(.init($0.0, $0.1), $0.2) }
                 )
-                .mapFailure { (_) -> Failure in .malformed }
+                .mapFailure { _ -> Failure in .malformed }
             }
         }
     }
@@ -312,7 +312,7 @@
                     to: { ($0.first.first, $0.first.second, $0.second) },
                     from: { .init(.init($0.0, $0.1), $0.2) }
                 )
-                .mapFailure { (_) -> Failure in .malformed }
+                .mapFailure { _ -> Failure in .malformed }
             }
         }
     }
@@ -339,7 +339,7 @@
                     IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
                     Parser::Many(1..., First.Coder.Where { !IETF.RFC.`5322`.Whitespace.Coder<Input, Buffer>.isWhitespace($0) }, rejected: { _ in true })
                 }
-                .mapFailure { (_) -> Failure in .malformed }
+                .mapFailure { _ -> Failure in .malformed }
             }
         }
     }

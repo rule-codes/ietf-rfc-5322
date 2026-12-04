@@ -77,7 +77,7 @@
                     Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: ">"))
                 }
                 .map(to: { ($0.first, $0.second) }, from: { .init($0.0, $0.1) })
-                .mapFailure { (failure) -> Failure in
+                .mapFailure { failure -> Failure in
                     switch failure {
                     case .left(.left(.left(.left))): .expectedOpenAngle
                     case .left(.left(.left(.right))): .expectedAtSign
