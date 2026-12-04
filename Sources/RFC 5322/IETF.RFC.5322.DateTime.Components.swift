@@ -25,7 +25,7 @@ extension IETF.RFC.`5322`.Date {
                 throw Error.monthOutOfRange(month)
             }
 
-            let maxDay = Gregorian.daysInMonths(year: year)[month - 1]
+            let maxDay = Calendar.Gregorian.daysInMonths(year: year)[month - 1]
             guard (1...maxDay).contains(day) else {
                 throw Error.dayOutOfRange(day, month: month, year: year)
             }

@@ -239,23 +239,23 @@ struct `IETF.RFC.5322.DateTime Tests` {
 
     @Test
     func `a month outside 1 through 12 is rejected`() {
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 13, day: 1)
         }
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 0, day: 1)
         }
     }
 
     @Test
     func `a day outside its month is rejected`() {
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 2, day: 30)
         }
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 4, day: 31)
         }
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 0)
         }
     }
@@ -265,27 +265,27 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(throws: Never.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 2, day: 29)
         }
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2023, month: 2, day: 29)
         }
     }
 
     @Test
     func `an hour outside 0 through 23 is rejected`() {
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, hour: 24)
         }
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, hour: -1)
         }
     }
 
     @Test
     func `a minute outside 0 through 59 is rejected`() {
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, minute: 60)
         }
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, minute: -1)
         }
     }
@@ -295,13 +295,13 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(throws: Never.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, second: 59)
         }
-        #expect(throws: Gregorian.DateTime.Error.secondOutOfRange(60)) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.secondOutOfRange(60)) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, second: 60)
         }
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, second: 61)
         }
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, second: -1)
         }
     }
@@ -311,7 +311,7 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(throws: Never.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2100, month: 2, day: 28)
         }
-        #expect(throws: Gregorian.DateTime.Error.self) {
+        #expect(throws: Calendar.Gregorian.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2100, month: 2, day: 29)
         }
     }

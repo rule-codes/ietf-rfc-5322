@@ -46,11 +46,8 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/rule-codes/calendar",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/calendar-gregorian",
-            branch: "main"
+            branch: "main",
+            traits: ["Gregorian"]
         ),
         .package(
             url: "https://github.com/rule-codes/ascii",
@@ -131,7 +128,7 @@ let package = Package(
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar", package: "calendar"),
-                .product(name: "Calendar Gregorian", package: "calendar-gregorian"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
                 .product(name: "RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),

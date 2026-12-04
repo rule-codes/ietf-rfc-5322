@@ -9,11 +9,11 @@ extension IETF.RFC.`5322` {
 
     public struct DateTime: Sendable, Equatable, Hashable, Comparable {
 
-        public let time: Gregorian.DateTime
+        public let time: Calendar.Gregorian.DateTime
 
         public let timezoneOffset: Time.Zone
 
-        public init(time: Gregorian.DateTime, timezoneOffset: Time.Zone = .utc) {
+        public init(time: Calendar.Gregorian.DateTime, timezoneOffset: Time.Zone = .utc) {
             self.time = time
             self.timezoneOffset = timezoneOffset
         }
@@ -169,11 +169,11 @@ extension IETF.RFC.`5322`.DateTime {
 
         let timezoneOffsetSeconds =
             sign
-            * (offsetHours * Gregorian.TimeConstants.secondsPerHour + offsetMinutes
-                * Gregorian.TimeConstants.secondsPerMinute)
+            * (offsetHours * Calendar.Gregorian.TimeConstants.secondsPerHour + offsetMinutes
+                * Calendar.Gregorian.TimeConstants.secondsPerMinute)
 
         let localDateTime: IETF.RFC.`5322`.DateTime
-        do throws(Gregorian.DateTime.Error) {
+        do throws(Calendar.Gregorian.DateTime.Error) {
             localDateTime = try IETF.RFC.`5322`.DateTime(
                 year: year,
                 month: month,
@@ -204,10 +204,10 @@ extension IETF.RFC.`5322`.DateTime: CustomStringConvertible {
     public var description: String {
         let components = self.components
         let offset = abs(timezoneOffsetSeconds)
-        let offsetHours = offset / Gregorian.TimeConstants.secondsPerHour
+        let offsetHours = offset / Calendar.Gregorian.TimeConstants.secondsPerHour
         let offsetMinutes =
-            (offset % Gregorian.TimeConstants.secondsPerHour)
-            / Gregorian.TimeConstants.secondsPerMinute
+            (offset % Calendar.Gregorian.TimeConstants.secondsPerHour)
+            / Calendar.Gregorian.TimeConstants.secondsPerMinute
         let sign = timezoneOffsetSeconds >= 0 ? "+" : "-"
 
         var text = Self.dayNames[components.weekday]
@@ -240,7 +240,7 @@ extension IETF.RFC.`5322`.DateTime: CustomStringConvertible {
 extension IETF.RFC.`5322`.DateTime {
 
     public init(secondsSinceEpoch: Int, timezoneOffsetSeconds: Int = 0) {
-        self.time = Gregorian.DateTime(secondsSinceEpoch: secondsSinceEpoch)
+        self.time = Calendar.Gregorian.DateTime(secondsSinceEpoch: secondsSinceEpoch)
         self.timezoneOffset = Time.Zone(seconds: timezoneOffsetSeconds)
     }
 }
@@ -255,9 +255,9 @@ extension IETF.RFC.`5322`.DateTime {
         minute: Int = 0,
         second: Int = 0,
         timezoneOffsetSeconds: Int = 0
-    ) throws(Gregorian.DateTime.Error) {
+    ) throws(Calendar.Gregorian.DateTime.Error) {
 
-        let local = try Gregorian.DateTime(
+        let local = try Calendar.Gregorian.DateTime(
             year: year,
             month: month,
             day: day,
@@ -307,7 +307,7 @@ extension IETF.RFC.`5322`.DateTime {
 
     public var components: IETF.RFC.`5322`.Date.Components {
 
-        let localTime = Gregorian.DateTime(secondsSinceEpoch: secondsSinceEpoch + timezoneOffsetSeconds)
+        let localTime = Calendar.Gregorian.DateTime(secondsSinceEpoch: secondsSinceEpoch + timezoneOffsetSeconds)
 
         let weekdayNumber: Int
         switch localTime.weekday {
@@ -407,7 +407,7 @@ extension IETF.RFC.`5322`.DateTime {
         hour: Int? = nil,
         minute: Int? = nil,
         second: Int? = nil
-    ) throws(Gregorian.DateTime.Error) -> Self {
+    ) throws(Calendar.Gregorian.DateTime.Error) -> Self {
         let current = components
         return try Self(
             year: year ?? current.year,
