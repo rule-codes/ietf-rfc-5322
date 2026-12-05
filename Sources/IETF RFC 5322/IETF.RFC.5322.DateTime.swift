@@ -9,11 +9,11 @@ extension IETF.RFC.`5322` {
 
     public struct DateTime: Sendable, Equatable, Hashable, Comparable {
 
-        public let time: Calendar.Gregorian.DateTime
+        public let time: Calendar.Gregorian.Moment
 
         public let timezoneOffset: Time.Zone
 
-        public init(time: Calendar.Gregorian.DateTime, timezoneOffset: Time.Zone = .utc) {
+        public init(time: Calendar.Gregorian.Moment, timezoneOffset: Time.Zone = .utc) {
             self.time = time
             self.timezoneOffset = timezoneOffset
         }
@@ -170,8 +170,8 @@ extension IETF.RFC.`5322`.DateTime {
 
         let timezoneOffsetSeconds =
             sign
-            * (offsetHours * Calendar.Gregorian.TimeConstants.secondsPerHour + offsetMinutes
-                * Calendar.Gregorian.TimeConstants.secondsPerMinute)
+            * (offsetHours * Time.Conversion.Seconds.hour + offsetMinutes
+                * Time.Conversion.Seconds.minute)
 
         let localDateTime: IETF.RFC.`5322`.DateTime
         do throws(Calendar.Gregorian.DateTime.Error) {
@@ -205,10 +205,10 @@ extension IETF.RFC.`5322`.DateTime: CustomStringConvertible {
     public var description: String {
         let components = self.components
         let offset = abs(timezoneOffsetSeconds)
-        let offsetHours = offset / Calendar.Gregorian.TimeConstants.secondsPerHour
+        let offsetHours = offset / Time.Conversion.Seconds.hour
         let offsetMinutes =
-            (offset % Calendar.Gregorian.TimeConstants.secondsPerHour)
-            / Calendar.Gregorian.TimeConstants.secondsPerMinute
+            (offset % Time.Conversion.Seconds.hour)
+            / Time.Conversion.Seconds.minute
         let sign = timezoneOffsetSeconds >= 0 ? "+" : "-"
 
         var text = Self.dayNames[components.weekday]
@@ -241,7 +241,7 @@ extension IETF.RFC.`5322`.DateTime: CustomStringConvertible {
 extension IETF.RFC.`5322`.DateTime {
 
     public init<Seconds: BinaryInteger>(secondsSinceEpoch: Seconds, timezoneOffsetSeconds: Seconds = 0) {
-        self.time = Calendar.Gregorian.DateTime(secondsSinceEpoch: Int(secondsSinceEpoch))
+        self.time = Calendar.Gregorian.Moment(secondsSinceEpoch: Int(secondsSinceEpoch))
         self.timezoneOffset = Time.Zone(seconds: Int(timezoneOffsetSeconds))
     }
 }
@@ -256,9 +256,9 @@ extension IETF.RFC.`5322`.DateTime {
         minute: Number = 0,
         second: Number = 0,
         timezoneOffsetSeconds: Number = 0
-    ) throws(Calendar.Gregorian.DateTime.Error) {
+    ) throws(Calendar.Gregorian.Moment.Error) {
 
-        let local = try Calendar.Gregorian.DateTime(
+        let local = try Calendar.Gregorian.Moment(
             year: Int(year),
             month: Int(clamping: month),
             day: Int(clamping: day),
@@ -269,7 +269,7 @@ extension IETF.RFC.`5322`.DateTime {
 
         let offset = Int(timezoneOffsetSeconds)
         self.init(
-            secondsSinceEpoch: Int(local.secondsSinceEpoch - Int128(offset)),
+            secondsSinceEpoch: Int(local.seconds - Int128(offset)),
             timezoneOffsetSeconds: offset
         )
     }
@@ -278,7 +278,7 @@ extension IETF.RFC.`5322`.DateTime {
 extension IETF.RFC.`5322`.DateTime {
 
     public var secondsSinceEpoch: Int {
-        Int(time.secondsSinceEpoch)
+        Int(time.seconds)
     }
 
     public var timezoneOffsetSeconds: Int {
@@ -291,18 +291,18 @@ extension IETF.RFC.`5322`.DateTime {
 
 extension IETF.RFC.`5322`.DateTime {
     public static func < (lhs: Self, rhs: Self) -> Bool {
-        lhs.time.secondsSinceEpoch < rhs.time.secondsSinceEpoch
+        lhs.time.seconds < rhs.time.seconds
     }
 }
 
 extension IETF.RFC.`5322`.DateTime {
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.time.secondsSinceEpoch == rhs.time.secondsSinceEpoch
+        lhs.time.seconds == rhs.time.seconds
     }
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(time.secondsSinceEpoch)
+        hasher.combine(time.seconds)
     }
 }
 
@@ -310,7 +310,7 @@ extension IETF.RFC.`5322`.DateTime {
 
     public var components: IETF.RFC.`5322`.DateTime.Components {
         IETF.RFC.`5322`.DateTime.Components(
-            local: Calendar.Gregorian.DateTime(secondsSinceEpoch: secondsSinceEpoch + timezoneOffsetSeconds)
+            local: Calendar.Gregorian.Moment(secondsSinceEpoch: secondsSinceEpoch + timezoneOffsetSeconds)
         )
     }
 }
@@ -395,7 +395,7 @@ extension IETF.RFC.`5322`.DateTime {
         hour: Number? = nil,
         minute: Number? = nil,
         second: Number? = nil
-    ) throws(Calendar.Gregorian.DateTime.Error) -> Self {
+    ) throws(Calendar.Gregorian.Moment.Error) -> Self {
         let current = components
         return try Self(
             year: year.map { Int($0) } ?? current.year,

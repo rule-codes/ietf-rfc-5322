@@ -129,7 +129,7 @@ let package = Package(
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar", package: "calendar"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
-                .product(name: "RFC 1123", package: "ietf-rfc-1123"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "INCITS 4 1986", package: "incits-4-1986"),

@@ -33,7 +33,7 @@ extension IETF.RFC.`5322`.DateTime {
                 throw Error.monthOutOfRange(month)
             }
 
-            let maxDay = Calendar.Gregorian.daysInMonths(year: year)[month - 1]
+            let maxDay = Calendar.Gregorian.days(in: Calendar.Gregorian.Year(year))[month - 1]
             guard (1...maxDay).contains(day) else {
                 throw Error.dayOutOfRange(day, month: month, year: year)
             }
@@ -68,7 +68,7 @@ extension IETF.RFC.`5322`.DateTime {
 extension IETF.RFC.`5322`.DateTime.Components {
 
     /// The components of a local date-time, with the week day counted from 0 for Sunday
-    init(local: Calendar.Gregorian.DateTime) {
+    init(local: Calendar.Gregorian.Moment) {
         self.year = Int(local.year)
         self.month = Int(local.month)
         self.day = local.day.rawValue
