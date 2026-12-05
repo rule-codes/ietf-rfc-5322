@@ -25,7 +25,7 @@
 
         public init(_ iso8601: ISO.`8601`.DateTime) {
             self.init(
-                secondsSinceEpoch: Int(iso8601.instant.secondsSinceUnixEpoch),
+                secondsSinceEpoch: Int(iso8601.instant.seconds),
                 timezoneOffsetSeconds: iso8601.offset.seconds
             )
         }

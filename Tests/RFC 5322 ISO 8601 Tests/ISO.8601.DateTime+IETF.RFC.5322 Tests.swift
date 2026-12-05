@@ -24,7 +24,7 @@
 
                 let iso = try ISO.`8601`.DateTime(rfc)
 
-                #expect(iso.instant.secondsSinceUnixEpoch == 1_705_324_245)
+                #expect(iso.instant.seconds == 1_705_324_245)
                 #expect(iso.nanoseconds == 0)
                 #expect(iso.offset.seconds == 0)
             }
@@ -38,7 +38,7 @@
 
                 let iso = try ISO.`8601`.DateTime(rfc)
 
-                #expect(iso.instant.secondsSinceUnixEpoch == 1_705_324_245)
+                #expect(iso.instant.seconds == 1_705_324_245)
                 #expect(iso.offset.seconds == 3600)
             }
 
@@ -157,7 +157,7 @@
                     #expect(rfc.secondsSinceEpoch == epoch)
 
                     let isoRestored = try ISO.`8601`.DateTime(rfc)
-                    #expect(Int(isoRestored.instant.secondsSinceUnixEpoch) == epoch)
+                    #expect(Int(isoRestored.instant.seconds) == epoch)
                 }
             }
 

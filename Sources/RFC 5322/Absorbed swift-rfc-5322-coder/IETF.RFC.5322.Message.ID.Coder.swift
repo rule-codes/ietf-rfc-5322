@@ -70,11 +70,11 @@
                     & Serializing<([Byte], [Byte]), Buffer, Failure>
             {
                 Coder::Coder(Input.self, Buffer.self) {
-                    Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: "<"))
-                    Parser::Many(1..., First.Coder.Where { $0.bitPattern != 0x40 && $0.bitPattern != 0x3E }, rejected: { _ in true })
-                    Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: "@"))
-                    Parser::Many(1..., First.Coder.Where { $0.bitPattern != 0x3E }, rejected: { _ in true })
-                    Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: ">"))
+                    Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "<"))
+                    Parser.Many(1..., Parser.First.Coder.Where { $0.bitPattern != 0x40 && $0.bitPattern != 0x3E }, rejected: { _ in true })
+                    Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: "@"))
+                    Parser.Many(1..., Parser.First.Coder.Where { $0.bitPattern != 0x3E }, rejected: { _ in true })
+                    Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ">"))
                 }
                 .map(to: { ($0.first, $0.second) }, from: { .init($0.0, $0.1) })
                 .mapFailure { (failure) -> Failure in

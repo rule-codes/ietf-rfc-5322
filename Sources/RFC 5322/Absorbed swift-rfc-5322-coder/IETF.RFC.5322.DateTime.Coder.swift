@@ -231,8 +231,8 @@
                     & Serializing<[Byte], Buffer, Failure>
             {
                 Coder::Coder(Input.self, Buffer.self) {
-                    Parser::Many(3...3, First.Coder.Where(IETF.RFC.`5322`.DateTime.Fields.isLetter), rejected: { _ in true })
-                    Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: ","))
+                    Parser.Many(3...3, Parser.First.Coder.Where(IETF.RFC.`5322`.DateTime.Fields.isLetter), rejected: { _ in true })
+                    Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ","))
                     IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
                 }
                 .mapFailure { (_) -> Failure in .malformed }
@@ -261,7 +261,7 @@
                 Coder::Coder(Input.self, Buffer.self) {
                     ASCII.Decimal.Coder<Input, Buffer, Int>()
                     IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
-                    Parser::Many(3...3, First.Coder.Where(IETF.RFC.`5322`.DateTime.Fields.isLetter), rejected: { _ in true })
+                    Parser.Many(3...3, Parser.First.Coder.Where(IETF.RFC.`5322`.DateTime.Fields.isLetter), rejected: { _ in true })
                     IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
                     ASCII.Decimal.Coder<Input, Buffer, Int>()
                 }
@@ -295,11 +295,11 @@
                 Coder::Coder(Input.self, Buffer.self) {
                     IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
                     ASCII.Decimal.Coder<Input, Buffer, Int>()
-                    Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: ":"))
+                    Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ":"))
                     ASCII.Decimal.Coder<Input, Buffer, Int>()
-                    Parser::Optionally(
+                    Parser.Optionally(
                         Coder::Coder(Input.self, Buffer.self) {
-                            Coder::ConsumingLiteral<Input, Buffer>([Byte](utf8: ":"))
+                            Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ":"))
                             ASCII.Decimal.Coder<Input, Buffer, Int>()
                         },
                         rejected: { failure in
@@ -337,7 +337,7 @@
             {
                 Coder::Coder(Input.self, Buffer.self) {
                     IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
-                    Parser::Many(1..., First.Coder.Where { !IETF.RFC.`5322`.Whitespace.Coder<Input, Buffer>.isWhitespace($0) }, rejected: { _ in true })
+                    Parser.Many(1..., Parser.First.Coder.Where { !IETF.RFC.`5322`.Whitespace.Coder<Input, Buffer>.isWhitespace($0) }, rejected: { _ in true })
                 }
                 .mapFailure { (_) -> Failure in .malformed }
             }
