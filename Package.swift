@@ -13,16 +13,16 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 5322",
-            targets: ["RFC 5322"]
+            name: "IETF RFC 5322",
+            targets: ["IETF RFC 5322"]
         ),
         .library(
-            name: "RFC 5322 Foundation Integration",
-            targets: ["RFC 5322 Foundation Integration"]
+            name: "IETF RFC 5322 Foundation Integration",
+            targets: ["IETF RFC 5322 Foundation Integration"]
         ),
         .library(
-            name: "RFC 5322 ISO 8601",
-            targets: ["RFC 5322 ISO 8601"]
+            name: "IETF RFC 5322 ISO 8601",
+            targets: ["IETF RFC 5322 ISO 8601"]
         ),
     ],
     traits: [
@@ -122,7 +122,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 5322",
+            name: "IETF RFC 5322",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
@@ -143,40 +143,40 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 5322 Foundation Integration",
+            name: "IETF RFC 5322 Foundation Integration",
             dependencies: [
-                .target(name: "RFC 5322"),
+                .target(name: "IETF RFC 5322"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
         .target(
-            name: "RFC 5322 ISO 8601",
+            name: "IETF RFC 5322 ISO 8601",
             dependencies: [
-                .target(name: "RFC 5322"),
+                .target(name: "IETF RFC 5322"),
                 .product(name: "ISO 8601", package: "iso-8601"),
                 .product(name: "Time", package: "time"),
             ]
         ),
         .testTarget(
-            name: "RFC 5322 ISO 8601 Tests",
+            name: "IETF RFC 5322 ISO 8601 Tests",
             dependencies: [
-                .target(name: "RFC 5322 ISO 8601"),
-                .target(name: "RFC 5322"),
+                .target(name: "IETF RFC 5322 ISO 8601"),
+                .target(name: "IETF RFC 5322"),
                 .product(name: "ISO 8601", package: "iso-8601"),
                 .product(name: "Time", package: "time"),
             ]
         ),
         .testTarget(
-            name: "RFC 5322 Foundation Integration Tests",
+            name: "IETF RFC 5322 Foundation Integration Tests",
             dependencies: [
-                .target(name: "RFC 5322"),
-                .target(name: "RFC 5322 Foundation Integration"),
+                .target(name: "IETF RFC 5322"),
+                .target(name: "IETF RFC 5322 Foundation Integration"),
             ]
         ),
         .testTarget(
-            name: "RFC 5322 Tests",
+            name: "IETF RFC 5322 Tests",
             dependencies: [
-                .target(name: "RFC 5322"),
+                .target(name: "IETF RFC 5322"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),

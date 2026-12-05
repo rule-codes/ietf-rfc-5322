@@ -1,0 +1,11 @@
+#if Coder
+
+    extension IETF.RFC.`5322`.Message.ID.Parts {
+
+        public enum Error: Swift::Error, Equatable {
+            case expectedOpenAngle
+            case expectedAtSign
+            case expectedCloseAngle
+        }
+    }
+#endif
