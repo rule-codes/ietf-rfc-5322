@@ -4,6 +4,8 @@
     public import Byte
     public import Coder
     public import Cursor
+    import Repetition
+    import Cardinal
     import Either
     import Pair
     import Parser
@@ -21,16 +23,20 @@
 
         public typealias Failure = IETF.RFC.`5322`.DateTime.Fields.Date.Error
 
-        @Coder::Builder<Input, Buffer>
+        @Coder::Coder.Builder<Input, Buffer>
         public var body:
             some Coding
                 & Parsing<Input, (Int, [Byte], Int), Failure>
                 & Serializing<(Int, [Byte], Int), Buffer, Failure>
         {
-            Coder::Coder(Input.self, Buffer.self) {
+            Coder::Coder.Witness(Input.self, Buffer.self) {
                 ASCII.Decimal.Coder<Input, Buffer, Int>()
                 IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
-                Parser.Many(3...3, Parser.First.Coder.Where(IETF.RFC.`5322`.DateTime.Fields.isLetter), rejected: { _ in true })
+                Repetition(3...3, operation: Coder::Coder.First.Where(IETF.RFC.`5322`.DateTime.Fields.isLetter))
+                    .coder(
+                        rejected: { _ in true },
+                        failure: { _ in .right(.predicateFailed(expected: "repetition")) }
+                    )
                 IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
                 ASCII.Decimal.Coder<Input, Buffer, Int>()
             }

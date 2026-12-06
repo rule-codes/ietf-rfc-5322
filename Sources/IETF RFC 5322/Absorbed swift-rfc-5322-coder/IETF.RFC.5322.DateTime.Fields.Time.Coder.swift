@@ -21,20 +21,20 @@
 
         public typealias Failure = IETF.RFC.`5322`.DateTime.Fields.Time.Error
 
-        @Coder::Builder<Input, Buffer>
+        @Coder::Coder.Builder<Input, Buffer>
         public var body:
             some Coding
                 & Parsing<Input, (Int, Int, Int?), Failure>
                 & Serializing<(Int, Int, Int?), Buffer, Failure>
         {
-            Coder::Coder(Input.self, Buffer.self) {
+            Coder::Coder.Witness(Input.self, Buffer.self) {
                 IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
                 ASCII.Decimal.Coder<Input, Buffer, Int>()
-                Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ":"))
+                Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ":"))
                 ASCII.Decimal.Coder<Input, Buffer, Int>()
-                Parser.Optionally(
-                    Coder::Coder(Input.self, Buffer.self) {
-                        Parser.First.Coder.Literal<Input, Buffer>([Byte](utf8: ":"))
+                Coder::Coder.Choice.Optional(
+                    Coder::Coder.Witness(Input.self, Buffer.self) {
+                        Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ":"))
                         ASCII.Decimal.Coder<Input, Buffer, Int>()
                     },
                     rejected: { failure in
