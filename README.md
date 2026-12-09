@@ -1,6 +1,6 @@
 # ietf-rfc-5322
 
-Use this package when you need to read or write the parts of an email message as RFC 5322 defines them: mailboxes, header fields, the Date field, Message-IDs, or a whole message ready to send. Start from `IETF.RFC.`5322`.Message` to build a message, and from `IETF.RFC.`5322`.Mailbox`, `IETF.RFC.`5322`.Header` or `IETF.RFC.`5322`.DateTime` for a single field. For addresses with non-ASCII characters, use swift-rfc-6531. For a subject or display name in non-ASCII text, encode it first with swift-rfc-2047. For a message model that also covers MIME bodies, use email. To convert a date-time to or from `` ISO.`8601`.DateTime ``, add the product `IETF RFC 5322 ISO 8601` with the trait `ISO_8601`.
+Use this package when you need to read or write the parts of an email message as RFC 5322 defines them: mailboxes, header fields, the Date field, Message-IDs, or a whole message ready to send. Start from `IETF.RFC.`5322`.Message` to build a message, and from `IETF.RFC.`5322`.Mailbox`, `IETF.RFC.`5322`.Header` or `IETF.RFC.`5322`.DateTime` for a single field. For addresses with non-ASCII characters, use ietf-rfc-6531. For a subject or display name in non-ASCII text, encode it first with ietf-rfc-2047. For a message model that also covers MIME bodies, use email. To convert a date-time to or from `` ISO.`8601`.DateTime ``, add the product `IETF RFC 5322 ISO 8601` with the trait `ISO_8601`.
 
 ## Laws
 
