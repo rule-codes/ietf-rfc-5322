@@ -2,6 +2,6 @@
 
     extension IETF.RFC.`5322`.DateTime.Fields {
 
-        public enum Time {}
+        @frozen public enum Time {}
     }
 #endif

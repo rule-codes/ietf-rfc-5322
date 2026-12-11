@@ -6,7 +6,7 @@
     import Serializer
 
     extension IETF.RFC.`5322`.Whitespace {
-        public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
             public let canonical: [Byte]
 
             public init(canonical: [Byte] = []) {

@@ -5,7 +5,7 @@ import INCITS_4_1986
 
 extension IETF.RFC.`5322`.Message {
 
-    public struct ID: Hashable, Sendable {
+    @frozen public struct ID: Hashable, Sendable {
 
         package let value: [Byte]
 

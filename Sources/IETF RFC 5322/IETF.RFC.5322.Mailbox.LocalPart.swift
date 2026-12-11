@@ -4,7 +4,7 @@ import INCITS_4_1986
 
 extension IETF.RFC.`5322`.Mailbox {
 
-    public struct LocalPart: Hashable, Sendable {
+    @frozen public struct LocalPart: Hashable, Sendable {
         package let storage: Storage
     }
 }

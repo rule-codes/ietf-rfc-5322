@@ -12,7 +12,7 @@
 
     extension IETF.RFC.`5322`.Message.ID.Parts {
 
-        public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
+        @frozen public struct Coder<Input: Cursor.`Protocol`<Byte, Never>, Buffer: RangeReplaceableCollection<Byte>>: Coding {
 
             public init() {}
         }

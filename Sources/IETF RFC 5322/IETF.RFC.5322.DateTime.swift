@@ -7,7 +7,7 @@ public import Time
 
 extension IETF.RFC.`5322` {
 
-    public struct DateTime: Sendable, Equatable, Hashable, Comparable {
+    @frozen public struct DateTime: Sendable, Equatable, Hashable, Comparable {
 
         public let time: Calendar.Gregorian.Moment
 
@@ -338,7 +338,6 @@ extension IETF.RFC.`5322`.DateTime {
         addingSeconds(-Int(seconds))
     }
 
-    /// The time from this date-time to `other`, negative when `other` is earlier
     public func duration(to other: Self) -> Swift.Duration {
         .seconds(other.secondsSinceEpoch - secondsSinceEpoch)
     }

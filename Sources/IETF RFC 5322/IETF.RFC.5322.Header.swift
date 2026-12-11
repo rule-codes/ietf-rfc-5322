@@ -4,7 +4,7 @@ import INCITS_4_1986
 
 extension IETF.RFC.`5322` {
 
-    public struct Header: Hashable, Sendable {
+    @frozen public struct Header: Hashable, Sendable {
 
         public let name: Header.Name
 
@@ -86,6 +86,7 @@ extension Array where Element == IETF.RFC.`5322`.Header {
     }
 }
 
+// swift-format-ignore: AvoidRetroactiveConformances
 extension Array: @retroactive ExpressibleByDictionaryLiteral where Element == IETF.RFC.`5322`.Header {
 
     public init(dictionaryLiteral elements: (IETF.RFC.`5322`.Header.Name, IETF.RFC.`5322`.Header.Value)...) {

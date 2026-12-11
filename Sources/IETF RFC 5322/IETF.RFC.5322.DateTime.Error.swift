@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.DateTime {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
         case invalidFormat(String)
         case invalidDayName(String)
         case invalidDay(String)

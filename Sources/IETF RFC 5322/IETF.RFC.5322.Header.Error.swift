@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Header {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case invalidFormat(String, reason: String)
 

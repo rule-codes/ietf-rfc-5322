@@ -3,7 +3,7 @@
 
     extension IETF.RFC.`5322`.DateTime {
 
-        public enum Fields {}
+        @frozen public enum Fields {}
     }
 
     extension IETF.RFC.`5322`.DateTime.Fields {

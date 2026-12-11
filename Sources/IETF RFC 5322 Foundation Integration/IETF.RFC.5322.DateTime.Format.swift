@@ -5,7 +5,7 @@
 
     extension IETF.RFC.`5322`.DateTime {
 
-        public struct Format: Sendable {
+        @frozen public struct Format: Sendable {
 
             public let timezoneOffsetSeconds: Int
 

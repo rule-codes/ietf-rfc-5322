@@ -4,7 +4,7 @@ import INCITS_4_1986
 
 extension IETF.RFC.`5322`.Header {
 
-    public struct Name: Sendable {
+    @frozen public struct Name: Sendable {
 
         public let rawValue: String
 
@@ -35,8 +35,6 @@ extension IETF.RFC.`5322`.Header.Name: Hashable {
 
 extension IETF.RFC.`5322`.Header.Name {
 
-    /// The name in lower case, as names compare without regard to case
-    /// (RFC 5322, Section 1.2.2)
     var folded: String {
         rawValue.lowercased()
     }

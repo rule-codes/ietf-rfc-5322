@@ -1,6 +1,6 @@
 #if Coder
 
     extension IETF.RFC.`5322` {
-        public enum Whitespace {}
+        @frozen public enum Whitespace {}
     }
 #endif

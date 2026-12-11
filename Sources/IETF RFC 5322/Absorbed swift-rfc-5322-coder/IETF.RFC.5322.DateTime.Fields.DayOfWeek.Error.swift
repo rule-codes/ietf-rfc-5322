@@ -2,7 +2,7 @@
 
     extension IETF.RFC.`5322`.DateTime.Fields.DayOfWeek {
 
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
             case malformed
         }
     }

@@ -3,7 +3,7 @@ public import Byte
 import INCITS_4_1986
 
 extension IETF.RFC.`5322`.Header {
-    public struct Value: Sendable, Hashable {
+    @frozen public struct Value: Sendable, Hashable {
         public let rawValue: String
 
         init(

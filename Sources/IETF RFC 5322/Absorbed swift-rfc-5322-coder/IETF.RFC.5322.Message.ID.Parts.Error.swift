@@ -2,7 +2,7 @@
 
     extension IETF.RFC.`5322`.Message.ID.Parts {
 
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
             case expectedOpenAngle
             case expectedAtSign
             case expectedCloseAngle

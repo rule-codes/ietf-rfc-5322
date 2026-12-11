@@ -3,7 +3,7 @@ import Calendar_Gregorian
 
 extension IETF.RFC.`5322`.DateTime {
 
-    public struct Components: Sendable, Equatable {
+    @frozen public struct Components: Sendable, Equatable {
         public let year: Int
         public let month: Int
         public let day: Int
@@ -67,7 +67,6 @@ extension IETF.RFC.`5322`.DateTime {
 
 extension IETF.RFC.`5322`.DateTime.Components {
 
-    /// The components of a local date-time, with the week day counted from 0 for Sunday
     init(local: Calendar.Gregorian.Moment) {
         self.year = Int(local.year)
         self.month = Int(local.month)
