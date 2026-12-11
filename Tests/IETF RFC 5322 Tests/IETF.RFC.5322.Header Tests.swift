@@ -86,14 +86,14 @@ struct `IETF.RFC.5322.Header Tests` {
 
     @Test
     func `a header list looks up a value by name`() throws {
-        let headers: [IETF.RFC.`5322`.Header] = try [.subject: .init("text/plain")]
+        let headers: IETF.RFC.`5322`.Headers = try [.subject: .init("text/plain")]
         #expect(headers[.subject]?.rawValue == "text/plain")
         #expect(headers[.from] == nil)
     }
 
     @Test
     func `a header list sets a value by name`() throws {
-        var headers = [IETF.RFC.`5322`.Header]()
+        var headers = IETF.RFC.`5322`.Headers()
         headers[.subject] = try .init("text/html")
         #expect(headers.count == 1)
         #expect(headers[0].name == .subject)
@@ -102,7 +102,7 @@ struct `IETF.RFC.5322.Header Tests` {
 
     @Test
     func `setting a value replaces every header of that name`() throws {
-        var headers: [IETF.RFC.`5322`.Header] = try [
+        var headers: IETF.RFC.`5322`.Headers = try [
             .received: .init("server1"),
             .received: .init("server2"),
         ]
@@ -113,14 +113,14 @@ struct `IETF.RFC.5322.Header Tests` {
 
     @Test
     func `setting nil removes the header`() throws {
-        var headers: [IETF.RFC.`5322`.Header] = try [.subject: .init("text/plain")]
+        var headers: IETF.RFC.`5322`.Headers = try [.subject: .init("text/plain")]
         headers[.subject] = nil
         #expect(headers.isEmpty)
     }
 
     @Test
     func `a header list collects every header of a name`() throws {
-        let headers: [IETF.RFC.`5322`.Header] = try [
+        let headers: IETF.RFC.`5322`.Headers = try [
             .received: .init("server1"),
             .received: .init("server2"),
             .subject: .init("text/plain"),
@@ -134,7 +134,7 @@ struct `IETF.RFC.5322.Header Tests` {
 
     @Test
     func `a header list collects every value of a name`() throws {
-        let headers: [IETF.RFC.`5322`.Header] = try [
+        let headers: IETF.RFC.`5322`.Headers = try [
             .received: .init("server1"),
             .received: .init("server2"),
         ]
@@ -146,7 +146,7 @@ struct `IETF.RFC.5322.Header Tests` {
 
     @Test
     func `a header list builds from a dictionary literal`() throws {
-        let headers: [IETF.RFC.`5322`.Header] = try [
+        let headers: IETF.RFC.`5322`.Headers = try [
             .from: .init("sender@example.com"),
             .to: .init("recipient@example.com"),
             .subject: .init("Test"),

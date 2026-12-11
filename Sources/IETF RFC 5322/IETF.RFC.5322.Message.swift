@@ -22,7 +22,7 @@ extension IETF.RFC.`5322` {
 
         public let body: [Byte]
 
-        public let additionalHeaders: [Header]
+        public let additionalHeaders: Headers
 
         // swift-linter:disable:next raw concept
         // REASON: the MIME-Version field body of RFC 2045, Section 4 ("1.0"), not a software version; RFC 2045 is above this package.
@@ -38,7 +38,7 @@ extension IETF.RFC.`5322` {
             subject: String,
             messageId: Message.ID,
             body: [Byte],
-            additionalHeaders: [Header] = [],
+            additionalHeaders: Headers = [],
             // swift-linter:disable:next raw concept
             // REASON: the MIME-Version field body of RFC 2045, Section 4 ("1.0"), not a software version; RFC 2045 is above this package.
             mimeVersion: String = "1.0"

@@ -62,34 +62,3 @@ extension IETF.RFC.`5322`.Header: CustomStringConvertible {
         "\(name.description): \(value.description)"
     }
 }
-
-extension Array where Element == IETF.RFC.`5322`.Header {
-
-    public subscript(name: IETF.RFC.`5322`.Header.Name) -> IETF.RFC.`5322`.Header.Value? {
-        get {
-            first(where: { $0.name == name })?.value
-        }
-        set {
-            removeAll(where: { $0.name == name })
-            if let newValue {
-                append(IETF.RFC.`5322`.Header(name: name, value: newValue))
-            }
-        }
-    }
-
-    public func all(_ name: IETF.RFC.`5322`.Header.Name) -> [IETF.RFC.`5322`.Header] {
-        filter { $0.name == name }
-    }
-
-    public func values(for name: IETF.RFC.`5322`.Header.Name) -> [IETF.RFC.`5322`.Header.Value] {
-        filter { $0.name == name }.map({ $0.value })
-    }
-}
-
-// swift-format-ignore: AvoidRetroactiveConformances
-extension Array: @retroactive ExpressibleByDictionaryLiteral where Element == IETF.RFC.`5322`.Header {
-
-    public init(dictionaryLiteral elements: (IETF.RFC.`5322`.Header.Name, IETF.RFC.`5322`.Header.Value)...) {
-        self = elements.map { IETF.RFC.`5322`.Header(name: $0.0, value: $0.1) }
-    }
-}
