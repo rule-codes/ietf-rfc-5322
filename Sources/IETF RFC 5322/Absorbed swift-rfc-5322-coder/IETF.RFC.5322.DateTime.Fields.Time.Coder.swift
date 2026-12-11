@@ -28,7 +28,7 @@
                 & Serializing<(Int, Int, Int?), Buffer, Failure>
         {
             Coder::Coder.Witness(Input.self, Buffer.self) {
-                IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
+                IETF.RFC.`5322`.Whitespace.Coder(canonical: [Byte](utf8: " "))
                 ASCII.Decimal.Coder<Input, Buffer, Int>()
                 Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ":"))
                 ASCII.Decimal.Coder<Input, Buffer, Int>()

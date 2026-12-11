@@ -31,13 +31,13 @@
         {
             Coder::Coder.Witness(Input.self, Buffer.self) {
                 ASCII.Decimal.Coder<Input, Buffer, Int>()
-                IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
+                IETF.RFC.`5322`.Whitespace.Coder(canonical: [Byte](utf8: " "))
                 Repetition(3...3, operation: Coder::Coder.First.Where(IETF.RFC.`5322`.DateTime.Fields.isLetter))
                     .coder(
                         rejected: { _ in true },
                         failure: { _ in .right(.predicateFailed(expected: "repetition")) }
                     )
-                IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
+                IETF.RFC.`5322`.Whitespace.Coder(canonical: [Byte](utf8: " "))
                 ASCII.Decimal.Coder<Input, Buffer, Int>()
             }
             .map(

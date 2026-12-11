@@ -36,7 +36,7 @@
                         failure: { _ in .right(.predicateFailed(expected: "repetition")) }
                     )
                 Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ","))
-                IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
+                IETF.RFC.`5322`.Whitespace.Coder(canonical: [Byte](utf8: " "))
             }
             .mapFailure { _ -> Failure in .malformed }
         }

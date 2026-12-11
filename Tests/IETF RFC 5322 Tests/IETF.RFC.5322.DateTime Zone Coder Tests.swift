@@ -18,7 +18,7 @@
 
             @Test
             func `a negative zone keeps its sign`() throws {
-                var input: ArraySlice<Byte> = "Tue, 15 Nov 1994 08:12:31 -0130"
+                var input = [Byte](utf8: "Tue, 15 Nov 1994 08:12:31 -0130")[...]
                 #expect(try IETF.RFC.`5322`.DateTime.coder.parse(&input).timezoneOffsetSeconds == -5400)
             }
         }

@@ -19,7 +19,7 @@
 
         @Test
         func `parses a full date-time and stops after the zone`() throws {
-            var input: ArraySlice<Byte> = "Tue, 15 Nov 1994 08:12:31 +0000\r\nNext"
+            var input = [Byte](utf8: "Tue, 15 Nov 1994 08:12:31 +0000\r\nNext")[...]
             let date = try IETF.RFC.`5322`.DateTime.coder.parse(&input)
             #expect(date.components.year == 1994)
             #expect(date.components.month == 11)
@@ -33,7 +33,7 @@
 
         @Test
         func `accepts a missing day of week and seconds`() throws {
-            var input: ArraySlice<Byte> = "15 Nov 1994 08:12 +0200"
+            var input = [Byte](utf8: "15 Nov 1994 08:12 +0200")[...]
             let date = try IETF.RFC.`5322`.DateTime.coder.parse(&input)
             #expect(date.components.second == 0)
             #expect(date.timezoneOffsetSeconds == 7200)
@@ -41,7 +41,7 @@
 
         @Test
         func `rejects a mismatching day of week and restores the cursor`() {
-            var input: ArraySlice<Byte> = "Mon, 15 Nov 1994 08:12:31 +0000"
+            var input = [Byte](utf8: "Mon, 15 Nov 1994 08:12:31 +0000")[...]
             #expect(throws: IETF.RFC.`5322`.DateTime.Error.weekdayMismatch(expected: "Mon", actual: "Tue")) {
                 try IETF.RFC.`5322`.DateTime.coder.parse(&input)
             }
@@ -50,7 +50,7 @@
 
         @Test
         func `rejects a malformed time`() {
-            var input: ArraySlice<Byte> = "15 Nov 1994 08-12 +0000"
+            var input = [Byte](utf8: "15 Nov 1994 08-12 +0000")[...]
             #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
                 try IETF.RFC.`5322`.DateTime.coder.parse(&input)
             }
@@ -68,7 +68,7 @@
 
         @Test
         func `parses an angle-addressed identifier`() throws {
-            var input: ArraySlice<Byte> = "<abc.123@example.com> rest"
+            var input = [Byte](utf8: "<abc.123@example.com> rest")[...]
             let id = try IETF.RFC.`5322`.Message.ID.coder.parse(&input)
             #expect(id.description == "<abc.123@example.com>")
             #expect(input.first == Byte(bitPattern: 0x20))
@@ -76,7 +76,7 @@
 
         @Test
         func `rejects a missing at sign`() {
-            var input: ArraySlice<Byte> = "<abc>"
+            var input = [Byte](utf8: "<abc>")[...]
             #expect(throws: IETF.RFC.`5322`.Message.ID.Error.self) {
                 try IETF.RFC.`5322`.Message.ID.coder.parse(&input)
             }

@@ -30,7 +30,7 @@
                 & Serializing<[Byte], Buffer, Failure>
         {
             Coder::Coder.Witness(Input.self, Buffer.self) {
-                IETF.RFC.`5322`.Whitespace.Coder(canonical: " ")
+                IETF.RFC.`5322`.Whitespace.Coder(canonical: [Byte](utf8: " "))
                 Repetition(1..., operation: Coder::Coder.First.Where { !IETF.RFC.`5322`.Whitespace.Coder<Input, Buffer>.isWhitespace($0) })
                     .coder(
                         rejected: { _ in true },

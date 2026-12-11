@@ -12,45 +12,45 @@
 
         @Test
         func `parses a bare address and stops at the list separator`() throws {
-            var input: ArraySlice<Byte> = "alice@example.com, bob@example.com"
+            var input = [Byte](utf8: "alice@example.com, bob@example.com")[...]
             let mailbox = try IETF.RFC.`5322`.Mailbox.coder.parse(&input)
             #expect(mailbox.address == "alice@example.com")
             #expect(mailbox.displayName == nil)
-            #expect(input == ", bob@example.com")
+            #expect(input == [Byte](utf8: ", bob@example.com")[...])
         }
 
         @Test
         func `parses a quoted display name containing a comma`() throws {
-            var input: ArraySlice<Byte> = "\"Doe, John\" <john@example.com>\r\n"
+            var input = [Byte](utf8: "\"Doe, John\" <john@example.com>\r\n")[...]
             let mailbox = try IETF.RFC.`5322`.Mailbox.coder.parse(&input)
             #expect(mailbox.displayName == "Doe, John")
             #expect(mailbox.address == "john@example.com")
-            #expect(input == "\r\n")
+            #expect(input == [Byte](utf8: "\r\n")[...])
         }
 
         @Test
         func `rejects an address without an at sign and restores the cursor`() {
-            var input: ArraySlice<Byte> = "john.example.com"
+            var input = [Byte](utf8: "john.example.com")[...]
             #expect(throws: IETF.RFC.`5322`.Mailbox.Error.missingAtSign) {
                 try IETF.RFC.`5322`.Mailbox.coder.parse(&input)
             }
-            #expect(input == "john.example.com")
+            #expect(input == [Byte](utf8: "john.example.com")[...])
         }
 
         @Test
         func `a local part stops at the at sign`() throws {
-            var input: ArraySlice<Byte> = "john.doe@example.com"
+            var input = [Byte](utf8: "john.doe@example.com")[...]
             let localPart = try IETF.RFC.`5322`.Mailbox.LocalPart.coder.parse(&input)
             #expect(localPart.description == "john.doe")
-            #expect(input == "@example.com")
+            #expect(input == [Byte](utf8: "@example.com")[...])
         }
 
         @Test
         func `a quoted local part keeps its quotes`() throws {
-            var input: ArraySlice<Byte> = "\"john doe\"@example.com"
+            var input = [Byte](utf8: "\"john doe\"@example.com")[...]
             let localPart = try IETF.RFC.`5322`.Mailbox.LocalPart.coder.parse(&input)
             #expect(localPart.description == "\"john doe\"")
-            #expect(input == "@example.com")
+            #expect(input == [Byte](utf8: "@example.com")[...])
         }
 
         @Test

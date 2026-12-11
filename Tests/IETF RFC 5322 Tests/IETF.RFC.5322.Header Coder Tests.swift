@@ -12,36 +12,36 @@
 
         @Test
         func `parses a header line and stops at the line break`() throws {
-            var input: ArraySlice<Byte> = "Subject: Hello World\r\nX-Next: 1"
+            var input = [Byte](utf8: "Subject: Hello World\r\nX-Next: 1")[...]
             let header = try IETF.RFC.`5322`.Header.coder.parse(&input)
             #expect(header.name == .subject)
             #expect(header.value == "Hello World")
-            #expect(input == "\r\nX-Next: 1")
+            #expect(input == [Byte](utf8: "\r\nX-Next: 1")[...])
         }
 
         @Test
         func `unfolds a folded field body`() throws {
-            var input: ArraySlice<Byte> = "Subject: Hello\r\n World\r\n"
+            var input = [Byte](utf8: "Subject: Hello\r\n World\r\n")[...]
             let header = try IETF.RFC.`5322`.Header.coder.parse(&input)
             #expect(header.value == "Hello World")
-            #expect(input == "\r\n")
+            #expect(input == [Byte](utf8: "\r\n")[...])
         }
 
         @Test
         func `rejects a line without a colon and restores the cursor`() {
-            var input: ArraySlice<Byte> = "Subject Hello\r\n"
+            var input = [Byte](utf8: "Subject Hello\r\n")[...]
             #expect(throws: IETF.RFC.`5322`.Header.Error.self) {
                 try IETF.RFC.`5322`.Header.coder.parse(&input)
             }
-            #expect(input == "Subject Hello\r\n")
+            #expect(input == [Byte](utf8: "Subject Hello\r\n")[...])
         }
 
         @Test
         func `a header name stops before the colon`() throws {
-            var input: ArraySlice<Byte> = "Content-Type: text/plain"
+            var input = [Byte](utf8: "Content-Type: text/plain")[...]
             let name = try IETF.RFC.`5322`.Header.Name.coder.parse(&input)
             #expect(name.rawValue == "Content-Type")
-            #expect(input == ": text/plain")
+            #expect(input == [Byte](utf8: ": text/plain")[...])
         }
 
         @Test
