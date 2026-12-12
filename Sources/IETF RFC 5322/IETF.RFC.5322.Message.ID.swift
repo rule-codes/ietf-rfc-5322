@@ -26,18 +26,19 @@ extension IETF.RFC.`5322`.Message.ID {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(validating: [Byte](bytes))
+    }
 
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var built: [ASCII.Code] = []
-            built.reserveCapacity(bytes.count)
-            for byte in bytes {
-                built.append(try ASCII.Code(byte))
+    private init(validating bytes: [Byte]) throws(Error) {
+
+        for byte in bytes {
+            do throws(ASCII.Code.Error) {
+                _ = try ASCII.Code(byte)
+            } catch {
+                throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
             }
-            codes = built
-        } catch {
-            throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
         }
+        let codes = bytes.lazy.map { ASCII.Code(unchecked: $0) }
         let count = codes.count
 
         var hasAtSign = false
@@ -56,6 +57,7 @@ extension IETF.RFC.`5322`.Message.ID {
             && codes.last == ASCII.Code.gt
 
         var result = [Byte]()
+        result.reserveCapacity(count)
 
         for (index, code) in codes.enumerated() {
 

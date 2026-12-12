@@ -20,18 +20,19 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(validating: [Byte](bytes))
+    }
 
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var built: [ASCII.Code] = []
-            built.reserveCapacity(bytes.count)
-            for byte in bytes {
-                built.append(try ASCII.Code(byte))
+    private init(validating bytes: [Byte]) throws(Error) {
+
+        for byte in bytes {
+            do throws(ASCII.Code.Error) {
+                _ = try ASCII.Code(byte)
+            } catch {
+                throw Error.nonASCIICharacters
             }
-            codes = built
-        } catch {
-            throw Error.nonASCIICharacters
         }
+        let codes = bytes.lazy.map { ASCII.Code(unchecked: $0) }
         let count = codes.count
 
         guard count <= IETF.RFC.`5322`.Mailbox.Limits.maxLength else {
@@ -67,7 +68,7 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart {
                 throw Error.invalidQuotedString
             }
 
-            self.storage = .quoted([Byte](bytes))
+            self.storage = .quoted(bytes)
         } else {
 
             guard first != ASCII.Code.period && last != ASCII.Code.period else {
@@ -87,7 +88,7 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart {
                 }
             }
 
-            self.storage = .dotAtom([Byte](bytes))
+            self.storage = .dotAtom(bytes)
         }
     }
 }
