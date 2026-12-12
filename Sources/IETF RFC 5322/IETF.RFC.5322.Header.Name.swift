@@ -1,4 +1,4 @@
-import ASCII
+public import ASCII
 public import Byte
 import INCITS_4_1986
 
@@ -65,13 +65,15 @@ extension IETF.RFC.`5322`.Header.Name {
         self.init(__unchecked: (), rawValue: String(string))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         try Self.validate(bytes)
         self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
     }
 
-    private static func validate<Bytes: Swift::Collection>(_ bytes: Bytes) throws(Error)
+    @inlinable
+    internal static func validate<Bytes: Swift::Collection>(_ bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
 
         guard !bytes.isEmpty else {

@@ -1,4 +1,4 @@
-import ASCII
+public import ASCII
 public import Byte
 import INCITS_4_1986
 
@@ -6,6 +6,7 @@ extension IETF.RFC.`5322`.Header {
     @frozen public struct Value: Sendable, Hashable {
         public let rawValue: String
 
+        @usableFromInline
         init(
             __unchecked: Void,
             rawValue: String
@@ -50,12 +51,14 @@ extension IETF.RFC.`5322`.Header.Value {
         try self.init(validating: string.utf8.lazy.map(Byte.init(bitPattern:)), text: String(string))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         try self.init(validating: bytes, text: String(decoding: bytes, as: UTF8.self))
     }
 
-    private init<Bytes: Swift::Collection>(
+    @inlinable
+    internal init<Bytes: Swift::Collection>(
         validating bytes: Bytes,
         text: @autoclosure () -> String
     ) throws(Error) where Bytes.Element == Byte {
@@ -148,7 +151,8 @@ extension IETF.RFC.`5322`.Header.Value {
         throw Error.invalidCharacter(Self.canonical(bytes), code: invalid, reason: reason)
     }
 
-    private static func forEachUnfolded<Bytes: Swift::Collection>(
+    @inlinable
+    internal static func forEachUnfolded<Bytes: Swift::Collection>(
         _ bytes: Bytes,
         _ body: (ASCII.Code) -> Void
     ) where Bytes.Element == Byte {
@@ -164,7 +168,8 @@ extension IETF.RFC.`5322`.Header.Value {
         }
     }
 
-    private static func canonical<Bytes: Swift::Collection>(_ bytes: Bytes) -> String
+    @inlinable
+    internal static func canonical<Bytes: Swift::Collection>(_ bytes: Bytes) -> String
     where Bytes.Element == Byte {
         var trimmed: [UInt8] = []
         trimmed.reserveCapacity(bytes.count)

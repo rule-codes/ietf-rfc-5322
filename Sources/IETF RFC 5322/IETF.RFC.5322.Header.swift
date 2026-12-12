@@ -1,4 +1,4 @@
-import ASCII
+public import ASCII
 public import Byte
 import INCITS_4_1986
 
@@ -26,6 +26,7 @@ extension IETF.RFC.`5322`.Header {
         try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
 
