@@ -61,30 +61,33 @@ extension IETF.RFC.`5322`.Header.Name: CustomStringConvertible {
 extension IETF.RFC.`5322`.Header.Name {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try Self.validate(string.utf8.lazy.map(Byte.init(bitPattern:)))
+        self.init(__unchecked: (), rawValue: String(string))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        try Self.validate(bytes)
+        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
+    }
+
+    private static func validate<Bytes: Swift::Collection>(_ bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
 
         guard !bytes.isEmpty else {
             throw Error.empty
         }
 
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var built: [ASCII.Code] = []
-            built.reserveCapacity(bytes.count)
-            for byte in bytes {
-                built.append(try ASCII.Code(byte))
+        for byte in bytes {
+            do throws(ASCII.Code.Error) {
+                _ = try ASCII.Code(byte)
+            } catch {
+                throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
             }
-            codes = built
-        } catch {
-            throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
         }
 
-        for code in codes {
-
+        for byte in bytes {
+            let code = ASCII.Code(unchecked: byte)
             guard code.isVisible && code != ASCII.Code.colon else {
                 let string = String(decoding: bytes, as: UTF8.self)
                 let reason =
@@ -94,8 +97,6 @@ extension IETF.RFC.`5322`.Header.Name {
                 throw Error.invalidCharacter(string, code: code, reason: reason)
             }
         }
-
-        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
     }
 }
 

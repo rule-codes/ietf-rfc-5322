@@ -47,34 +47,36 @@ extension IETF.RFC.`5322`.Header.Value: CustomStringConvertible {
 extension IETF.RFC.`5322`.Header.Value {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(validating: string.utf8.lazy.map(Byte.init(bitPattern:)), text: String(string))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(validating: bytes, text: String(decoding: bytes, as: UTF8.self))
+    }
 
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var built: [ASCII.Code] = []
-            built.reserveCapacity(bytes.count)
-            for byte in bytes {
-                built.append(try ASCII.Code(byte))
+    private init<Bytes: Swift::Collection>(
+        validating bytes: Bytes,
+        text: @autoclosure () -> String
+    ) throws(Error) where Bytes.Element == Byte {
+
+        for byte in bytes {
+            do throws(ASCII.Code.Error) {
+                _ = try ASCII.Code(byte)
+            } catch {
+                throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
             }
-            codes = built
-        } catch {
-            throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
         }
 
-        var unfolded = [ASCII.Code]()
-        var index = 0
-
-        while index < codes.count {
-            let code = codes[index]
+        var folded = false
+        var index = bytes.startIndex
+        while index != bytes.endIndex {
+            let code = ASCII.Code(unchecked: bytes[index])
 
             if code == ASCII.Code.cr {
-                let nextIndex = index + 1
+                let nextIndex = bytes.index(after: index)
 
-                guard nextIndex < codes.count, codes[nextIndex] == ASCII.Code.lf else {
+                guard nextIndex != bytes.endIndex, ASCII.Code(unchecked: bytes[nextIndex]) == ASCII.Code.lf else {
                     let string = String(decoding: bytes, as: UTF8.self)
                     throw Error.invalidCharacter(
                         string,
@@ -83,14 +85,13 @@ extension IETF.RFC.`5322`.Header.Value {
                     )
                 }
 
-                let afterLFIndex = nextIndex + 1
+                let afterLFIndex = bytes.index(after: nextIndex)
 
                 let hasWSP =
-                    afterLFIndex < codes.count
-                    && (codes[afterLFIndex] == ASCII.Code.sp
-                        || codes[afterLFIndex] == ASCII.Code.htab)
+                    afterLFIndex != bytes.endIndex
+                    && (ASCII.Code(unchecked: bytes[afterLFIndex]) == ASCII.Code.sp
+                        || ASCII.Code(unchecked: bytes[afterLFIndex]) == ASCII.Code.htab)
                 guard hasWSP else {
-
                     let string = String(decoding: bytes, as: UTF8.self)
                     throw Error.invalidFolding(
                         string,
@@ -99,9 +100,9 @@ extension IETF.RFC.`5322`.Header.Value {
                     )
                 }
 
+                folded = true
                 index = afterLFIndex
             } else if code == ASCII.Code.lf {
-
                 let string = String(decoding: bytes, as: UTF8.self)
                 throw Error.invalidCharacter(
                     string,
@@ -109,34 +110,69 @@ extension IETF.RFC.`5322`.Header.Value {
                     reason: "LF must be preceded by CR"
                 )
             } else {
-                unfolded.append(code)
-                index += 1
+                index = bytes.index(after: index)
             }
         }
 
-        let trimmed = Array(unfolded.drop(while: { $0 == ASCII.Code.sp || $0 == ASCII.Code.htab }))
-
-        for code in trimmed {
-
-            let valid = code.isPrintable || code == ASCII.Code.htab
-
-            guard valid else {
-                let string = String(decoding: trimmed.lazy.map({ $0.underlying }), as: UTF8.self)
-                let reason: String
-                reason =
-                    if code.isControl {
-                        "Control characters not allowed (except HTAB)"
-                    } else {
-                        "Must be printable ASCII or HTAB"
-                    }
-                throw Error.invalidCharacter(string, code: code, reason: reason)
+        var leading = false
+        var invalid: ASCII.Code?
+        var started = false
+        Self.forEachUnfolded(bytes) { code in
+            if !started {
+                guard code != ASCII.Code.sp && code != ASCII.Code.htab else {
+                    leading = true
+                    return
+                }
+                started = true
+            }
+            if invalid == nil, !(code.isPrintable || code == ASCII.Code.htab) {
+                invalid = code
             }
         }
 
-        self.init(
-            __unchecked: (),
-            rawValue: String(decoding: trimmed.lazy.map({ $0.underlying }), as: UTF8.self)
-        )
+        guard let invalid else {
+            if !folded && !leading {
+                self.init(__unchecked: (), rawValue: text())
+            } else {
+                self.init(__unchecked: (), rawValue: Self.canonical(bytes))
+            }
+            return
+        }
+
+        let reason: String =
+            if invalid.isControl {
+                "Control characters not allowed (except HTAB)"
+            } else {
+                "Must be printable ASCII or HTAB"
+            }
+        throw Error.invalidCharacter(Self.canonical(bytes), code: invalid, reason: reason)
+    }
+
+    private static func forEachUnfolded<Bytes: Swift::Collection>(
+        _ bytes: Bytes,
+        _ body: (ASCII.Code) -> Void
+    ) where Bytes.Element == Byte {
+        var index = bytes.startIndex
+        while index != bytes.endIndex {
+            let code = ASCII.Code(unchecked: bytes[index])
+            if code == ASCII.Code.cr {
+                index = bytes.index(index, offsetBy: 2)
+            } else {
+                body(code)
+                index = bytes.index(after: index)
+            }
+        }
+    }
+
+    private static func canonical<Bytes: Swift::Collection>(_ bytes: Bytes) -> String
+    where Bytes.Element == Byte {
+        var trimmed: [UInt8] = []
+        trimmed.reserveCapacity(bytes.count)
+        forEachUnfolded(bytes) { code in
+            if trimmed.isEmpty, code == ASCII.Code.sp || code == ASCII.Code.htab { return }
+            trimmed.append(code.underlying)
+        }
+        return String(decoding: trimmed, as: UTF8.self)
     }
 }
 

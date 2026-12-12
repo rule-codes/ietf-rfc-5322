@@ -28,18 +28,27 @@ extension IETF.RFC.`5322`.Mailbox.Error {
 
 extension IETF.RFC.`5322`.Error: CustomStringConvertible {
     public var description: String {
+        var text = ""
+        text.reserveCapacity(64)
         switch self {
         case .dateTime(let error):
-            return "DateTime error: \(error)"
+            text += "DateTime error: "
+            error.write(to: &text)
 
         case .mailbox(let error):
-            return "Email address error: \(error)"
+            text += "Email address error: "
+            error.write(to: &text)
 
         case .invalidFormat(let message):
-            return "Invalid format: \(message)"
+            text += "Invalid format: "
+            text += message
 
         case .invalidFieldName(let name, let reason):
-            return "Invalid field name '\(name)': \(reason)"
+            text += "Invalid field name '"
+            text += name
+            text += "': "
+            text += reason
         }
+        return text
     }
 }
