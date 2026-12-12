@@ -40,14 +40,14 @@ extension IETF.RFC.`5322`.Header {
 
         let name: IETF.RFC.`5322`.Header.Name
         do throws(IETF.RFC.`5322`.Header.Name.Error) {
-            name = try IETF.RFC.`5322`.Header.Name(ascii: [Byte](nameBytes))
+            name = try IETF.RFC.`5322`.Header.Name(ascii: nameBytes)
         } catch {
             throw Error.invalidName(error)
         }
 
         let value: IETF.RFC.`5322`.Header.Value
         do throws(IETF.RFC.`5322`.Header.Value.Error) {
-            value = try IETF.RFC.`5322`.Header.Value(ascii: [Byte](valueBytes))
+            value = try IETF.RFC.`5322`.Header.Value(ascii: valueBytes)
         } catch {
             throw Error.invalidValue(error)
         }
