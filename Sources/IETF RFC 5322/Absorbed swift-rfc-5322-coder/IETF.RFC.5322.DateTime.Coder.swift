@@ -53,7 +53,7 @@
             let offset = sign * (hours * 3600 + minutes * 60)
 
             let dateTime: IETF.RFC.`5322`.DateTime
-            do throws(Calendar.Gregorian.DateTime.Error) {
+            do throws(Calendar.Gregorian.Moment.Error) {
                 dateTime = try IETF.RFC.`5322`.DateTime(
                     year: parts.year,
                     month: monthIndex + 1,

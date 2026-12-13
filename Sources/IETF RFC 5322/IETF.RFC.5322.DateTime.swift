@@ -174,7 +174,7 @@ extension IETF.RFC.`5322`.DateTime {
                 * Time.Conversion.Seconds.minute)
 
         let localDateTime: IETF.RFC.`5322`.DateTime
-        do throws(Calendar.Gregorian.DateTime.Error) {
+        do throws(Calendar.Gregorian.Moment.Error) {
             localDateTime = try IETF.RFC.`5322`.DateTime(
                 year: year,
                 month: month,
@@ -354,7 +354,7 @@ extension IETF.RFC.`5322`.DateTime {
     public func startOfDay() -> Self {
         let components = self.components
 
-        do throws(Calendar.Gregorian.DateTime.Error) {
+        do throws(Calendar.Gregorian.Moment.Error) {
             return try Self(
                 year: components.year,
                 month: components.month,
@@ -372,7 +372,7 @@ extension IETF.RFC.`5322`.DateTime {
     public func endOfDay() -> Self {
         let components = self.components
 
-        do throws(Calendar.Gregorian.DateTime.Error) {
+        do throws(Calendar.Gregorian.Moment.Error) {
             return try Self(
                 year: components.year,
                 month: components.month,
