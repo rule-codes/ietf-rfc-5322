@@ -20,11 +20,6 @@ extension IETF.RFC.`5322` {
     }
 }
 
-extension IETF.RFC.`5322` {
-    @available(*, deprecated, renamed: "DateTime")
-    public typealias Date = IETF.RFC.`5322`.DateTime
-}
-
 extension IETF.RFC.`5322`.DateTime {
 
     public init(_ string: some StringProtocol) throws(Error) {
@@ -340,11 +335,6 @@ extension IETF.RFC.`5322`.DateTime {
 
     public func duration(to other: Self) -> Swift.Duration {
         .seconds(other.secondsSinceEpoch - secondsSinceEpoch)
-    }
-
-    @available(*, deprecated, message: "rewrite: duration(to: $0).components.seconds")
-    public func distance(to other: Self) -> Int {
-        other.secondsSinceEpoch - secondsSinceEpoch
     }
 
     public func withTimezone(offsetSeconds: some BinaryInteger) -> Self {

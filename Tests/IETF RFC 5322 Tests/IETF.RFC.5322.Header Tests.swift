@@ -103,8 +103,8 @@ struct `IETF.RFC.5322.Header Tests` {
     @Test
     func `setting a value replaces every header of that name`() throws {
         var headers: IETF.RFC.`5322`.Headers = try [
-            .received: .init("server1"),
-            .received: .init("server2"),
+            .init(name: .received, value: .init("server1")),
+            .init(name: .received, value: .init("server2")),
         ]
         headers[.received] = try .init("server3")
         #expect(headers.count == 1)
@@ -121,9 +121,9 @@ struct `IETF.RFC.5322.Header Tests` {
     @Test
     func `a header list collects every header of a name`() throws {
         let headers: IETF.RFC.`5322`.Headers = try [
-            .received: .init("server1"),
-            .received: .init("server2"),
-            .subject: .init("text/plain"),
+            .init(name: .received, value: .init("server1")),
+            .init(name: .received, value: .init("server2")),
+            .init(name: .subject, value: .init("text/plain")),
         ]
         let received = headers.all(.received)
         #expect(received.count == 2)
@@ -135,8 +135,8 @@ struct `IETF.RFC.5322.Header Tests` {
     @Test
     func `a header list collects every value of a name`() throws {
         let headers: IETF.RFC.`5322`.Headers = try [
-            .received: .init("server1"),
-            .received: .init("server2"),
+            .init(name: .received, value: .init("server1")),
+            .init(name: .received, value: .init("server2")),
         ]
         let values = headers.values(for: .received)
         #expect(values.count == 2)

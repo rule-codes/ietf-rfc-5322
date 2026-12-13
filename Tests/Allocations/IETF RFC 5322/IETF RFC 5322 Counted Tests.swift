@@ -23,10 +23,10 @@
             var target = ""
             target.reserveCapacity(256)
             Self.record("IETF.RFC.`5322`.Header.Name.init(ascii:)", expected: 1) {
-                Benchmark.consume(try? IETF.RFC.`5322`.Header.Name(ascii: name))
+                do { Benchmark.consume(try IETF.RFC.`5322`.Header.Name(ascii: name)) } catch {}
             }
             Self.record("IETF.RFC.`5322`.Header.Value.init(ascii:)", expected: 1) {
-                Benchmark.consume(try? IETF.RFC.`5322`.Header.Value(ascii: value))
+                do { Benchmark.consume(try IETF.RFC.`5322`.Header.Value(ascii: value)) } catch {}
             }
             Self.record("IETF.RFC.`5322`.DateTime.Error.write(to:)", expected: 0) {
                 target.removeAll(keepingCapacity: true)
@@ -61,41 +61,43 @@
                 Benchmark.consume(buffer.count)
             }
             Self.record("IETF.RFC.`5322`.Header.init(ascii:)", expected: 2) {
-                Benchmark.consume(try? IETF.RFC.`5322`.Header(ascii: subject))
+                do { Benchmark.consume(try IETF.RFC.`5322`.Header(ascii: subject)) } catch {}
             }
             Self.record("IETF.RFC.`5322`.Headers.init(dictionaryLiteral:)", expected: 1) {
                 Benchmark.consume(IETF.RFC.`5322`.Headers(dictionaryLiteral: (header.name, header.value)))
             }
             Self.record("IETF.RFC.`5322`.DateTime.init(ascii:)", expected: 619) {
-                Benchmark.consume(try? IETF.RFC.`5322`.DateTime(ascii: date))
+                do { Benchmark.consume(try IETF.RFC.`5322`.DateTime(ascii: date)) } catch {}
             }
             Self.record("IETF.RFC.`5322`.DateTime.init(secondsSinceEpoch:timezoneOffsetSeconds:)", expected: 154) {
                 Benchmark.consume(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 880_127_706, timezoneOffsetSeconds: -21_600))
             }
             Self.record("IETF.RFC.`5322`.DateTime.init(year:month:day:hour:minute:second:timezoneOffsetSeconds:)", expected: 256) {
-                Benchmark.consume(
-                    try? IETF.RFC.`5322`.DateTime(
-                        year: 1997,
-                        month: 11,
-                        day: 21,
-                        hour: 9,
-                        minute: 55,
-                        second: 6,
-                        timezoneOffsetSeconds: -21_600
+                do {
+                    Benchmark.consume(
+                        try IETF.RFC.`5322`.DateTime(
+                            year: 1997,
+                            month: 11,
+                            day: 21,
+                            hour: 9,
+                            minute: 55,
+                            second: 6,
+                            timezoneOffsetSeconds: -21_600
+                        )
                     )
-                )
+                } catch {}
             }
             Self.record("IETF.RFC.`5322`.Mailbox.init(ascii:)", expected: 53) {
-                Benchmark.consume(try? IETF.RFC.`5322`.Mailbox(ascii: address))
+                do { Benchmark.consume(try IETF.RFC.`5322`.Mailbox(ascii: address)) } catch {}
             }
             Self.record("IETF.RFC.`5322`.Mailbox.init(rawValue:)", expected: 54) {
                 Benchmark.consume(IETF.RFC.`5322`.Mailbox(rawValue: text))
             }
             Self.record("IETF.RFC.`5322`.Mailbox.LocalPart.init(ascii:)", expected: 0) {
-                Benchmark.consume(try? IETF.RFC.`5322`.Mailbox.LocalPart(ascii: local))
+                do { Benchmark.consume(try IETF.RFC.`5322`.Mailbox.LocalPart(ascii: local)) } catch {}
             }
             Self.record("IETF.RFC.`5322`.Message.ID.init(ascii:)", expected: 1) {
-                Benchmark.consume(try? IETF.RFC.`5322`.Message.ID(ascii: identifier))
+                do { Benchmark.consume(try IETF.RFC.`5322`.Message.ID(ascii: identifier)) } catch {}
             }
         }
     }
