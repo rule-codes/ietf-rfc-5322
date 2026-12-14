@@ -7,6 +7,18 @@ import Time
 struct `IETF.RFC.5322.DateTime Tests` {
 
     @Test
+    func `an obsolete zone name reads as its offset`() throws {
+        #expect(try IETF.RFC.`5322`.DateTime("Fri, 21 Oct 2011 11:02:55 GMT").secondsSinceEpoch == 1_319_194_975)
+        #expect(try IETF.RFC.`5322`.DateTime("Fri, 21 Oct 2011 11:02:55 ut").timezoneOffsetSeconds == 0)
+        #expect(try IETF.RFC.`5322`.DateTime("Fri, 21 Oct 2011 06:02:55 EST").secondsSinceEpoch == 1_319_194_975)
+        #expect(try IETF.RFC.`5322`.DateTime("Fri, 21 Oct 2011 04:02:55 PDT").timezoneOffsetSeconds == -7 * 3600)
+        #expect(try IETF.RFC.`5322`.DateTime("Fri, 21 Oct 2011 11:02:55 Z").timezoneOffsetSeconds == 0)
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.invalidTimezone("J")) {
+            try IETF.RFC.`5322`.DateTime("Fri, 21 Oct 2011 11:02:55 J")
+        }
+    }
+
+    @Test
     func `a date-time builds from seconds since the epoch`() {
         let dateTime = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_609_459_200)
         #expect(dateTime.secondsSinceEpoch == 1_609_459_200)

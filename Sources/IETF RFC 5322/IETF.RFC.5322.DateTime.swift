@@ -136,37 +136,12 @@ extension IETF.RFC.`5322`.DateTime {
         }
 
         let timezoneCodes = parts[4]
-        guard timezoneCodes.count == 5 else {
-            let timezoneString = String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-            throw Error.invalidTimezone(timezoneString)
-        }
-
-        guard timezoneCodes[0] == ASCII.Code.plus || timezoneCodes[0] == ASCII.Code.hyphen else {
-            let timezoneString = String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-            throw Error.invalidTimezone(timezoneString)
-        }
-        let sign = timezoneCodes[0] == ASCII.Code.plus ? 1 : -1
-        let offsetCodes = timezoneCodes.dropFirst()
-
-        let offsetHoursCodes = offsetCodes.prefix(2)
-        let offsetMinutesCodes = offsetCodes.suffix(2)
-
-        let offsetHoursString = String(decoding: offsetHoursCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-        let offsetMinutesString = String(decoding: offsetMinutesCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-
-        guard let offsetHours = Self.decimal(offsetHoursString),
-            let offsetMinutes = Self.decimal(offsetMinutesString),
-            offsetHours >= 0, offsetHours <= 23,
-            offsetMinutes >= 0, offsetMinutes <= 59
-        else {
-            let timezoneString = String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-            throw Error.invalidTimezone(timezoneString)
-        }
-
         let timezoneOffsetSeconds =
-            sign
-            * (offsetHours * Time.Conversion.Seconds.hour + offsetMinutes
-                * Time.Conversion.Seconds.minute)
+            if let obsolete = Self.obsoleteZoneOffset(String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)) {
+                obsolete
+            } else {
+                try Self.zoneOffset(timezoneCodes)
+            }
 
         let localDateTime: IETF.RFC.`5322`.DateTime
         do throws(Calendar.Gregorian.Moment.Error) {
@@ -403,5 +378,64 @@ extension IETF.RFC.`5322`.DateTime {
     private static func decimal(_ text: String) -> Int? {
         guard !text.isEmpty, text.utf8.allSatisfy({ $0 >= 0x30 && $0 <= 0x39 }) else { return nil }
         return Int(text)
+    }
+}
+
+extension IETF.RFC.`5322`.DateTime {
+
+    static func zoneOffset(_ timezoneCodes: [ASCII.Code]) throws(Error) -> Int {
+        guard timezoneCodes.count == 5 else {
+            let timezoneString = String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)
+            throw Error.invalidTimezone(timezoneString)
+        }
+
+        guard timezoneCodes[0] == ASCII.Code.plus || timezoneCodes[0] == ASCII.Code.hyphen else {
+            let timezoneString = String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)
+            throw Error.invalidTimezone(timezoneString)
+        }
+        let sign = timezoneCodes[0] == ASCII.Code.plus ? 1 : -1
+        let offsetCodes = timezoneCodes.dropFirst()
+
+        let offsetHoursCodes = offsetCodes.prefix(2)
+        let offsetMinutesCodes = offsetCodes.suffix(2)
+
+        let offsetHoursString = String(decoding: offsetHoursCodes.lazy.map({ $0.underlying }), as: UTF8.self)
+        let offsetMinutesString = String(decoding: offsetMinutesCodes.lazy.map({ $0.underlying }), as: UTF8.self)
+
+        guard let offsetHours = Self.decimal(offsetHoursString),
+            let offsetMinutes = Self.decimal(offsetMinutesString),
+            offsetHours >= 0, offsetHours <= 23,
+            offsetMinutes >= 0, offsetMinutes <= 59
+        else {
+            let timezoneString = String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)
+            throw Error.invalidTimezone(timezoneString)
+        }
+
+        return
+            sign
+            * (offsetHours * Time.Conversion.Seconds.hour + offsetMinutes
+                * Time.Conversion.Seconds.minute)
+
+    }
+
+    static func obsoleteZoneOffset(_ name: String) -> Int? {
+        let hour = Time.Conversion.Seconds.hour
+        switch String(decoding: name.utf8.map { (97...122).contains($0) ? $0 - 32 : $0 }, as: UTF8.self) {
+        case "UT", "GMT": return 0
+        case "EST": return -5 * hour
+        case "EDT": return -4 * hour
+        case "CST": return -6 * hour
+        case "CDT": return -5 * hour
+        case "MST": return -7 * hour
+        case "MDT": return -6 * hour
+        case "PST": return -8 * hour
+        case "PDT": return -7 * hour
+
+        default:
+            guard name.utf8.count == 1, let letter = name.utf8.first, (65...90).contains(letter) || (97...122).contains(letter),
+                letter != 74, letter != 106
+            else { return nil }
+            return 0
+        }
     }
 }
