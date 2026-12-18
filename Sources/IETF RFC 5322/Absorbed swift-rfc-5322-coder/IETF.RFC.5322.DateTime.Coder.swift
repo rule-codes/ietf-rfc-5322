@@ -42,15 +42,20 @@
             }
 
             let zone = String(decoding: parts.zone, as: UTF8.self)
-            guard parts.zone.count == 5,
-                let sign = Self.sign(parts.zone[0]),
-                let hours = Self.decimal(parts.zone[1...2]), hours <= 23,
-                let minutes = Self.decimal(parts.zone[3...4]), minutes <= 59
-            else {
-                input.seek(to: start)
-                throw .invalidTimezone(zone)
+            let offset: Int
+            if let obsolete = IETF.RFC.`5322`.DateTime.obsoleteZoneOffset(zone) {
+                offset = obsolete
+            } else {
+                guard parts.zone.count == 5,
+                    let sign = Self.sign(parts.zone[0]),
+                    let hours = Self.decimal(parts.zone[1...2]), hours <= 23,
+                    let minutes = Self.decimal(parts.zone[3...4]), minutes <= 59
+                else {
+                    input.seek(to: start)
+                    throw .invalidTimezone(zone)
+                }
+                offset = sign * (hours * 3600 + minutes * 60)
             }
-            let offset = sign * (hours * 3600 + minutes * 60)
 
             let dateTime: IETF.RFC.`5322`.DateTime
             do throws(Calendar.Gregorian.Moment.Error) {

@@ -32,6 +32,13 @@
         }
 
         @Test
+        func `reads an obsolete zone name as its offset`() throws {
+            var input = [Byte](utf8: "Tue, 15 Nov 1994 08:12:31 EST")[...]
+            let date = try IETF.RFC.`5322`.DateTime.coder.parse(&input)
+            #expect(date.timezoneOffsetSeconds == -18000)
+        }
+
+        @Test
         func `accepts a missing day of week and seconds`() throws {
             var input = [Byte](utf8: "15 Nov 1994 08:12 +0200")[...]
             let date = try IETF.RFC.`5322`.DateTime.coder.parse(&input)
