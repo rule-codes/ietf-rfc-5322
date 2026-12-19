@@ -47,7 +47,7 @@
                 to: { ($0.first.first, $0.first.second, $0.second) },
                 from: { .init(.init($0.0, $0.1), $0.2) }
             )
-            .failure { _ -> Failure in .malformed }
+            .failure(map: { _ -> Failure in .malformed })
         }
     }
 #endif

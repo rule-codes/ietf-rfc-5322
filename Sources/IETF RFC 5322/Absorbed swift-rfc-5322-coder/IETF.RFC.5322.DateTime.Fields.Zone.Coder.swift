@@ -37,7 +37,7 @@
                         failure: { _ in .right(.predicateFailed(expected: "repetition")) }
                     )
             }
-            .failure { _ -> Failure in .malformed }
+            .failure(map: { _ -> Failure in .malformed })
         }
     }
 #endif

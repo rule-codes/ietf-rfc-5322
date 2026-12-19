@@ -44,7 +44,7 @@
                 Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ">"))
             }
             .map(to: { ($0.first, $0.second) }, from: { .init($0.0, $0.1) })
-            .failure { failure -> Failure in
+            .failure(map: { failure -> Failure in
                 switch failure {
                 case .left(.left(.left(.left))): .expectedOpenAngle
                 case .left(.left(.left(.right))): .expectedAtSign
@@ -52,7 +52,7 @@
                 case .left(.right): .expectedCloseAngle
                 case .right: .expectedCloseAngle
                 }
-            }
+            })
         }
     }
 #endif
