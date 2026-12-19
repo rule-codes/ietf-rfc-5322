@@ -38,7 +38,7 @@
                 Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ","))
                 IETF.RFC.`5322`.Whitespace.Coder(canonical: [Byte](utf8: " "))
             }
-            .mapFailure { _ -> Failure in .malformed }
+            .failure { _ -> Failure in .malformed }
         }
     }
 #endif
