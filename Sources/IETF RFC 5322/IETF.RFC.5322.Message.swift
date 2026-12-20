@@ -24,10 +24,6 @@ extension IETF.RFC.`5322` {
 
         public let additionalHeaders: Headers
 
-        // swift-linter:disable:next raw concept
-        // REASON: the MIME-Version field body of RFC 2045, Section 4 ("1.0"), not a software version; RFC 2045 is above this package.
-        public let mimeVersion: String
-
         public init(
             from: Mailbox,
             to: [Mailbox],
@@ -38,16 +34,10 @@ extension IETF.RFC.`5322` {
             subject: String,
             messageId: Message.ID,
             body: [Byte],
-            additionalHeaders: Headers = [],
-            // swift-linter:disable:next raw concept
-            // REASON: the MIME-Version field body of RFC 2045, Section 4 ("1.0"), not a software version; RFC 2045 is above this package.
-            mimeVersion: String = "1.0"
+            additionalHeaders: Headers = []
         ) throws(Error) {
             if let reason = subject.rfc5322FieldBodyInjectionReason {
                 throw Error.invalidSubject(subject, reason: reason)
-            }
-            if let reason = mimeVersion.rfc5322FieldBodyInjectionReason {
-                throw Error.invalidMimeVersion(mimeVersion, reason: reason)
             }
             self.from = from
             self.to = to
@@ -59,7 +49,6 @@ extension IETF.RFC.`5322` {
             self.messageId = messageId
             self.body = body
             self.additionalHeaders = additionalHeaders
-            self.mimeVersion = mimeVersion
         }
     }
 }

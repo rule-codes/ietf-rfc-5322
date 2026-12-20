@@ -109,33 +109,6 @@ struct `IETF.RFC.5322.Message Tests` {
     }
 
     @Test
-    func `a message states its MIME version`() throws {
-        let message = try IETF.RFC.`5322`.Message(
-            from: IETF.RFC.`5322`.Mailbox("sender@example.com"),
-            to: [IETF.RFC.`5322`.Mailbox("recipient@example.com")],
-            date: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 0),
-            subject: "Test MIME",
-            messageId: IETF.RFC.`5322`.Message.ID("<mime-test@example.com>"),
-            body: [Byte](utf8: "Test"),
-            mimeVersion: "2.0"
-        )
-        #expect(message.mimeVersion == "2.0")
-    }
-
-    @Test
-    func `the MIME version defaults to 1.0`() throws {
-        let message = try IETF.RFC.`5322`.Message(
-            from: IETF.RFC.`5322`.Mailbox("sender@example.com"),
-            to: [IETF.RFC.`5322`.Mailbox("recipient@example.com")],
-            date: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 0),
-            subject: "Test",
-            messageId: IETF.RFC.`5322`.Message.ID("<test@example.com>"),
-            body: [Byte](utf8: "Test")
-        )
-        #expect(message.mimeVersion == "1.0")
-    }
-
-    @Test
     func `a message ID builds from a unique part and the sender's domain`() throws {
         let sender = try IETF.RFC.`5322`.Mailbox("sender@example.com")
         let messageId = try IETF.RFC.`5322`.Message.ID(uniqueId: "test-123", domain: sender.domain)

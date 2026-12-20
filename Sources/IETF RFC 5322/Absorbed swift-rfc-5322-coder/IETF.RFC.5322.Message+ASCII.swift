@@ -42,8 +42,6 @@
                 Self.line(named: "Reply-To", replyTo.description, into: &buffer)
             }
 
-            Self.line(named: "MIME-Version", value.mimeVersion, into: &buffer)
-
             for header in value.additionalHeaders {
                 Self.line(named: header.name.description, header.value.description, into: &buffer)
             }

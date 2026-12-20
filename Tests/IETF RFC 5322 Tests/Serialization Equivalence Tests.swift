@@ -83,7 +83,6 @@
                     Subject: Test\r
                     Date: Thu, 01 Jan 1970 00:00:00 +0000\r
                     Message-ID: <test@example.com>\r
-                    MIME-Version: 1.0\r
                     \r
 
                     """

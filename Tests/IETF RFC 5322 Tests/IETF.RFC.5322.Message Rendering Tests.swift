@@ -26,7 +26,6 @@
                         Subject: Test Message\r
                         Date: Fri, 01 Jan 2021 00:00:00 +0000\r
                         Message-ID: <test@example.com>\r
-                        MIME-Version: 1.0\r
                         \r
                         Hello, World!
                         """
