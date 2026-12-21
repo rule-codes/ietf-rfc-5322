@@ -157,8 +157,8 @@ let package = Package(
             name: "IETF RFC 5322 ISO 8601",
             dependencies: [
                 .target(name: "IETF RFC 5322"),
-                .product(name: "ISO 8601", package: "iso-8601"),
-                .product(name: "Time", package: "time"),
+                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["ISO_8601"])),
             ]
         ),
         .testTarget(
