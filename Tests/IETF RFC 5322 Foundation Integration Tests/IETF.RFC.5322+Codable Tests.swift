@@ -6,7 +6,7 @@ import Testing
 @Suite
 struct `IETF.RFC.5322+Codable Tests` {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a date time codes as its text form`() async throws {
         let dateTime = try IETF.RFC.`5322`.DateTime("Mon, 1 Jan 2024 09:30:00 +0100")
 
@@ -16,7 +16,7 @@ struct `IETF.RFC.5322+Codable Tests` {
         #expect(try JSONDecoder().decode(IETF.RFC.`5322`.DateTime.self, from: encoded) == dateTime)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a date time decodes from a text form without a day name`() async throws {
         let decoded = try JSONDecoder().decode(
             IETF.RFC.`5322`.DateTime.self,
@@ -25,7 +25,7 @@ struct `IETF.RFC.5322+Codable Tests` {
         #expect(decoded == (try IETF.RFC.`5322`.DateTime("Mon, 1 Jan 2024 09:30:00 +0100")))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a header codes as its text form`() async throws {
         let header = try IETF.RFC.`5322`.Header("Subject: Hello")
 
@@ -35,7 +35,7 @@ struct `IETF.RFC.5322+Codable Tests` {
         #expect(try JSONDecoder().decode(IETF.RFC.`5322`.Header.self, from: encoded) == header)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a header name codes as its text form`() async throws {
         let name = try IETF.RFC.`5322`.Header.Name("Content-Type")
 
@@ -45,7 +45,7 @@ struct `IETF.RFC.5322+Codable Tests` {
         #expect(try JSONDecoder().decode(IETF.RFC.`5322`.Header.Name.self, from: encoded) == name)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a header value codes as its text form`() async throws {
         let value = try IETF.RFC.`5322`.Header.Value("text/plain; charset=utf-8")
 
@@ -55,7 +55,7 @@ struct `IETF.RFC.5322+Codable Tests` {
         #expect(try JSONDecoder().decode(IETF.RFC.`5322`.Header.Value.self, from: encoded) == value)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a message identifier codes as its angle bracketed text form`() async throws {
         let identifier = try IETF.RFC.`5322`.Message.ID("<abc123@example.com>")
 
@@ -65,7 +65,7 @@ struct `IETF.RFC.5322+Codable Tests` {
         #expect(try JSONDecoder().decode(IETF.RFC.`5322`.Message.ID.self, from: encoded) == identifier)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a mailbox codes as its text form`() async throws {
         let mailbox = try IETF.RFC.`5322`.Mailbox("Alice <alice@example.com>")
 
@@ -75,7 +75,7 @@ struct `IETF.RFC.5322+Codable Tests` {
         #expect(try JSONDecoder().decode(IETF.RFC.`5322`.Mailbox.self, from: encoded) == mailbox)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a mailbox without a display name codes as the bare address`() async throws {
         let mailbox = try IETF.RFC.`5322`.Mailbox("alice@example.com")
 
