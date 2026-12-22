@@ -170,4 +170,12 @@ struct `IETF.RFC.5322.Mailbox Tests` {
             _ = try IETF.RFC.`5322`.Mailbox("\(localPart)@example.com")
         }
     }
+
+    @Test
+    func `a quoted name holding an angle address is not read as the address`() throws {
+        let mailbox = try IETF.RFC.`5322`.Mailbox("\"x <y@z.com>\" <a@b.com>")
+
+        #expect(mailbox.address == "a@b.com")
+        #expect(mailbox.displayName == "x <y@z.com>")
+    }
 }

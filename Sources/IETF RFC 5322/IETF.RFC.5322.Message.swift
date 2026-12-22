@@ -39,6 +39,9 @@ extension IETF.RFC.`5322` {
             if let reason = subject.rfc5322FieldBodyInjectionReason {
                 throw Error.invalidSubject(subject, reason: reason)
             }
+            if let header = additionalHeaders.first(where: { Self.statedFields.contains($0.name) }) {
+                throw Error.repeatedHeader(header.name)
+            }
             self.from = from
             self.to = to
             self.cc = cc
@@ -50,5 +53,12 @@ extension IETF.RFC.`5322` {
             self.body = body
             self.additionalHeaders = additionalHeaders
         }
+    }
+}
+
+extension IETF.RFC.`5322`.Message {
+
+    public static var statedFields: Swift::Set<IETF.RFC.`5322`.Header.Name> {
+        [.from, .to, .cc, .bcc, .replyTo, .date, .subject, .messageId]
     }
 }

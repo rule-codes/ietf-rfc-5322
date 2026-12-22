@@ -137,4 +137,22 @@ struct `IETF.RFC.5322.Message Tests` {
             }
         }
     }
+
+    @Test(arguments: ["From", "to", "Cc", "Bcc", "Reply-To", "Date", "Subject", "Message-ID"])
+    func `a field the message states is refused among the additional headers`(name: String) throws {
+        let mailbox = try IETF.RFC.`5322`.Mailbox("a@b.com")
+        let header = try IETF.RFC.`5322`.Header(name: .init(name), value: .init("x"))
+
+        #expect(throws: IETF.RFC.`5322`.Message.Error.repeatedHeader(header.name)) {
+            try IETF.RFC.`5322`.Message(
+                from: mailbox,
+                to: [mailbox],
+                date: .init(secondsSinceEpoch: 0),
+                subject: "s",
+                messageId: try .init(uniqueId: "1", domain: mailbox.domain),
+                body: [],
+                additionalHeaders: [header]
+            )
+        }
+    }
 }

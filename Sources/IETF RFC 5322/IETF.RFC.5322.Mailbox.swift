@@ -65,17 +65,8 @@ extension IETF.RFC.`5322`.Mailbox {
             throw Error.localPart(.nonASCIICharacters)
         }
 
-        var ltOffset: Int?
-        var gtOffset: Int?
-
-        for (i, code) in codes.enumerated() {
-            if code == ASCII.Code.lessThanSign && ltOffset == nil {
-                ltOffset = i
-            }
-            if code == ASCII.Code.greaterThanSign {
-                gtOffset = i
-            }
-        }
+        let ltOffset = Self.openingAngle(codes)
+        let gtOffset = codes.lastIndex(of: ASCII.Code.greaterThanSign)
 
         if let ltOff = ltOffset, let gtOff = gtOffset, ltOff < gtOff {
 
@@ -142,6 +133,23 @@ extension IETF.RFC.`5322`.Mailbox {
 
             try self.init(displayName: nil, localPart: localPartValue, domain: domainValue)
         }
+    }
+
+    private static func openingAngle(_ codes: [ASCII.Code]) -> Int? {
+        var quoted = false
+        var escaped = false
+        for index in codes.indices {
+            if escaped {
+                escaped = false
+            } else if quoted, codes[index] == ASCII.Code.reverseSolidus {
+                escaped = true
+            } else if codes[index] == ASCII.Code.quotationMark {
+                quoted.toggle()
+            } else if !quoted, codes[index] == ASCII.Code.lessThanSign {
+                return index
+            }
+        }
+        return quoted ? codes.firstIndex(of: ASCII.Code.lessThanSign) : nil
     }
 
     private static func parseLocalPart(_ bytes: [Byte]) throws(Error) -> LocalPart {

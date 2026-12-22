@@ -3,6 +3,8 @@ extension IETF.RFC.`5322`.Message {
     @frozen public enum Error: Swift::Error, Equatable {
 
         case invalidSubject(String, reason: String)
+
+        case repeatedHeader(IETF.RFC.`5322`.Header.Name)
     }
 }
 
