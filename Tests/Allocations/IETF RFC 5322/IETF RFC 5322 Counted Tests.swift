@@ -1,4 +1,5 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
+    import ASCII
     import Benchmark
     import Byte
     import IETF_RFC_5322
@@ -48,17 +49,30 @@
                 localPartError.write(to: &target)
                 Benchmark.consume(target.utf8.count)
             }
-            var buffer: [Byte] = []
-            buffer.reserveCapacity(256)
-            Self.record("IETF.RFC.`5322`.Header.serialize(_:into:)", expected: 0) {
-                buffer.removeAll(keepingCapacity: true)
-                IETF.RFC.`5322`.Header.serialize(header, into: &buffer)
-                Benchmark.consume(buffer.count)
+            var bytes: [Byte] = []
+            bytes.reserveCapacity(256)
+            var codes: [ASCII.Code] = []
+            codes.reserveCapacity(256)
+            Self.record("IETF.RFC.`5322`.Header.serialize(_: IETF.RFC.`5322`.Header, into: inout Buffer) where Buffer.Element == Byte, Buffer: RangeReplaceableCollection", expected: 0) {
+                bytes.removeAll(keepingCapacity: true)
+                IETF.RFC.`5322`.Header.serialize(header, into: &bytes)
+                Benchmark.consume(bytes.count)
             }
-            Self.record("IETF.RFC.`5322`.Header.Name.serialize(_:into:)", expected: 0) {
-                buffer.removeAll(keepingCapacity: true)
-                IETF.RFC.`5322`.Header.Name.serialize(header.name, into: &buffer)
-                Benchmark.consume(buffer.count)
+            Self.record("IETF.RFC.`5322`.Header.serialize(_: IETF.RFC.`5322`.Header, into: inout Buffer) where Buffer.Element == ASCII.Code, Buffer: RangeReplaceableCollection", expected: 0) {
+                codes.removeAll(keepingCapacity: true)
+                IETF.RFC.`5322`.Header.serialize(header, into: &codes)
+                Benchmark.consume(codes.count)
+            }
+            Self.record("IETF.RFC.`5322`.Header.Name.serialize(_: IETF.RFC.`5322`.Header.Name, into: inout Buffer) where Buffer.Element == Byte, Buffer: RangeReplaceableCollection", expected: 0) {
+                bytes.removeAll(keepingCapacity: true)
+                IETF.RFC.`5322`.Header.Name.serialize(header.name, into: &bytes)
+                Benchmark.consume(bytes.count)
+            }
+            Self.record("IETF.RFC.`5322`.Header.Name.serialize(_: IETF.RFC.`5322`.Header.Name, into: inout Buffer) where Buffer.Element == ASCII.Code, Buffer: RangeReplaceableCollection", expected: 0)
+            {
+                codes.removeAll(keepingCapacity: true)
+                IETF.RFC.`5322`.Header.Name.serialize(header.name, into: &codes)
+                Benchmark.consume(codes.count)
             }
             Self.record("IETF.RFC.`5322`.Header.init(ascii:)", expected: 2) {
                 do { Benchmark.consume(try IETF.RFC.`5322`.Header(ascii: subject)) } catch {}
