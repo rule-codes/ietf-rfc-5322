@@ -47,6 +47,7 @@ extension IETF.RFC.`5322`.Header.Value: CustomStringConvertible {
 
 extension IETF.RFC.`5322`.Header.Value {
 
+    @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
         try self.init(validating: string.utf8.lazy.map(Byte.init(bitPattern:)), text: String(string))
     }
