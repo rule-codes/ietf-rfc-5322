@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322` {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case dateTime(DateTime.Error)
 
@@ -9,20 +9,6 @@ extension IETF.RFC.`5322` {
         case invalidFormat(String)
 
         case invalidFieldName(String, reason: String)
-    }
-}
-
-extension IETF.RFC.`5322`.DateTime.Error {
-
-    public var unified: IETF.RFC.`5322`.Error {
-        .dateTime(self)
-    }
-}
-
-extension IETF.RFC.`5322`.Mailbox.Error {
-
-    public var unified: IETF.RFC.`5322`.Error {
-        .mailbox(self)
     }
 }
 

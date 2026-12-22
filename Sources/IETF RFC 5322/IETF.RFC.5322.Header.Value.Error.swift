@@ -2,7 +2,7 @@ public import ASCII
 
 extension IETF.RFC.`5322`.Header.Value {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case invalidFolding(String, code: ASCII.Code, reason: String)
 
@@ -11,3 +11,5 @@ extension IETF.RFC.`5322`.Header.Value {
         case nonASCII(String)
     }
 }
+
+extension IETF.RFC.`5322`.Header.Value.Error: Swift.Hashable {}

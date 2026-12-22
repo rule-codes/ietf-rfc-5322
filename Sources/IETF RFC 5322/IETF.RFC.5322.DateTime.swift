@@ -1,13 +1,18 @@
-import ASCII
 public import Byte
 public import Calendar
 public import Calendar_Gregorian
 import INCITS_4_1986
 public import Time
 
+#if Coder
+    public import ASCII
+#else
+    import ASCII
+#endif
+
 extension IETF.RFC.`5322` {
 
-    @frozen public struct DateTime: Sendable, Equatable, Hashable, Comparable {
+    @frozen public struct DateTime: Equatable, Hashable, Comparable {
 
         public let time: Calendar.Gregorian.Moment
 
@@ -60,7 +65,8 @@ extension IETF.RFC.`5322`.DateTime {
 
         let expectedWeekday: Int?
         if let first = parts.first, first.contains(where: { $0.isLetter }) {
-            let dayNameCodes = first.last == ASCII.Code.comma ? first.dropLast() : first[...]
+            var dayNameCodes = ArraySlice(first)
+            if dayNameCodes.last == ASCII.Code.comma { dayNameCodes.removeLast() }
             let dayName = String(decoding: dayNameCodes.lazy.map({ $0.underlying }), as: UTF8.self)
             guard let weekday = IETF.RFC.`5322`.DateTime.dayNames.firstIndex(of: dayName) else {
                 throw Error.invalidDayName(dayName)
@@ -253,7 +259,7 @@ extension IETF.RFC.`5322`.DateTime {
 
     public var timezoneOffsetSeconds: Int {
         guard let seconds = Int(exactly: timezoneOffset.offset.underlying) else {
-            preconditionFailure("The zone offset \(timezoneOffset) is outside Int seconds")
+            preconditionFailure()
         }
         return seconds
     }
@@ -330,7 +336,7 @@ extension IETF.RFC.`5322`.DateTime {
                 timezoneOffsetSeconds: timezoneOffsetSeconds
             )
         } catch {
-            preconditionFailure("Components of a valid date at a fixed time of day are always valid: \(error)")
+            preconditionFailure()
         }
     }
 
@@ -348,7 +354,7 @@ extension IETF.RFC.`5322`.DateTime {
                 timezoneOffsetSeconds: timezoneOffsetSeconds
             )
         } catch {
-            preconditionFailure("Components of a valid date at a fixed time of day are always valid: \(error)")
+            preconditionFailure()
         }
     }
 
@@ -439,3 +445,27 @@ extension IETF.RFC.`5322`.DateTime {
         }
     }
 }
+
+#if Coder
+    public import Binary
+    public import Byte
+
+    extension IETF.RFC.`5322`.DateTime: ASCII.Parseable {}
+
+    extension IETF.RFC.`5322`.DateTime: ASCII.Serializable, Binary.Serializable {
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == ASCII.Code {
+            Scan.append(value.description, into: &buffer)
+        }
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
+            Scan.append(value.description, into: &buffer)
+        }
+    }
+#endif

@@ -21,33 +21,43 @@
 
         public typealias Failure = IETF.RFC.`5322`.DateTime.Fields.Time.Error
 
-        @Coder::Coder.Builder<Input, Buffer>
-        public var body:
-            some Coding
-                & Parsing<Input, (Int, Int, Int?), Failure>
-                & Serializing<(Int, Int, Int?), Buffer, Failure>
-        {
-            Coder::Coder.Witness(Input.self, Buffer.self) {
-                IETF.RFC.`5322`.Whitespace.Coder(canonical: [Byte](utf8: " "))
-                ASCII.Decimal.Coder<Input, Buffer, Int>()
-                Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ":"))
-                ASCII.Decimal.Coder<Input, Buffer, Int>()
-                Coder::Coder.Choice.Optional(
-                    Coder::Coder.Witness(Input.self, Buffer.self) {
-                        Coder::Coder.First.Literal<Input, Buffer>([Byte](utf8: ":"))
-                        ASCII.Decimal.Coder<Input, Buffer, Int>()
-                    },
-                    rejected: { failure in
-                        if case .left = failure { return true }
-                        return false
-                    }
-                )
-            }
-            .map(
-                to: { ($0.first.first, $0.first.second, $0.second) },
-                from: { .init(.init($0.0, $0.1), $0.2) }
-            )
-            .failure(map: { _ -> Failure in .malformed })
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> (Int, Int, Int?) {
+            IETF.RFC.`5322`.Whitespace.Coder<Input, Buffer>().parse(&input)
+            let number = ASCII.Decimal.Coder<Input, Buffer, Int>()
+            let hour: Int
+            do throws(ASCII.Decimal.Error) {
+                hour = try number.parse(&input)
+            } catch { throw .malformed }
+            guard Self.readColon(&input) else { throw .malformed }
+            let minute: Int
+            do throws(ASCII.Decimal.Error) {
+                minute = try number.parse(&input)
+            } catch { throw .malformed }
+            guard Self.readColon(&input) else { return (hour, minute, nil) }
+            do throws(ASCII.Decimal.Error) {
+                return (hour, minute, try number.parse(&input))
+            } catch { throw .malformed }
+        }
+
+        public borrowing func serialize(_ output: (Int, Int, Int?), into buffer: inout Buffer) throws(Failure) {
+            buffer.append(contentsOf: [Byte](utf8: " "))
+            let number = ASCII.Decimal.Coder<Input, Buffer, Int>(count: .exactly(2))
+            do throws(ASCII.Decimal.Error) {
+                try number.serialize(output.0, into: &buffer)
+                buffer.append(contentsOf: [Byte](utf8: ":"))
+                try number.serialize(output.1, into: &buffer)
+                if let second = output.2 {
+                    buffer.append(contentsOf: [Byte](utf8: ":"))
+                    try number.serialize(second, into: &buffer)
+                }
+            } catch { throw .malformed }
+        }
+
+        private static func readColon(_ input: inout Input) -> Bool {
+            let mark = input.checkpoint
+            if input.next()?.bitPattern == 0x3A { return true }
+            input.seek(to: mark)
+            return false
         }
     }
 #endif

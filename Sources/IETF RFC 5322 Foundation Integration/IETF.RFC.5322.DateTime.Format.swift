@@ -5,7 +5,7 @@
 
     extension IETF.RFC.`5322`.DateTime {
 
-        @frozen public struct Format: Sendable {
+        @frozen public struct Format {
 
             public let timezoneOffsetSeconds: Int
 
@@ -100,4 +100,11 @@
             foundationDate.formatted(date: date, time: time)
         }
     }
+#endif
+
+#if (canImport(Foundation))
+    extension IETF.RFC.`5322`.DateTime.Format: Swift.Equatable {}
+#endif
+#if (canImport(Foundation))
+    extension IETF.RFC.`5322`.DateTime.Format: Swift.Hashable {}
 #endif

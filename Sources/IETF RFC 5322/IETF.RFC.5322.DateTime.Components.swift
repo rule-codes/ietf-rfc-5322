@@ -3,7 +3,7 @@ import Calendar_Gregorian
 
 extension IETF.RFC.`5322`.DateTime {
 
-    @frozen public struct Components: Sendable, Equatable {
+    @frozen public struct Components: Equatable {
         public let year: Int
         public let month: Int
         public let day: Int
@@ -85,3 +85,5 @@ extension IETF.RFC.`5322`.DateTime.Components {
         }
     }
 }
+
+extension IETF.RFC.`5322`.DateTime.Components: Swift.Hashable {}

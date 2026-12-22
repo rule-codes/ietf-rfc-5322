@@ -1,12 +1,17 @@
-import ASCII
 public import Byte
 public import IETF_RFC_1123
 import INCITS_4_1986
 import Standard_Library_Extensions
 
+#if Coder
+    public import ASCII
+#else
+    import ASCII
+#endif
+
 extension IETF.RFC.`5322` {
 
-    @frozen public struct Mailbox: Hashable, Sendable {
+    @frozen public struct Mailbox: Hashable {
 
         public let displayName: String?
 
@@ -219,3 +224,27 @@ extension IETF.RFC.`5322`.Mailbox: Swift::RawRepresentable {
         }
     }
 }
+
+#if Coder
+    public import Binary
+    public import Byte
+
+    extension IETF.RFC.`5322`.Mailbox: ASCII.Parseable {}
+
+    extension IETF.RFC.`5322`.Mailbox: ASCII.Serializable, Binary.Serializable {
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == ASCII.Code {
+            Scan.append(value.description, into: &buffer)
+        }
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
+            Scan.append(value.description, into: &buffer)
+        }
+    }
+#endif

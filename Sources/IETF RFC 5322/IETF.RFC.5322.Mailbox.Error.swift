@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Mailbox {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case missingAtSign
 

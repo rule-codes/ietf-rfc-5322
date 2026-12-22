@@ -2,7 +2,7 @@ public import ASCII
 
 extension IETF.RFC.`5322`.Message.ID {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case missingAtSign(String)
 
@@ -13,3 +13,5 @@ extension IETF.RFC.`5322`.Message.ID {
         case emptyUniqueId
     }
 }
+
+extension IETF.RFC.`5322`.Message.ID.Error: Swift.Hashable {}

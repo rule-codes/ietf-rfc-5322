@@ -4,7 +4,7 @@ import INCITS_4_1986
 
 extension IETF.RFC.`5322`.Header {
 
-    @frozen public struct Name: Sendable {
+    @frozen public struct Name {
 
         public let rawValue: String
 
@@ -188,3 +188,28 @@ extension IETF.RFC.`5322`.Header.Name {
         rawValue: "X-Uniform-Type-Identifier"
     )
 }
+
+#if Coder
+    public import ASCII
+    public import Binary
+    public import Byte
+
+    extension IETF.RFC.`5322`.Header.Name: ASCII.Parseable {}
+
+    extension IETF.RFC.`5322`.Header.Name: ASCII.Serializable, Binary.Serializable {
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == ASCII.Code {
+            Scan.append(value.rawValue, into: &buffer)
+        }
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
+            Scan.append(value.rawValue, into: &buffer)
+        }
+    }
+#endif

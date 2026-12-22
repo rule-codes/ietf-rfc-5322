@@ -1,20 +1,18 @@
-import ASCII
 public import Byte
 public import IETF_RFC_1123
 import INCITS_4_1986
 
+#if Coder
+    public import ASCII
+#else
+    import ASCII
+#endif
+
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public struct ID: Hashable, Sendable {
+    @frozen public struct ID: Hashable {
 
         package let value: [Byte]
-
-        internal init(
-            __unchecked: Void,
-            rawValue: [Byte]
-        ) {
-            self.value = rawValue
-        }
     }
 }
 
@@ -126,3 +124,27 @@ extension IETF.RFC.`5322`.Message.ID: CustomStringConvertible {
         "<\(String(decoding: value, as: UTF8.self))>"
     }
 }
+
+#if Coder
+    public import Binary
+    public import Byte
+
+    extension IETF.RFC.`5322`.Message.ID: ASCII.Parseable {}
+
+    extension IETF.RFC.`5322`.Message.ID: ASCII.Serializable, Binary.Serializable {
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == ASCII.Code {
+            Scan.append(value.description, into: &buffer)
+        }
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
+            Scan.append(value.description, into: &buffer)
+        }
+    }
+#endif
