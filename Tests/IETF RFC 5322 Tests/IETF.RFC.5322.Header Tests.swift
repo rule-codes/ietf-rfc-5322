@@ -64,6 +64,7 @@ struct `IETF.RFC.5322.Header Tests` {
         #expect(IETF.RFC.`5322`.Header.Name.xMailer.rawValue == "X-Mailer")
         #expect(IETF.RFC.`5322`.Header.Name.xPriority.rawValue == "X-Priority")
         #expect(IETF.RFC.`5322`.Header.Name.listUnsubscribe.rawValue == "List-Unsubscribe")
+        #expect(IETF.RFC.`5322`.Header.Name.contentDisposition.rawValue == "Content-Disposition")
     }
 
     @Test

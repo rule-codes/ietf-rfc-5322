@@ -152,6 +152,11 @@ extension IETF.RFC.`5322`.Header.Name {
     public static let precedence: Self = .init(__unchecked: (), rawValue: "Precedence")
 
     public static let autoSubmitted: Self = .init(__unchecked: (), rawValue: "Auto-Submitted")
+
+    public static let contentDisposition: Self = .init(
+        __unchecked: (),
+        rawValue: "Content-Disposition"
+    )
 }
 
 extension IETF.RFC.`5322`.Header.Name {
