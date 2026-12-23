@@ -31,7 +31,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8601-1", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/ietf-rfc-1123",
             branch: "main"
@@ -59,7 +59,7 @@ let package = Package(
             ]
         ),
         .package(
-            url: "https://github.com/rule-codes/incits-4-1986",
+            url: "https://github.com/rule-codes/incits-4",
             branch: "main"
         ),
         .package(
@@ -134,7 +134,7 @@ let package = Package(
                 .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "INCITS 4 1986", package: "incits-4-1986"),
+                .product(name: "INCITS 4", package: "incits-4"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Cursor", package: "cursor"),
                 .product(name: "Repetition", package: "repetition"),
@@ -157,7 +157,7 @@ let package = Package(
             name: "IETF RFC 5322 ISO 8601",
             dependencies: [
                 .target(name: "IETF RFC 5322"),
-                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "ISO 8601-1", package: "iso-8601-1", condition: .when(traits: ["ISO_8601"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["ISO_8601"])),
             ]
         ),
@@ -166,7 +166,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 5322 ISO 8601"),
                 .target(name: "IETF RFC 5322"),
-                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "ISO 8601-1", package: "iso-8601-1", condition: .when(traits: ["ISO_8601"])),
                 .product(name: "Time", package: "time"),
             ]
         ),

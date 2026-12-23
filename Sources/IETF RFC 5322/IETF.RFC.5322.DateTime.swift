@@ -1,7 +1,7 @@
 public import Byte
 public import Calendar
 public import Calendar_Gregorian
-import INCITS_4_1986
+import INCITS_4
 public import Time
 
 #if Coder

@@ -1,6 +1,6 @@
 import ASCII
 public import Byte
-import INCITS_4_1986
+import INCITS_4
 
 extension IETF.RFC.`5322`.Mailbox.LocalPart {
     @usableFromInline package enum Storage: Hashable, Sendable {

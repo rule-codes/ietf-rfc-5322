@@ -1,5 +1,5 @@
 public import Byte
-import INCITS_4_1986
+import INCITS_4
 
 #if Coder
     public import ASCII

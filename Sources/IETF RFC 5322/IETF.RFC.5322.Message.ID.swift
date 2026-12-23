@@ -1,6 +1,6 @@
 public import Byte
 public import IETF_RFC_1123
-import INCITS_4_1986
+import INCITS_4
 
 #if Coder
     public import ASCII
