@@ -38,3 +38,5 @@ extension IETF.RFC.`5322`.Error: CustomStringConvertible {
         return text
     }
 }
+
+extension IETF.RFC.`5322`.Error: Swift.Hashable {}

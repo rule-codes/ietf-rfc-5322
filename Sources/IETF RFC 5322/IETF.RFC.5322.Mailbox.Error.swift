@@ -11,3 +11,5 @@ extension IETF.RFC.`5322`.Mailbox {
         case invalidDisplayName(String, reason: String)
     }
 }
+
+extension IETF.RFC.`5322`.Mailbox.Error: Swift.Hashable {}
