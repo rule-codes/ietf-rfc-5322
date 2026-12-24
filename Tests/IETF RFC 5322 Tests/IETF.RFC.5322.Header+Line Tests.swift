@@ -113,8 +113,68 @@ struct `IETF.RFC.5322.Header+Line Tests` {
             let afterColon = try IETF.RFC.`5322`.Header(name: .subject, value: .init(String(repeating: "a", count: 995)))
             #expect(try IETF.RFC.`5322`.Header.coder.serialize(afterColon).starts(with: [Byte](utf8: "Subject:\r\n a")))
         }
+
+        @Test
+        func `a list of named mailboxes folds after commas and keeps each mailbox whole`() throws {
+            let mailboxes = try (1...5).map { number in
+                try IETF.RFC.`5322`.Mailbox("Recipient Number \(number) <recipient.\(number)@example.com>")
+            }
+            let written = try message(to: mailboxes)
+            let lines = field("To", of: written.description)
+            #expect(lines.count == 5)
+            #expect(lines.dropLast().allSatisfy { $0.hasSuffix(">,") })
+            #expect(lines.dropFirst().allSatisfy { $0.hasPrefix(" Recipient Number ") })
+            #expect(lines.allSatisfy { $0.utf8.count <= 78 })
+            #expect(try IETF.RFC.`5322`.Message(ascii: [Byte](utf8: written.description)) == written)
+        }
+
+        @Test
+        func `a first mailbox that fits only a line of its own folds after the colon`() throws {
+            let text = "A Recipient With A Rather Long Name <recipient.with.a.long.name@example.com>"
+            let written = try message(to: [.init(text)])
+            #expect(field("To", of: written.description) == ["To:", " \(text)"])
+            #expect(try IETF.RFC.`5322`.Message(ascii: [Byte](utf8: written.description)) == written)
+        }
+
+        @Test
+        func `a comma inside a quoted name is no place to fold`() throws {
+            let text = "\"Doe, John Jacob Jingleheimer of the Department\" <john.jacob@example.com>"
+            let written = try message(to: [.init("a@example.com"), .init(text)])
+            #expect(field("To", of: written.description) == ["To: a@example.com,", " \(text)"])
+            #expect(try IETF.RFC.`5322`.Message(ascii: [Byte](utf8: written.description)) == written)
+        }
+
+        @Test
+        func `a mailbox too long for a line folds at white space`() throws {
+            let long = String(repeating: "Name ", count: 24) + "End <long@example.com>"
+            let written = try message(to: [.init("a@example.com"), .init(long), .init("b@example.com")])
+            let lines = field("To", of: written.description)
+            #expect(lines.first == "To: a@example.com,")
+            #expect(lines.count > 2)
+            #expect(lines.allSatisfy { $0.utf8.count <= 78 })
+            #expect(try IETF.RFC.`5322`.Message(ascii: [Byte](utf8: written.description)) == written)
+        }
     #endif
 }
+
+#if Coder
+    private func field(_ name: String, of text: String) -> [String] {
+        let lines = text.split(separator: "\r\n", omittingEmptySubsequences: false).map(String.init)
+        guard let start = lines.firstIndex(where: { $0.hasPrefix("\(name):") }) else { return [] }
+        return [lines[start]] + lines[(start + 1)...].prefix { $0.hasPrefix(" ") }
+    }
+
+    private func message(to: [IETF.RFC.`5322`.Mailbox]) throws -> IETF.RFC.`5322`.Message {
+        let from = try IETF.RFC.`5322`.Mailbox("john.doe@example.com")
+        return try .init(
+            originator: .init(from: .init([.mailbox(from)])),
+            destination: .init(to: .init(to.map { .mailbox($0) })),
+            date: .init(secondsSinceEpoch: 0),
+            subject: "Folding",
+            messageId: .init("<1@example.com>")
+        )
+    }
+#endif
 
 private func message(
     subject: String,

@@ -58,7 +58,7 @@
             } catch {
                 throw .invalidValue(error)
             }
-            guard let line = IETF.RFC.`5322`.Header.line(named: output.name.description, output.value.description) else {
+            guard let line = IETF.RFC.`5322`.Header.line(named: output.name, output.value.description) else {
                 throw .lineTooLong(output.name)
             }
             buffer.append(contentsOf: line)
