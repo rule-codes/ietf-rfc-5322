@@ -32,6 +32,8 @@ extension IETF.RFC.`5322` {
 
         public let body: [Byte]
 
+        public let hasBody: Bool
+
         public init(
             originator: Originator,
             replyTo: Address.List? = nil,
@@ -62,6 +64,7 @@ extension IETF.RFC.`5322` {
             self.blocks = blocks
             self.bccCopy = bccCopy
             self.body = body
+            self.hasBody = true
             try validate()
         }
     }

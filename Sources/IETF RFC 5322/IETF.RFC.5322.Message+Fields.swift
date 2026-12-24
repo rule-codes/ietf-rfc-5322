@@ -21,14 +21,14 @@ extension IETF.RFC.`5322`.Message {
         Self.append(blind: destination.bcc, as: .bcc, bcc: bcc, to: &fields)
         Self.append(replyTo, as: .replyTo, to: &fields)
         if let subject {
-            fields.append((.subject, subject, true))
+            fields.append((.subject, IETF.RFC.`5322`.Token.generable(subject), true))
         }
         fields.append((.date, date.description, true))
         Self.append(messageId, as: .messageId, to: &fields)
         Self.append(inReplyTo, as: .inReplyTo, to: &fields)
         Self.append(references, as: .references, to: &fields)
         for comment in comments {
-            fields.append((.comments, comment, true))
+            fields.append((.comments, IETF.RFC.`5322`.Token.generable(comment), true))
         }
         for list in keywords {
             fields.append((.keywords, list.description, list.phrases.allSatisfy(\.isGenerable)))
@@ -55,6 +55,9 @@ extension IETF.RFC.`5322`.Message {
         append(blind: resent.destination.bcc, as: .resentBcc, bcc: bcc, to: &fields)
         fields.append((.resentDate, resent.date.description, true))
         append(resent.messageId, as: .resentMessageId, to: &fields)
+        if let replyTo = resent.replyTo {
+            fields.append((.resentReplyTo, replyTo.description, replyTo.isGenerable))
+        }
     }
 
     private static func append(_ headers: IETF.RFC.`5322`.Headers, to fields: inout Fields) {

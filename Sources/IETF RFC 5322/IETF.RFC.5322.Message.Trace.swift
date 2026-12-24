@@ -14,6 +14,10 @@ extension IETF.RFC.`5322`.Message {
             additionalHeaders: IETF.RFC.`5322`.Headers = []
         ) throws(Error) {
             guard !received.isEmpty else { throw .emptyReceived }
+            self.init(read: received, returnPath: returnPath, additionalHeaders: additionalHeaders)
+        }
+
+        init(read received: [Received], returnPath: Path?, additionalHeaders: IETF.RFC.`5322`.Headers) {
             self.returnPath = returnPath
             self.received = received
             self.additionalHeaders = additionalHeaders

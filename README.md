@@ -111,3 +111,33 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### IETF_RFC_5322_Foundation_Integration
 
 - `IETF.RFC.5322.DateTime.Format` (struct)
+
+## Left out
+
+Another package's:
+
+- Octets beyond ASCII, MIME and encoded words (2.1, 2.3): `ietf-rfc-2045`, `ietf-rfc-2046` and `ietf-rfc-2047`. A header field with such octets is a typed error when a message is read, and its bytes stay in the raw fields.
+- Which domains exist and how mail reaches them (3.4.1): `ietf-rfc-1123` and `ietf-rfc-5321`.
+- The clauses of `Received` (3.6.7): `ietf-rfc-5321`.
+- Making a unique identifier (3.6.4): this package takes the unique part, and the program that sends makes it.
+- Sending the separate copies for `Bcc` (3.6.3): the program that sends.
+
+Advice that code cannot carry out, or only a recommendation:
+
+- Showing long lines (2.1.1).
+- Folding at higher-level breaks, such as after the comma of a list (2.2.3): a field is folded at white space.
+- Giving the sender's local time, and which moment `Date` means (3.3, 3.6.1).
+- Whether `From` names the true author, and when `Sender` is needless (3.6.2).
+- When a changed message is a new message (3.6.4).
+- When to resend and when to forward (3.6.6).
+- Avoiding control characters in a body (3.5).
+- Removing terminal escapes before display, and replies by blind recipients (5).
+
+Obsolete, or left unspecified by the RFC:
+
+- A meaning for a field other than `To`, `Cc` and `Bcc` that stands more than once (4.5): the first one is read, and each later one is kept as written among the additional headers. `Comments`, `Keywords`, trace and resent fields may repeat.
+- The route of an obsolete address (4.4): it is read and not kept.
+
+Not for an implementation:
+
+- The registrations of section 6 and the history in Appendix B.

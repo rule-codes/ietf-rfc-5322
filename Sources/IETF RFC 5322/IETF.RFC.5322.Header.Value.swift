@@ -47,6 +47,12 @@ extension IETF.RFC.`5322`.Header.Value: CustomStringConvertible {
 
 extension IETF.RFC.`5322`.Header.Value {
 
+    var text: String { rawValue }
+
+    var octets: [Byte] {
+        [Byte](rawValue.utf8.lazy.map(Byte.init(bitPattern:)))
+    }
+
     public var isGenerable: Bool {
         IETF.RFC.`5322`.Token.isGenerable(rawValue)
     }

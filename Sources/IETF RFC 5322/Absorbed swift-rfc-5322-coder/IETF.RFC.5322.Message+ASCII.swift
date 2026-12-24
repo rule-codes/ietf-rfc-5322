@@ -28,10 +28,11 @@
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
             for field in value.fields {
-                buffer.append(contentsOf: IETF.RFC.`5322`.Header.line(named: field.name.description, field.body) ?? [])
+                buffer.append(contentsOf: IETF.RFC.`5322`.Header.folded(named: field.name.description, field.body))
                 IETF.RFC.`5322`.Scan.append("\r\n", into: &buffer)
             }
 
+            guard value.hasBody else { return }
             IETF.RFC.`5322`.Scan.append("\r\n", into: &buffer)
         }
     }
