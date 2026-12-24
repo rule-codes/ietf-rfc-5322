@@ -97,3 +97,18 @@
         }
     }
 #endif
+#if Coder
+    extension `IETF.RFC.5322.DateTime.Coder Tests` {
+
+        @Test(arguments: [
+            "Fri, 21 Nov 1997 09(comment):   55  :  06 -0600 (CST)",
+            "Fri,\r\n 21 Nov 97 09:55:06 cst",
+        ])
+        func `reads what the initializer reads, the closing comment included`(_ text: String) throws {
+            var input = [Byte](utf8: text)[...]
+            let date = try IETF.RFC.`5322`.DateTime.coder.parse(&input)
+            #expect(try date == IETF.RFC.`5322`.DateTime(text))
+            #expect(input.isEmpty)
+        }
+    }
+#endif

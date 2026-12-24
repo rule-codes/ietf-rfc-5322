@@ -12,6 +12,7 @@ extension IETF.RFC.`5322`.DateTime {
         case invalidSecond(String)
         case invalidTimezone(String)
         case weekdayMismatch(expected: String, actual: String)
+        case misplacedLeapSecond(String)
 
         case components(IETF.RFC.`5322`.DateTime.Components.Error)
     }

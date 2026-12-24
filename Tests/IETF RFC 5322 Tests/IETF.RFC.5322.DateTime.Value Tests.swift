@@ -38,10 +38,10 @@ struct `IETF.RFC.5322.DateTime.Value Tests` {
     }
 
     @Test
-    func `the day name may stand without its comma`() throws {
-        let date = try IETF.RFC.`5322`.DateTime("Tue 15 Nov 1994 08:12:31 +0000")
-
-        #expect(date.components.day == 15)
+    func `the day name needs its comma`() {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.invalidFormat("expected ',' after the day name")) {
+            try IETF.RFC.`5322`.DateTime("Tue 15 Nov 1994 08:12:31 +0000")
+        }
     }
 
     @Test

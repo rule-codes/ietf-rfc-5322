@@ -1,7 +1,6 @@
 public import Byte
 public import Calendar
 public import Calendar_Gregorian
-import INCITS_4
 public import Time
 
 #if Coder
@@ -18,14 +17,53 @@ extension IETF.RFC.`5322` {
 
         public let timezoneOffset: Time.Zone
 
-        public init(time: Calendar.Gregorian.Moment, timezoneOffset: Time.Zone = .utc) {
+        public let isLocalOffsetKnown: Bool
+
+        public let isLeapSecond: Bool
+
+        public init(
+            time: Calendar.Gregorian.Moment,
+            timezoneOffset: Time.Zone = .utc,
+            localOffset: LocalOffset = .known
+        ) {
+            self.init(
+                time: time,
+                timezoneOffset: timezoneOffset,
+                isLocalOffsetKnown: localOffset == .known,
+                isLeapSecond: false
+            )
+        }
+
+        private init(
+            time: Calendar.Gregorian.Moment,
+            timezoneOffset: Time.Zone,
+            isLocalOffsetKnown: Bool,
+            isLeapSecond: Bool
+        ) {
             self.time = time
             self.timezoneOffset = timezoneOffset
+            self.isLocalOffsetKnown = isLocalOffsetKnown || timezoneOffset.offset.underlying != 0
+            self.isLeapSecond = isLeapSecond
         }
     }
 }
 
 extension IETF.RFC.`5322`.DateTime {
+
+    public init(leapSecondAfter second: Self) throws(Error) {
+        let next = second.secondsSinceEpoch + 1
+        guard !second.isLeapSecond, next % 86_400 == 0,
+            Calendar.Gregorian.Moment(secondsSinceEpoch: next).day == 1
+        else {
+            throw Error.misplacedLeapSecond(second.description)
+        }
+        self.init(
+            time: Calendar.Gregorian.Moment(secondsSinceEpoch: next),
+            timezoneOffset: second.timezoneOffset,
+            isLocalOffsetKnown: second.isLocalOffsetKnown,
+            isLeapSecond: true
+        )
+    }
 
     public init(_ string: some StringProtocol) throws(Error) {
         try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
@@ -33,159 +71,32 @@ extension IETF.RFC.`5322`.DateTime {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var built: [ASCII.Code] = []
-            built.reserveCapacity(bytes.count)
-            for byte in bytes {
-                built.append(try ASCII.Code(byte))
-            }
-            codes = built
-        } catch {
+        var input = ArraySlice(bytes)
+        let value = try Self.read(&input)
+        guard input.isEmpty else {
             throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
         }
-
-        var parts: [[ASCII.Code]] = []
-        var currentPart: [ASCII.Code] = []
-
-        for code in codes {
-            if code == ASCII.Code.space {
-                if !currentPart.isEmpty {
-                    parts.append(currentPart)
-                    currentPart = []
-                }
-            } else {
-                currentPart.append(code)
-            }
-        }
-        if !currentPart.isEmpty {
-            parts.append(currentPart)
-        }
-
-        let expectedWeekday: Int?
-        if let first = parts.first, first.contains(where: { $0.isLetter }) {
-            var dayNameCodes = ArraySlice(first)
-            if dayNameCodes.last == ASCII.Code.comma { dayNameCodes.removeLast() }
-            let dayName = String(decoding: dayNameCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-            guard let weekday = IETF.RFC.`5322`.DateTime.dayNames.firstIndex(of: dayName) else {
-                throw Error.invalidDayName(dayName)
-            }
-            expectedWeekday = weekday
-            parts.removeFirst()
-        } else {
-            expectedWeekday = nil
-        }
-
-        guard parts.count >= 5 else {
-            throw Error.invalidFormat("Expected at least 5 components after the day name, got \(parts.count)")
-        }
-
-        let dayString = String(decoding: parts[0].lazy.map({ $0.underlying }), as: UTF8.self)
-        guard let day = Self.decimal(dayString), day >= 1, day <= 31 else {
-            throw Error.invalidDay(dayString)
-        }
-
-        let monthString = String(decoding: parts[1].lazy.map({ $0.underlying }), as: UTF8.self)
-        guard let monthIndex = IETF.RFC.`5322`.DateTime.monthNames.firstIndex(of: monthString) else {
-            throw Error.invalidMonth(monthString)
-        }
-        let month = monthIndex + 1
-
-        let yearString = String(decoding: parts[2].lazy.map({ $0.underlying }), as: UTF8.self)
-        guard let year = Self.decimal(yearString), year >= 1900 else {
-            throw Error.invalidYear(yearString)
-        }
-
-        let timeCodes = parts[3]
-        var timeParts: [[ASCII.Code]] = []
-        var currentTimePart: [ASCII.Code] = []
-
-        for code in timeCodes {
-            if code == ASCII.Code.colon {
-                if !currentTimePart.isEmpty {
-                    timeParts.append(currentTimePart)
-                    currentTimePart = []
-                }
-            } else {
-                currentTimePart.append(code)
-            }
-        }
-        if !currentTimePart.isEmpty {
-            timeParts.append(currentTimePart)
-        }
-
-        guard timeParts.count >= 2, timeParts.count <= 3 else {
-            let timeString = String(decoding: timeCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-            throw Error.invalidTime(timeString)
-        }
-
-        let hourString = String(decoding: timeParts[0].lazy.map({ $0.underlying }), as: UTF8.self)
-        guard let hour = Self.decimal(hourString), hour >= 0, hour <= 23 else {
-            throw Error.invalidHour(hourString)
-        }
-
-        let minuteString = String(decoding: timeParts[1].lazy.map({ $0.underlying }), as: UTF8.self)
-        guard let minute = Self.decimal(minuteString), minute >= 0, minute <= 59 else {
-            throw Error.invalidMinute(minuteString)
-        }
-
-        let second: Int
-        if timeParts.count == 3 {
-            let secondString = String(decoding: timeParts[2].lazy.map({ $0.underlying }), as: UTF8.self)
-            guard let sec = Self.decimal(secondString), sec >= 0, sec <= 59 else {
-                throw Error.invalidSecond(secondString)
-            }
-            second = sec
-        } else {
-            second = 0
-        }
-
-        let timezoneCodes = parts[4]
-        let timezoneOffsetSeconds =
-            if let obsolete = Self.obsoleteZoneOffset(String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)) {
-                obsolete
-            } else {
-                try Self.zoneOffset(timezoneCodes)
-            }
-
-        let localDateTime: IETF.RFC.`5322`.DateTime
-        do throws(Calendar.Gregorian.Moment.Error) {
-            localDateTime = try IETF.RFC.`5322`.DateTime(
-                year: year,
-                month: month,
-                day: day,
-                hour: hour,
-                minute: minute,
-                second: second,
-                timezoneOffsetSeconds: timezoneOffsetSeconds
-            )
-        } catch {
-            throw Error.invalidFormat("Date components invalid: \(error)")
-        }
-
-        let actualWeekday = localDateTime.components.weekday
-        if let expectedWeekday, actualWeekday != expectedWeekday {
-            throw Error.weekdayMismatch(
-                expected: IETF.RFC.`5322`.DateTime.dayNames[expectedWeekday],
-                actual: IETF.RFC.`5322`.DateTime.dayNames[actualWeekday]
-            )
-        }
-
-        self = localDateTime
+        self = value
     }
 }
 
 extension IETF.RFC.`5322`.DateTime: CustomStringConvertible {
 
     public var description: String {
-        let components = self.components
+        let components =
+            isLeapSecond
+            ? IETF.RFC.`5322`.DateTime.Components(
+                local: Calendar.Gregorian.Moment(
+                    secondsSinceEpoch: secondsSinceEpoch - 1 + timezoneOffsetSeconds
+                )
+            )
+            : self.components
         let offset = abs(timezoneOffsetSeconds)
         let offsetHours = offset / Time.Conversion.Seconds.hour
         let offsetMinutes =
             (offset % Time.Conversion.Seconds.hour)
             / Time.Conversion.Seconds.minute
-        let sign = timezoneOffsetSeconds >= 0 ? "+" : "-"
+        let sign = isLocalOffsetKnown && timezoneOffsetSeconds >= 0 ? "+" : "-"
 
         var text = Self.dayNames[components.weekday]
         text += ", "
@@ -199,7 +110,7 @@ extension IETF.RFC.`5322`.DateTime: CustomStringConvertible {
         text += ":"
         text += Self.decimal(components.minute, width: 2)
         text += ":"
-        text += Self.decimal(components.second, width: 2)
+        text += Self.decimal(isLeapSecond ? 60 : components.second, width: 2)
         text += " "
         text += sign
         text += Self.decimal(offsetHours, width: 2)
@@ -216,9 +127,16 @@ extension IETF.RFC.`5322`.DateTime: CustomStringConvertible {
 
 extension IETF.RFC.`5322`.DateTime {
 
-    public init<Seconds: BinaryInteger>(secondsSinceEpoch: Seconds, timezoneOffsetSeconds: Seconds = 0) {
-        self.time = Calendar.Gregorian.Moment(secondsSinceEpoch: Int(secondsSinceEpoch))
-        self.timezoneOffset = Time.Zone(seconds: Int(timezoneOffsetSeconds))
+    public init<Seconds: BinaryInteger>(
+        secondsSinceEpoch: Seconds,
+        timezoneOffsetSeconds: Seconds = 0,
+        localOffset: LocalOffset = .known
+    ) {
+        self.init(
+            time: Calendar.Gregorian.Moment(secondsSinceEpoch: Int(secondsSinceEpoch)),
+            timezoneOffset: Time.Zone(seconds: Int(timezoneOffsetSeconds)),
+            localOffset: localOffset
+        )
     }
 }
 
@@ -267,18 +185,26 @@ extension IETF.RFC.`5322`.DateTime {
 
 extension IETF.RFC.`5322`.DateTime {
     public static func < (lhs: Self, rhs: Self) -> Bool {
-        lhs.time.seconds < rhs.time.seconds
+        (lhs.time.seconds, lhs.isLeapSecond ? 0 : 1) < (rhs.time.seconds, rhs.isLeapSecond ? 0 : 1)
     }
 }
 
 extension IETF.RFC.`5322`.DateTime {
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.time.seconds == rhs.time.seconds
+        lhs.time.seconds == rhs.time.seconds && lhs.isLeapSecond == rhs.isLeapSecond
     }
 
     public func hash(into hasher: inout Hasher) {
         hasher.combine(time.seconds)
+        hasher.combine(isLeapSecond)
+    }
+}
+
+extension IETF.RFC.`5322`.DateTime {
+
+    public var localOffset: LocalOffset {
+        isLocalOffsetKnown ? .known : .unknown
     }
 }
 
@@ -306,7 +232,8 @@ extension IETF.RFC.`5322`.DateTime {
     public func addingSeconds(_ seconds: some BinaryInteger) -> Self {
         Self(
             secondsSinceEpoch: secondsSinceEpoch + Int(seconds),
-            timezoneOffsetSeconds: timezoneOffsetSeconds
+            timezoneOffsetSeconds: timezoneOffsetSeconds,
+            localOffset: localOffset
         )
     }
 
@@ -319,7 +246,12 @@ extension IETF.RFC.`5322`.DateTime {
     }
 
     public func withTimezone(offsetSeconds: some BinaryInteger) -> Self {
-        Self(secondsSinceEpoch: secondsSinceEpoch, timezoneOffsetSeconds: Int(offsetSeconds))
+        Self(
+            time: time,
+            timezoneOffset: Time.Zone(seconds: Int(offsetSeconds)),
+            isLocalOffsetKnown: true,
+            isLeapSecond: isLeapSecond
+        )
     }
 
     public func startOfDay() -> Self {
@@ -335,6 +267,7 @@ extension IETF.RFC.`5322`.DateTime {
                 second: 0,
                 timezoneOffsetSeconds: timezoneOffsetSeconds
             )
+            .withZoneKnowledge(of: self)
         } catch {
             preconditionFailure()
         }
@@ -353,6 +286,7 @@ extension IETF.RFC.`5322`.DateTime {
                 second: 59,
                 timezoneOffsetSeconds: timezoneOffsetSeconds
             )
+            .withZoneKnowledge(of: self)
         } catch {
             preconditionFailure()
         }
@@ -376,73 +310,11 @@ extension IETF.RFC.`5322`.DateTime {
             second: second.map { Int(clamping: $0) } ?? current.second,
             timezoneOffsetSeconds: timezoneOffsetSeconds
         )
-    }
-}
-
-extension IETF.RFC.`5322`.DateTime {
-
-    private static func decimal(_ text: String) -> Int? {
-        guard !text.isEmpty, text.utf8.allSatisfy({ $0 >= 0x30 && $0 <= 0x39 }) else { return nil }
-        return Int(text)
-    }
-}
-
-extension IETF.RFC.`5322`.DateTime {
-
-    static func zoneOffset(_ timezoneCodes: [ASCII.Code]) throws(Error) -> Int {
-        guard timezoneCodes.count == 5 else {
-            let timezoneString = String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-            throw Error.invalidTimezone(timezoneString)
-        }
-
-        guard timezoneCodes[0] == ASCII.Code.plus || timezoneCodes[0] == ASCII.Code.hyphen else {
-            let timezoneString = String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-            throw Error.invalidTimezone(timezoneString)
-        }
-        let sign = timezoneCodes[0] == ASCII.Code.plus ? 1 : -1
-        let offsetCodes = timezoneCodes.dropFirst()
-
-        let offsetHoursCodes = offsetCodes.prefix(2)
-        let offsetMinutesCodes = offsetCodes.suffix(2)
-
-        let offsetHoursString = String(decoding: offsetHoursCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-        let offsetMinutesString = String(decoding: offsetMinutesCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-
-        guard let offsetHours = Self.decimal(offsetHoursString),
-            let offsetMinutes = Self.decimal(offsetMinutesString),
-            offsetHours >= 0, offsetHours <= 23,
-            offsetMinutes >= 0, offsetMinutes <= 59
-        else {
-            let timezoneString = String(decoding: timezoneCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-            throw Error.invalidTimezone(timezoneString)
-        }
-
-        return
-            sign
-            * (offsetHours * Time.Conversion.Seconds.hour + offsetMinutes
-                * Time.Conversion.Seconds.minute)
-
+        .withZoneKnowledge(of: self)
     }
 
-    static func obsoleteZoneOffset(_ name: String) -> Int? {
-        let hour = Time.Conversion.Seconds.hour
-        switch String(decoding: name.utf8.map { (97...122).contains($0) ? $0 - 32 : $0 }, as: UTF8.self) {
-        case "UT", "GMT": return 0
-        case "EST": return -5 * hour
-        case "EDT": return -4 * hour
-        case "CST": return -6 * hour
-        case "CDT": return -5 * hour
-        case "MST": return -7 * hour
-        case "MDT": return -6 * hour
-        case "PST": return -8 * hour
-        case "PDT": return -7 * hour
-
-        default:
-            guard name.utf8.count == 1, let letter = name.utf8.first, (65...90).contains(letter) || (97...122).contains(letter),
-                letter != 74, letter != 106
-            else { return nil }
-            return 0
-        }
+    private func withZoneKnowledge(of other: Self) -> Self {
+        Self(time: time, timezoneOffset: timezoneOffset, localOffset: other.localOffset)
     }
 }
 

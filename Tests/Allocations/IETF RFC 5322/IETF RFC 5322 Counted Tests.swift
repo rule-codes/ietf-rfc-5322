@@ -83,7 +83,7 @@
             Self.record("IETF.RFC.`5322`.DateTime.init(ascii:)", expected: 619) {
                 do { Benchmark.consume(try IETF.RFC.`5322`.DateTime(ascii: date)) } catch {}
             }
-            Self.record("IETF.RFC.`5322`.DateTime.init(secondsSinceEpoch:timezoneOffsetSeconds:)", expected: 154) {
+            Self.record("IETF.RFC.`5322`.DateTime.init(secondsSinceEpoch:timezoneOffsetSeconds:localOffset:)", expected: 154) {
                 Benchmark.consume(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 880_127_706, timezoneOffsetSeconds: -21_600))
             }
             Self.record("IETF.RFC.`5322`.DateTime.init(year:month:day:hour:minute:second:timezoneOffsetSeconds:)", expected: 256) {

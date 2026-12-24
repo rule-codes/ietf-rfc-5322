@@ -48,6 +48,10 @@ extension IETF.RFC.`5322`.DateTime.Error: TextOutputStreamable {
             target.write(", actual ")
             target.write(actual)
 
+        case .misplacedLeapSecond(let text):
+            target.write("A leap second cannot stand here: ")
+            target.write(text)
+
         case .components(let error):
             error.write(to: &target)
         }

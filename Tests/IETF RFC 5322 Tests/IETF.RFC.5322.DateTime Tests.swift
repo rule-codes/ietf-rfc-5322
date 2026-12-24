@@ -336,10 +336,7 @@ struct `IETF.RFC.5322.DateTime Tests` {
     }
 
     @Test
-    func `a leap second is refused because days are uniform`() {
-        #expect(throws: IETF.RFC.`5322`.DateTime.Error.invalidSecond("60")) {
-            _ = try IETF.RFC.`5322`.DateTime("Mon, 31 Dec 1990 23:59:60 +0000")
-        }
+    func `the components of a date-time count no leap second`() {
         #expect(throws: IETF.RFC.`5322`.DateTime.Components.Error.secondOutOfRange(60)) {
             _ = try IETF.RFC.`5322`.DateTime.Components(year: 1990, month: 12, day: 31, hour: 23, minute: 59, second: 60, weekday: 1)
         }
