@@ -26,29 +26,25 @@
                 let mark = input.checkpoint
                 guard let byte = input.next() else { break }
 
-                if byte.bitPattern == 0x0A {
-                    input.seek(to: mark)
-                    break
-                }
-
                 if byte.bitPattern == 0x0D {
-                    guard let lf = input.next(), lf.bitPattern == 0x0A,
-                        let wsp = input.next(), IETF.RFC.`5322`.Scan.isWhitespace(wsp)
-                    else {
-                        input.seek(to: mark)
-                        break
+                    let content = input.checkpoint
+                    if IETF.RFC.`5322`.Token.take(0x0A, from: &input) {
+                        guard let next = IETF.RFC.`5322`.Token.peek(&input), next == 0x20 || next == 0x09 else {
+                            input.seek(to: mark)
+                            break
+                        }
+                        bytes.append(byte)
+                        bytes.append(Byte(bitPattern: 0x0A))
+                        continue
                     }
-                    bytes.append(byte)
-                    bytes.append(lf)
-                    bytes.append(wsp)
-                    continue
+                    input.seek(to: content)
                 }
 
                 bytes.append(byte)
             }
 
             do throws(Failure) {
-                return try IETF.RFC.`5322`.Header.Value(ascii: bytes)
+                return try IETF.RFC.`5322`.Header.Value(read: bytes)
             } catch {
                 input.seek(to: start)
                 throw error
@@ -56,6 +52,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
+            try output.requireGenerable()
             IETF.RFC.`5322`.Scan.append(output.description, into: &buffer)
         }
     }

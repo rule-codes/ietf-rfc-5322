@@ -21,13 +21,7 @@
         public typealias Failure = Never
 
         public borrowing func parse(_ input: inout Input) {
-            while true {
-                let mark = input.checkpoint
-                guard let byte = input.next(), Self.isWhitespace(byte) else {
-                    input.seek(to: mark)
-                    return
-                }
-            }
+            _ = IETF.RFC.`5322`.Whitespace.Folding.read(&input)
         }
 
         public borrowing func serialize(_ output: Void, into buffer: inout Buffer) {

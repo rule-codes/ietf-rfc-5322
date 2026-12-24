@@ -1,0 +1,110 @@
+import ASCII
+import Byte
+import Cursor
+import IETF_RFC_5322
+import Testing
+
+private func input(_ text: String) -> ArraySlice<Byte> {
+    [Byte](utf8: text)[...]
+}
+
+@Suite
+struct `IETF.RFC.5322.Token Tests` {
+
+    @Test
+    func `the backslash of a quoted pair is not part of the value`() throws {
+        var pair = input("\\)x")
+        #expect(IETF.RFC.`5322`.QuotedPair.read(&pair)?.byte == Byte(bitPattern: 0x29))
+        #expect(pair == input("x"))
+        var obsolete = input("\\\u{0}")
+        #expect(IETF.RFC.`5322`.QuotedPair.read(&obsolete)?.byte == Byte(bitPattern: 0))
+        var alone = input("\\")
+        #expect(IETF.RFC.`5322`.QuotedPair.read(&alone) == nil)
+        #expect(alone == input("\\"))
+    }
+
+    @Test
+    func `folding white space keeps its spaces and drops its line breaks`() {
+        var folded = input(" \r\n \t\r\n x")
+        #expect(IETF.RFC.`5322`.Whitespace.Folding.read(&folded)?.text == [Byte](utf8: "  \t "))
+        #expect(folded == input("x"))
+        var bare = input("\r\nx")
+        #expect(IETF.RFC.`5322`.Whitespace.Folding.read(&bare) == nil)
+        #expect(bare == input("\r\nx"))
+    }
+
+    @Test
+    func `a comment of appendix A.5 is read with its quoted pair and nested comments`() throws {
+        var quoted = input("(A nice \\) chap) <")
+        #expect(try IETF.RFC.`5322`.Comment.read(&quoted)?.text == "A nice ) chap")
+        #expect(quoted == input(" <"))
+        var nested = input("(nobody(that I know))  ;")
+        #expect(try IETF.RFC.`5322`.Comment.read(&nested)?.text == "nobody(that I know)")
+        #expect(try IETF.RFC.`5322`.Comment("a(b)").description == "(a\\(b\\))")
+    }
+
+    @Test
+    func `an unterminated comment is refused`() {
+        var open = input("(a (b)")
+        #expect(throws: IETF.RFC.`5322`.Token.Error.unterminatedComment) {
+            try IETF.RFC.`5322`.Comment.read(&open)
+        }
+        #expect(open == input("(a (b)"))
+    }
+
+    @Test
+    func `a run of comments and folding is one piece of CFWS`() throws {
+        var run = input("\r\n        (a) (b)\r\n  x")
+        let read = try IETF.RFC.`5322`.CFWS.read(&run)
+        #expect(read?.comments.map(\.text) == ["a", "b"])
+        #expect(run == input("x"))
+    }
+
+    @Test
+    func `atoms and dot atoms leave out the comments around them`() throws {
+        var atom = input("(c) Pete(his account)@silly.test")
+        #expect(try IETF.RFC.`5322`.Atom.read(&atom)?.text == "Pete")
+        #expect(atom == input("@silly.test"))
+        var dotted = input(" silly.test(his host)>")
+        #expect(try IETF.RFC.`5322`.DotAtom.read(&dotted)?.text == "silly.test")
+        #expect(dotted == input(">"))
+        #expect(IETF.RFC.`5322`.isSpecial(.init(unchecked: Byte(bitPattern: 0x40))))
+        #expect(!IETF.RFC.`5322`.isSpecial(.init(unchecked: Byte(bitPattern: 0x20))))
+    }
+
+    @Test
+    func `the value of a quoted string is its meaning`() throws {
+        var quoted = input(" \"Giant; \\\"Big\\\"\r\n Box\" <")
+        #expect(try IETF.RFC.`5322`.QuotedString.read(&quoted)?.text == "Giant; \"Big\" Box")
+        #expect(quoted == input("<"))
+        #expect(try IETF.RFC.`5322`.QuotedString("a \"b\"").description == "\"a \\\"b\\\"\"")
+        #expect(throws: IETF.RFC.`5322`.Token.Error.self) { try IETF.RFC.`5322`.QuotedString("a\r\nb") }
+    }
+
+    @Test
+    func `a word is an atom or a quoted string`() throws {
+        var word = input("\"Mary Smith\" x")
+        #expect(try IETF.RFC.`5322`.Word.read(&word)?.text == "Mary Smith")
+        #expect(try IETF.RFC.`5322`.Word.read(&word)?.text == "x")
+    }
+
+    @Test
+    func `a phrase takes a period in a name and joins its words by one space`() throws {
+        var phrase = input("Joe Q. (the)\r\n Public <")
+        #expect(try IETF.RFC.`5322`.Phrase.read(&phrase)?.text == "Joe Q. Public")
+        #expect(phrase == input("<"))
+        #expect(try IETF.RFC.`5322`.Phrase("Joe Q. Public").description == "\"Joe Q. Public\"")
+        #expect(try IETF.RFC.`5322`.Phrase("A Group").description == "A Group")
+        var period = input(".x")
+        #expect(try IETF.RFC.`5322`.Phrase.read(&period) == nil)
+    }
+
+    @Test
+    func `an obsolete phrase list may have empty members`() throws {
+        var list = input(", one, (nothing), ,\"two words\",")
+        let read = try IETF.RFC.`5322`.Phrase.List.read(&list)
+        #expect(read.phrases.map(\.text) == ["one", "two words"])
+        #expect(read.description == "one, two words")
+        #expect(list.isEmpty)
+    }
+}

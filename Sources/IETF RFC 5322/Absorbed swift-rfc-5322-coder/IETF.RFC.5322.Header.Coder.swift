@@ -21,9 +21,16 @@
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
 
+            var bytes = IETF.RFC.`5322`.Scan.run(&input) { byte in
+                let code = byte.bitPattern
+                return code != 0x3A && code != 0x0D && code != 0x0A
+            }
+            while let last = bytes.last, IETF.RFC.`5322`.Scan.isWhitespace(last) {
+                bytes.removeLast()
+            }
             let name: IETF.RFC.`5322`.Header.Name
             do throws(IETF.RFC.`5322`.Header.Name.Error) {
-                name = try IETF.RFC.`5322`.Header.Name.Coder<Input, Buffer>().parse(&input)
+                name = try IETF.RFC.`5322`.Header.Name(ascii: bytes)
             } catch {
                 input.seek(to: start)
                 throw .invalidName(error)
@@ -46,7 +53,15 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            IETF.RFC.`5322`.Scan.append(output.description, into: &buffer)
+            do throws(IETF.RFC.`5322`.Header.Value.Error) {
+                try output.value.requireGenerable()
+            } catch {
+                throw .invalidValue(error)
+            }
+            guard let line = IETF.RFC.`5322`.Header.line(named: output.name.description, output.value.description) else {
+                throw .lineTooLong(output.name)
+            }
+            buffer.append(contentsOf: line)
         }
     }
 #endif

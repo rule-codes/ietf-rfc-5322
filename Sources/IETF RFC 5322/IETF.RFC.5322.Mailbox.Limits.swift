@@ -34,6 +34,13 @@ extension IETF.RFC.`5322` {
     ]
 
     @inlinable
+    public static func isSpecial(_ code: ASCII.Code) -> Bool {
+        switch code.underlying {
+        case 0x22, 0x28, 0x29, 0x2C, 0x2E, 0x3A...0x3C, 0x3E, 0x40, 0x5B...0x5D: true
+        default: false
+        }
+    }
+
     public static func isAtext(_ code: ASCII.Code) -> Bool {
         code.isLetter || code.isDigit || atextSymbols.contains(code)
     }

@@ -41,7 +41,46 @@ extension IETF.RFC.`5322`.Header.Value: Swift::RawRepresentable {
 extension IETF.RFC.`5322`.Header.Value: CustomStringConvertible {
 
     public var description: String {
-        rawValue
+        IETF.RFC.`5322`.Token.generable(rawValue)
+    }
+}
+
+extension IETF.RFC.`5322`.Header.Value {
+
+    public var isGenerable: Bool {
+        IETF.RFC.`5322`.Token.isGenerable(rawValue)
+    }
+
+    func requireGenerable() throws(Error) {
+        guard let code = rawValue.utf8.first(where: { !IETF.RFC.`5322`.Token.isGenerable(code: $0) }) else {
+            return
+        }
+        throw Error.invalidCharacter(
+            rawValue,
+            code: ASCII.Code(unchecked: Byte(bitPattern: code)),
+            reason: "Obsolete characters are read and never written"
+        )
+    }
+
+    init<Bytes: Swift::Collection>(read bytes: Bytes) throws(Error) where Bytes.Element == Byte {
+        guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else {
+            throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
+        }
+        var index = bytes.startIndex
+        while index != bytes.endIndex {
+            let code = bytes[index].bitPattern
+            bytes.formIndex(after: &index)
+            guard code == 0x0D, index != bytes.endIndex, bytes[index].bitPattern == 0x0A else { continue }
+            bytes.formIndex(after: &index)
+            guard index != bytes.endIndex, bytes[index].bitPattern == 0x20 || bytes[index].bitPattern == 0x09 else {
+                throw Error.invalidFolding(
+                    String(decoding: bytes, as: UTF8.self),
+                    code: ASCII.Code.cr,
+                    reason: "CRLF must be followed by WSP (space or tab) for folding"
+                )
+            }
+        }
+        self.init(__unchecked: (), rawValue: Self.canonical(bytes))
     }
 }
 
@@ -160,11 +199,12 @@ extension IETF.RFC.`5322`.Header.Value {
         var index = bytes.startIndex
         while index != bytes.endIndex {
             let code = ASCII.Code(unchecked: bytes[index])
-            if code == ASCII.Code.cr {
-                index = bytes.index(index, offsetBy: 2)
+            let next = bytes.index(after: index)
+            if code == ASCII.Code.cr, next != bytes.endIndex, ASCII.Code(unchecked: bytes[next]) == ASCII.Code.lf {
+                index = bytes.index(after: next)
             } else {
                 body(code)
-                index = bytes.index(after: index)
+                index = next
             }
         }
     }
@@ -215,14 +255,14 @@ extension IETF.RFC.`5322`.Header.Value: ExpressibleByFloatLiteral {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            IETF.RFC.`5322`.Scan.append(value.rawValue, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(value.description, into: &buffer)
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            IETF.RFC.`5322`.Scan.append(value.rawValue, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(value.description, into: &buffer)
         }
     }
 #endif

@@ -7,6 +7,8 @@ extension IETF.RFC.`5322`.Header {
         case invalidName(IETF.RFC.`5322`.Header.Name.Error)
 
         case invalidValue(IETF.RFC.`5322`.Header.Value.Error)
+
+        case lineTooLong(IETF.RFC.`5322`.Header.Name)
     }
 }
 

@@ -5,6 +5,10 @@ extension IETF.RFC.`5322`.Message {
         case invalidSubject(String, reason: String)
 
         case repeatedHeader(IETF.RFC.`5322`.Header.Name)
+
+        case ungenerableHeader(IETF.RFC.`5322`.Header.Name)
+
+        case lineTooLong(IETF.RFC.`5322`.Header.Name)
     }
 }
 

@@ -1,6 +1,11 @@
-public import ASCII
 public import Byte
 import INCITS_4
+
+#if Coder
+    public import ASCII
+#else
+    import ASCII
+#endif
 
 extension IETF.RFC.`5322` {
 
@@ -26,7 +31,6 @@ extension IETF.RFC.`5322`.Header {
         try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
     }
 
-    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
 
@@ -35,7 +39,10 @@ extension IETF.RFC.`5322`.Header {
             throw Error.invalidFormat(string, reason: "Missing colon separator")
         }
 
-        let nameBytes = bytes[..<colonIndex]
+        var nameBytes = [Byte](bytes[..<colonIndex])
+        while let last = nameBytes.last, last == ASCII.Code.sp.byte || last == ASCII.Code.htab.byte {
+            nameBytes.removeLast()
+        }
         let valueStartIndex = bytes.index(after: colonIndex)
         let valueBytes = bytes[valueStartIndex...]
 
@@ -48,7 +55,7 @@ extension IETF.RFC.`5322`.Header {
 
         let value: IETF.RFC.`5322`.Header.Value
         do throws(IETF.RFC.`5322`.Header.Value.Error) {
-            value = try IETF.RFC.`5322`.Header.Value(ascii: valueBytes)
+            value = try IETF.RFC.`5322`.Header.Value(read: valueBytes)
         } catch {
             throw Error.invalidValue(error)
         }
@@ -65,7 +72,6 @@ extension IETF.RFC.`5322`.Header: CustomStringConvertible {
 }
 
 #if Coder
-    public import ASCII
     public import Binary
     public import Byte
 
