@@ -11,13 +11,27 @@ extension IETF.RFC.`5322`.Mailbox.Error: TextOutputStreamable {
 
         case .domain(let error):
             target.write("Invalid domain: ")
-            target.write(error.description)
+            switch error {
+            case .invalid(let text): target.write(text)
+            case .token: target.write("malformed comment")
+            }
 
         case .invalidDisplayName(let name, let reason):
             target.write("Invalid display name '")
             target.write(name)
             target.write("': ")
             target.write(reason)
+
+        case .invalidSyntax(let text):
+            target.write("Not an address: ")
+            target.write(text)
+
+        case .token:
+            target.write("Malformed comment or quoted string")
+
+        case .notGenerable(let text):
+            target.write("Read in an obsolete form and not writable: ")
+            target.write(text)
         }
     }
 }

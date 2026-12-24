@@ -1,4 +1,5 @@
 public import Byte
+public import Cursor
 import INCITS_4
 
 #if Coder
@@ -9,12 +10,13 @@ import INCITS_4
 
 extension IETF.RFC.`5322`.Mailbox {
 
-    @frozen public struct LocalPart: Hashable {
-        package let storage: Storage
-    }
-}
+    @frozen public struct LocalPart: Hashable, Sendable {
+        public let value: String
 
-extension IETF.RFC.`5322`.Mailbox.LocalPart {
+        init(read value: String) {
+            self.value = value
+        }
+    }
 }
 
 extension IETF.RFC.`5322`.Mailbox.LocalPart {
@@ -25,86 +27,72 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        try self.init(validating: [Byte](bytes))
+        let bytes = [Byte](bytes)
+        guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else { throw Error.nonASCIICharacters }
+        var input = bytes[...]
+        let localPart = try Self.read(&input)
+        guard input.isEmpty else { throw Self.fault(in: bytes) }
+        self = localPart
     }
 
-    private init(validating bytes: [Byte]) throws(Error) {
-
-        for byte in bytes {
-            do throws(ASCII.Code.Error) {
-                _ = try ASCII.Code(byte)
-            } catch {
-                throw Error.nonASCIICharacters
+    public static func read<Input: Cursor.`Protocol`<Byte, Never>>(
+        _ input: inout Input
+    ) throws(Error) -> Self {
+        let start = input.checkpoint
+        do throws(IETF.RFC.`5322`.Token.Error) {
+            if let first = try IETF.RFC.`5322`.Word.read(&input) {
+                var value = first.text
+                var complete = true
+                while IETF.RFC.`5322`.Token.take(0x2E, from: &input) {
+                    guard let next = try IETF.RFC.`5322`.Word.read(&input) else {
+                        complete = false
+                        break
+                    }
+                    value += "."
+                    value += next.text
+                }
+                if complete { return Self(read: value) }
+            }
+        } catch {
+            input.seek(to: start)
+            switch error {
+            case .unterminatedQuotedString: throw .invalidQuotedString
+            default: throw .invalidDotAtom
             }
         }
-        let codes = bytes.lazy.map { ASCII.Code(unchecked: $0) }
-        let count = codes.count
+        input.seek(to: start)
+        let rest = IETF.RFC.`5322`.Token.rest(&input)
+        throw Self.fault(in: [Byte](rest.utf8.lazy.map(Byte.init(bitPattern:))))
+    }
 
-        guard count <= IETF.RFC.`5322`.Mailbox.Limits.maxLength else {
-            throw Error.tooLong(count)
-        }
+    static func fault(in bytes: [Byte]) -> IETF.RFC.`5322`.Mailbox.LocalPart.Error {
+        let codes = bytes.map(\.bitPattern)
+        let local = codes.split(separator: 0x40, maxSplits: 1, omittingEmptySubsequences: false).first ?? []
+        if local.first == 0x22 { return .invalidQuotedString }
+        if local.first == 0x2E || local.last == 0x2E { return .leadingOrTrailingDot }
+        if zip(local, local.dropFirst()).contains(where: { $0 == 0x2E && $1 == 0x2E }) { return .consecutiveDots }
+        return .invalidDotAtom
+    }
+}
 
-        guard let first = codes.first, let last = codes.last else {
-            throw Error.invalidDotAtom
-        }
+extension IETF.RFC.`5322`.Mailbox.LocalPart {
 
-        if first == ASCII.Code.quotationMark && last == ASCII.Code.quotationMark && count >= 2 {
+    static func isDotAtomText(_ text: String) -> Bool {
+        text.utf8.split(separator: 0x2E, omittingEmptySubsequences: false)
+            .allSatisfy { !$0.isEmpty && $0.allSatisfy(IETF.RFC.`5322`.Atom.isText(code:)) }
+    }
 
-            var skipNext = false
-
-            for code in codes.dropFirst().dropLast() {
-                if skipNext {
-                    skipNext = false
-                    continue
-                }
-
-                if code == ASCII.Code.backslash {
-
-                    skipNext = true
-                } else if code == ASCII.Code.quotationMark || code == ASCII.Code.cr
-                    || code == ASCII.Code.lf
-                {
-
-                    throw Error.invalidQuotedString
-                }
-            }
-
-            if skipNext {
-                throw Error.invalidQuotedString
-            }
-
-            self.storage = .quoted(bytes)
-        } else {
-
-            guard first != ASCII.Code.period && last != ASCII.Code.period else {
-                throw Error.leadingOrTrailingDot
-            }
-
-            var previousCode: ASCII.Code?
-            for code in codes {
-
-                if code == ASCII.Code.period && previousCode == ASCII.Code.period {
-                    throw Error.consecutiveDots
-                }
-                previousCode = code
-
-                guard code == ASCII.Code.period || IETF.RFC.`5322`.isAtext(code) else {
-                    throw Error.invalidDotAtom
-                }
-            }
-
-            self.storage = .dotAtom(bytes)
-        }
+    public var isGenerable: Bool {
+        IETF.RFC.`5322`.Token.isGenerable(value)
     }
 }
 
 extension IETF.RFC.`5322`.Mailbox.LocalPart: CustomStringConvertible {
 
     public var description: String {
-        switch storage {
-        case .dotAtom(let bytes), .quoted(let bytes):
-            String(decoding: bytes, as: UTF8.self)
-        }
+        Self.isDotAtomText(value)
+            ? value
+            : IETF.RFC.`5322`.Token.quoted(value, between: 0x22, and: 0x22, escaping: [0x22, 0x5C])
     }
 }
 

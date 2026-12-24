@@ -1,4 +1,5 @@
 public import Byte
+public import Cursor
 public import IETF_RFC_1123
 import INCITS_4
 
@@ -10,9 +11,16 @@ import INCITS_4
 
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public struct ID: Hashable {
+    @frozen public struct ID: Hashable, Sendable {
 
-        package let value: [Byte]
+        public let idLeft: String
+
+        public let idRight: String
+
+        init(read idLeft: String, _ idRight: String) {
+            self.idLeft = idLeft
+            self.idRight = idRight
+        }
     }
 }
 
@@ -24,104 +32,115 @@ extension IETF.RFC.`5322`.Message.ID {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        try self.init(validating: [Byte](bytes))
+        let bytes = [Byte](bytes)
+        let text = String(decoding: bytes, as: UTF8.self)
+        guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else { throw Error.nonASCII(text) }
+        guard text.utf8.contains(0x40) else { throw Error.missingAtSign(text) }
+        var input = bytes[...]
+        let identifier: Self
+        do throws(IETF.RFC.`5322`.Token.Error) {
+            _ = try IETF.RFC.`5322`.CFWS.read(&input)
+        } catch {
+            throw Self.fault(text, at: input.first)
+        }
+        identifier =
+            try input.first?.bitPattern == 0x3C ? Self.read(&input) : Self.sides(&input, of: text)
+        guard input.isEmpty else { throw Self.fault(text, at: input.first) }
+        self = identifier
     }
 
-    private init(validating bytes: [Byte]) throws(Error) {
-
-        for byte in bytes {
-            do throws(ASCII.Code.Error) {
-                _ = try ASCII.Code(byte)
+    public static func read<Input: Cursor.`Protocol`<Byte, Never>>(
+        _ input: inout Input
+    ) throws(Error) -> Self {
+        let start = input.checkpoint
+        let text = IETF.RFC.`5322`.Token.rest(&input)
+        do throws(Error) {
+            do throws(IETF.RFC.`5322`.Token.Error) {
+                _ = try IETF.RFC.`5322`.CFWS.read(&input)
             } catch {
-                throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
+                throw Self.fault(text, at: nil)
             }
-        }
-        let codes = bytes.lazy.map { ASCII.Code(unchecked: $0) }
-        let count = codes.count
-
-        var hasAtSign = false
-        for code in codes where code == ASCII.Code.at {
-            hasAtSign = true
-            break
-        }
-        guard hasAtSign else {
-            let string = String(decoding: bytes, as: UTF8.self)
-            throw Error.missingAtSign(string)
-        }
-
-        let stripBrackets =
-            count >= 2
-            && codes.first == ASCII.Code.lt
-            && codes.last == ASCII.Code.gt
-
-        var result = [Byte]()
-        result.reserveCapacity(count)
-
-        for (index, code) in codes.enumerated() {
-
-            if stripBrackets && index == 0 && code == ASCII.Code.lt {
-                continue
+            guard IETF.RFC.`5322`.Token.take(0x3C, from: &input) else {
+                throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
             }
-
-            if stripBrackets && index == count - 1 && code == ASCII.Code.gt {
-                continue
+            let identifier = try Self.sides(&input, of: text)
+            guard IETF.RFC.`5322`.Token.take(0x3E, from: &input) else {
+                throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
             }
-
-            guard code.isVisible && code != ASCII.Code.space else {
-                let string = String(decoding: bytes, as: UTF8.self)
-                throw Error.invalidCharacter(
-                    string,
-                    code: code,
-                    reason: "Must be printable ASCII without spaces"
-                )
+            do throws(IETF.RFC.`5322`.Token.Error) {
+                _ = try IETF.RFC.`5322`.CFWS.read(&input)
+            } catch {
+                throw Self.fault(text, at: nil)
             }
-
-            result.append(code.byte)
+            return identifier
+        } catch {
+            input.seek(to: start)
+            throw error
         }
+    }
 
-        self.value = result
+    private static func sides<Input: Cursor.`Protocol`<Byte, Never>>(
+        _ input: inout Input,
+        of text: String
+    ) throws(Error) -> Self {
+        let left: IETF.RFC.`5322`.Mailbox.LocalPart
+        do throws(IETF.RFC.`5322`.Mailbox.LocalPart.Error) {
+            left = try IETF.RFC.`5322`.Mailbox.LocalPart.read(&input)
+        } catch {
+            throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
+        }
+        guard IETF.RFC.`5322`.Token.take(0x40, from: &input) else {
+            throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
+        }
+        do throws(IETF.RFC.`5322`.Domain.Error) {
+            return Self(read: left.value, try IETF.RFC.`5322`.Domain.read(&input).name)
+        } catch {
+            throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
+        }
+    }
+
+    private static func fault(_ text: String, at byte: Byte?) -> IETF.RFC.`5322`.Message.ID.Error {
+        .invalidCharacter(
+            text,
+            code: ASCII.Code(unchecked: byte ?? Byte(bitPattern: 0x40)),
+            reason: "Not a message identifier (RFC 5322 3.6.4)"
+        )
     }
 }
 
 extension IETF.RFC.`5322`.Message.ID {
 
+    public init(uniqueId: String, domain: IETF.RFC.`5322`.Domain) throws(Error) {
+        guard !uniqueId.isEmpty else { throw Error.emptyUniqueId }
+        guard uniqueId.utf8.allSatisfy({ $0 < 0x80 }) else { throw Error.nonASCII(uniqueId) }
+        guard IETF.RFC.`5322`.Mailbox.LocalPart.isDotAtomText(uniqueId) else {
+            let other = uniqueId.utf8.first { $0 != 0x2E && !IETF.RFC.`5322`.Atom.isText(code: $0) } ?? 0x2E
+            throw Error.invalidCharacter(
+                uniqueId,
+                code: ASCII.Code(unchecked: Byte(bitPattern: other)),
+                reason: "Unique part must be dot-atom-text (RFC 5322 3.6.4)"
+            )
+        }
+        guard domain.isGenerable else { throw Error.notGenerable(domain.name) }
+        self.init(read: uniqueId, domain.name)
+    }
+
+    @_disfavoredOverload
     public init(uniqueId: String, domain: IETF.RFC.`1123`.Domain) throws(Error) {
-        var result = [Byte]()
-        for byte in uniqueId.utf8 {
-            let code: ASCII.Code
-            do throws(ASCII.Code.Error) {
-                code = try ASCII.Code(Byte(bitPattern: byte))
-            } catch {
-                throw Error.nonASCII(uniqueId)
-            }
-            guard
-                code.isVisible,
-                code != ASCII.Code.space,
-                code != ASCII.Code.at,
-                code != ASCII.Code.lt,
-                code != ASCII.Code.gt
-            else {
-                throw Error.invalidCharacter(
-                    uniqueId,
-                    code: code,
-                    reason: "Unique part must be printable ASCII without spaces, angle brackets or at sign"
-                )
-            }
-            result.append(code.byte)
-        }
-        guard !result.isEmpty else {
-            throw Error.emptyUniqueId
-        }
-        result.append(ASCII.Code.at.byte)
-        result.append(contentsOf: domain.name.utf8.lazy.map(Byte.init(bitPattern:)))
-        self.value = result
+        try self.init(uniqueId: uniqueId, domain: IETF.RFC.`5322`.Domain(domain))
+    }
+
+    public var isGenerable: Bool {
+        guard IETF.RFC.`5322`.Mailbox.LocalPart.isDotAtomText(idLeft) else { return false }
+        guard idRight.utf8.first == 0x5B else { return true }
+        return idRight.utf8.dropFirst().dropLast().allSatisfy(IETF.RFC.`5322`.Domain.isDtext(code:))
     }
 }
 
 extension IETF.RFC.`5322`.Message.ID: CustomStringConvertible {
 
     public var description: String {
-        "<\(String(decoding: value, as: UTF8.self))>"
+        "<\(IETF.RFC.`5322`.Mailbox.LocalPart(read: idLeft))@\(idRight)>"
     }
 }
 

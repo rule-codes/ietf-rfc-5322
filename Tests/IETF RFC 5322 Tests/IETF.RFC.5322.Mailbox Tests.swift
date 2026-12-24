@@ -164,11 +164,9 @@ struct `IETF.RFC.5322.Mailbox Tests` {
     }
 
     @Test
-    func `a local part longer than 64 octets is rejected`() {
+    func `a local part longer than 64 octets is read`() throws {
         let localPart = String(repeating: "a", count: 65)
-        #expect(throws: IETF.RFC.`5322`.Mailbox.Error.localPart(.tooLong(65))) {
-            _ = try IETF.RFC.`5322`.Mailbox("\(localPart)@example.com")
-        }
+        #expect(try IETF.RFC.`5322`.Mailbox("\(localPart)@example.com").localPart.value == localPart)
     }
 
     @Test

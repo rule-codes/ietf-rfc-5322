@@ -55,7 +55,7 @@
 
         @Test
         func `round-trips through the canonical form`() throws {
-            let mailbox = try IETF.RFC.`5322`.Mailbox("Doe, John <john@example.com>")
+            let mailbox = try IETF.RFC.`5322`.Mailbox("\"Doe, John\" <john@example.com>")
             #expect(try type(of: mailbox).coder.serialize(mailbox) == [Byte](utf8: "\"Doe, John\" <john@example.com>"))
             #expect(try type(of: mailbox.localPart).coder.serialize(mailbox.localPart) == [Byte](utf8: "john"))
         }

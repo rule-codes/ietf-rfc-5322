@@ -11,6 +11,8 @@ extension IETF.RFC.`5322`.Message.ID {
         case nonASCII(String)
 
         case emptyUniqueId
+
+        case notGenerable(String)
     }
 }
 

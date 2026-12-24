@@ -1,14 +1,6 @@
 public import ASCII
 import INCITS_4
 
-extension IETF.RFC.`5322`.Mailbox {
-    package enum Limits {}
-}
-
-extension IETF.RFC.`5322`.Mailbox.Limits {
-    static let maxLength = 64
-}
-
 extension IETF.RFC.`5322` {
 
     public static let atextSymbols: Set<ASCII.Code> = [

@@ -23,6 +23,21 @@ extension IETF.RFC.`5322`.Token {
         return true
     }
 
+    static func rest<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> String {
+        let mark = input.checkpoint
+        var codes: [UInt8] = []
+        while let byte = input.next() { codes.append(byte.bitPattern) }
+        input.seek(to: mark)
+        return String(decoding: codes, as: UTF8.self)
+    }
+
+    static func endsList<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> Bool {
+        switch peek(&input) {
+        case nil, 0x3B, 0x0D, 0x0A: true
+        default: false
+        }
+    }
+
     static func isControl(_ code: UInt8) -> Bool {
         switch code {
         case 1...8, 11, 12, 14...31, 127: true

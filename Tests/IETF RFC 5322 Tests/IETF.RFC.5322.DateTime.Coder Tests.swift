@@ -78,7 +78,7 @@
             var input = [Byte](utf8: "<abc.123@example.com> rest")[...]
             let id = try IETF.RFC.`5322`.Message.ID.coder.parse(&input)
             #expect(id.description == "<abc.123@example.com>")
-            #expect(input.first == Byte(bitPattern: 0x20))
+            #expect(input == [Byte](utf8: "rest")[...])
         }
 
         @Test

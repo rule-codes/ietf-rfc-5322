@@ -5,11 +5,6 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart.Error: TextOutputStreamable {
         case .nonASCIICharacters:
             target.write("Local part contains non-ASCII characters")
 
-        case .tooLong(let length):
-            target.write("Local part is too long: ")
-            target.write(String(length))
-            target.write(" bytes")
-
         case .invalidQuotedString:
             target.write("Invalid quoted string")
 

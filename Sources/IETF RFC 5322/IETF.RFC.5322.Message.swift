@@ -45,6 +45,12 @@ extension IETF.RFC.`5322` {
             if let header = additionalHeaders.first(where: { !$0.value.isGenerable }) {
                 throw Error.ungenerableHeader(header.name)
             }
+            if !from.isGenerable { throw Error.ungenerableHeader(.from) }
+            if !to.allSatisfy(\.isGenerable) { throw Error.ungenerableHeader(.to) }
+            if let cc, !cc.allSatisfy(\.isGenerable) { throw Error.ungenerableHeader(.cc) }
+            if let bcc, !bcc.allSatisfy(\.isGenerable) { throw Error.ungenerableHeader(.bcc) }
+            if let replyTo, !replyTo.isGenerable { throw Error.ungenerableHeader(.replyTo) }
+            if !messageId.isGenerable { throw Error.ungenerableHeader(.messageId) }
             self.from = from
             self.to = to
             self.cc = cc
