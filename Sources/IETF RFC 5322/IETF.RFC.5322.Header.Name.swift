@@ -202,14 +202,14 @@ extension IETF.RFC.`5322`.Header.Name {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            Scan.append(value.rawValue, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(value.rawValue, into: &buffer)
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            Scan.append(value.rawValue, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(value.rawValue, into: &buffer)
         }
     }
 #endif

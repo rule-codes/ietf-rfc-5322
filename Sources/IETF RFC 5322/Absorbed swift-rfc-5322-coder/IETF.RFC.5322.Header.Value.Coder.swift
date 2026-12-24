@@ -33,7 +33,7 @@
 
                 if byte.bitPattern == 0x0D {
                     guard let lf = input.next(), lf.bitPattern == 0x0A,
-                        let wsp = input.next(), Scan.isWhitespace(wsp)
+                        let wsp = input.next(), IETF.RFC.`5322`.Scan.isWhitespace(wsp)
                     else {
                         input.seek(to: mark)
                         break
@@ -56,7 +56,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            Scan.append(output.description, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(output.description, into: &buffer)
         }
     }
 #endif

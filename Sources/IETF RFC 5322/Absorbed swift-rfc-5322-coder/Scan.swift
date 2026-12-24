@@ -1,13 +1,17 @@
 #if Coder
     import ASCII
-    import Byte
-    import Cursor
+    public import Byte
+    public import Cursor
+    public import IETF_RFC
 
-    enum Scan {
+    extension IETF.RFC.`5322` {
+        public enum Scan {
+        }
     }
 
-    extension Scan {
-        static func run<Input: Cursor.`Protocol`<Byte, Never>>(
+    extension IETF.RFC.`5322`.Scan {
+        @inlinable
+        public static func run<Input: Cursor.`Protocol`<Byte, Never>>(
             _ input: inout Input,
             while predicate: (Byte) -> Bool
         ) -> [Byte] {

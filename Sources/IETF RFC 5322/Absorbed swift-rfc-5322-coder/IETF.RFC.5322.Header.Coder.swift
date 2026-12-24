@@ -46,7 +46,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            Scan.append(output.description, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(output.description, into: &buffer)
         }
     }
 #endif

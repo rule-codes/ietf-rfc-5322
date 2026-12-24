@@ -46,7 +46,7 @@
                 Self.line(named: header.name.description, header.value.description, into: &buffer)
             }
 
-            Scan.append("\r\n", into: &buffer)
+            IETF.RFC.`5322`.Scan.append("\r\n", into: &buffer)
         }
 
         private static func line<Buffer: RangeReplaceableCollection>(
@@ -54,10 +54,10 @@
             _ body: String,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            Scan.append(name, into: &buffer)
-            Scan.append(": ", into: &buffer)
+            IETF.RFC.`5322`.Scan.append(name, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(": ", into: &buffer)
             buffer.append(contentsOf: Self.folded(body, column: name.utf8.count + 2))
-            Scan.append("\r\n", into: &buffer)
+            IETF.RFC.`5322`.Scan.append("\r\n", into: &buffer)
         }
 
         private static let lineLength = 78
@@ -67,8 +67,8 @@
             var lineStart = -column
             var breakIndex: Int?
             for byte in body.utf8.lazy.map(Byte.init(bitPattern:)) {
-                if Scan.isWhitespace(byte),
-                    let last = result.last, !Scan.isWhitespace(last),
+                if IETF.RFC.`5322`.Scan.isWhitespace(byte),
+                    let last = result.last, !IETF.RFC.`5322`.Scan.isWhitespace(last),
                     result.count > lineStart
                 {
                     breakIndex = result.count

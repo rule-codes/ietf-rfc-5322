@@ -120,14 +120,14 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart: CustomStringConvertible {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            Scan.append(value.description, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(value.description, into: &buffer)
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            Scan.append(value.description, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(value.description, into: &buffer)
         }
     }
 #endif

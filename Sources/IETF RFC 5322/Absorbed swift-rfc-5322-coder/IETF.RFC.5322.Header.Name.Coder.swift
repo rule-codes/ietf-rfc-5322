@@ -20,7 +20,7 @@
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
-            let bytes = Scan.run(&input) { byte in
+            let bytes = IETF.RFC.`5322`.Scan.run(&input) { byte in
                 let code = byte.bitPattern
                 return code != 0x3A && code != 0x0D && code != 0x0A
             }
@@ -33,7 +33,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            Scan.append(output.description, into: &buffer)
+            IETF.RFC.`5322`.Scan.append(output.description, into: &buffer)
         }
     }
 #endif
