@@ -125,7 +125,7 @@ Another package's:
 Advice that code cannot carry out, or only a recommendation:
 
 - Showing long lines (2.1.1).
-- Folding at higher-level breaks, such as after the comma of a list (2.2.3): a field is folded at white space.
+- Folding a field this package does not name, such as one another RFC defines, at its higher-level breaks (2.2.3): it is folded at white space.
 - Giving the sender's local time, and which moment `Date` means (3.3, 3.6.1).
 - Whether `From` names the true author, and when `Sender` is needless (3.6.2).
 - When a changed message is a new message (3.6.4).
