@@ -130,13 +130,17 @@ private func message(
     } catch {
         preconditionFailure("\(error)")
     }
+    let originator: IETF.RFC.`5322`.Message.Originator
+    do throws(IETF.RFC.`5322`.Message.Originator.Error) {
+        originator = try .init(from: .init([.mailbox(from)]))
+    } catch {
+        preconditionFailure("\(error)")
+    }
     return try .init(
-        from: from,
-        to: [from],
+        originator: originator,
         date: date,
         subject: subject,
         messageId: id,
-        body: [],
         additionalHeaders: additionalHeaders
     )
 }

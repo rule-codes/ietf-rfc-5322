@@ -134,6 +134,18 @@ extension IETF.RFC.`5322`.Header.Name {
 
     public static let resentMessageId: Self = .init(__unchecked: (), rawValue: "Resent-Message-ID")
 
+    public static let resentSender: Self = .init(__unchecked: (), rawValue: "Resent-Sender")
+
+    public static let resentCc: Self = .init(__unchecked: (), rawValue: "Resent-Cc")
+
+    public static let resentBcc: Self = .init(__unchecked: (), rawValue: "Resent-Bcc")
+
+    public static let resentReplyTo: Self = .init(__unchecked: (), rawValue: "Resent-Reply-To")
+
+    public static let comments: Self = .init(__unchecked: (), rawValue: "Comments")
+
+    public static let keywords: Self = .init(__unchecked: (), rawValue: "Keywords")
+
     public static let returnPath: Self = .init(__unchecked: (), rawValue: "Return-Path")
 
     public static let received: Self = .init(__unchecked: (), rawValue: "Received")

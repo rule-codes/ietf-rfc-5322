@@ -15,11 +15,11 @@ struct `IETF.RFC.5322.Message Tests` {
             messageId: IETF.RFC.`5322`.Message.ID("<test@example.com>"),
             body: [Byte](utf8: "Hello, World!")
         )
-        #expect(message.from.address == "sender@example.com")
-        #expect(message.to.count == 1)
-        #expect(message.to[0].address == "recipient@example.com")
+        #expect(message.originator.from.addresses[0].mailboxes[0].address == "sender@example.com")
+        #expect(message.destination.to?.addresses.count == 1)
+        #expect(message.destination.to?.addresses[0].mailboxes[0].address == "recipient@example.com")
         #expect(message.subject == "Test Message")
-        #expect(message.messageId.description == "<test@example.com>")
+        #expect(message.messageId?.description == "<test@example.com>")
         #expect(String(decoding: message.body, as: UTF8.self) == "Hello, World!")
     }
 
@@ -37,10 +37,10 @@ struct `IETF.RFC.5322.Message Tests` {
             messageId: IETF.RFC.`5322`.Message.ID("<group@example.com>"),
             body: [Byte](utf8: "Hello")
         )
-        #expect(message.to.count == 3)
-        #expect(message.to[0].address == "alice@example.com")
-        #expect(message.to[1].address == "bob@example.com")
-        #expect(message.to[2].address == "charlie@example.com")
+        #expect(message.destination.to?.addresses.count == 3)
+        #expect(message.destination.to?.addresses[0].mailboxes[0].address == "alice@example.com")
+        #expect(message.destination.to?.addresses[1].mailboxes[0].address == "bob@example.com")
+        #expect(message.destination.to?.addresses[2].mailboxes[0].address == "charlie@example.com")
     }
 
     @Test
@@ -54,8 +54,8 @@ struct `IETF.RFC.5322.Message Tests` {
             messageId: IETF.RFC.`5322`.Message.ID("<cc-test@example.com>"),
             body: [Byte](utf8: "Test")
         )
-        #expect(message.cc?.count == 1)
-        #expect(message.cc?[0].address == "cc@example.com")
+        #expect(message.destination.cc?.addresses.count == 1)
+        #expect(message.destination.cc?.addresses[0].mailboxes[0].address == "cc@example.com")
     }
 
     @Test
@@ -69,8 +69,8 @@ struct `IETF.RFC.5322.Message Tests` {
             messageId: IETF.RFC.`5322`.Message.ID("<bcc-test@example.com>"),
             body: [Byte](utf8: "Test")
         )
-        #expect(message.bcc?.count == 1)
-        #expect(message.bcc?[0].address == "bcc@example.com")
+        #expect(message.destination.bcc?.addresses.count == 1)
+        #expect(message.destination.bcc?.addresses[0].mailboxes[0].address == "bcc@example.com")
     }
 
     @Test
@@ -84,7 +84,7 @@ struct `IETF.RFC.5322.Message Tests` {
             messageId: IETF.RFC.`5322`.Message.ID("<reply-test@example.com>"),
             body: [Byte](utf8: "Test")
         )
-        #expect(message.replyTo?.address == "replyto@example.com")
+        #expect(message.replyTo?.addresses[0].mailboxes[0].address == "replyto@example.com")
     }
 
     @Test
@@ -98,14 +98,14 @@ struct `IETF.RFC.5322.Message Tests` {
             body: [Byte](utf8: "Test"),
             additionalHeaders: [
                 IETF.RFC.`5322`.Header(name: .xPriority, value: 1),
-                IETF.RFC.`5322`.Header(name: .inReplyTo, value: .init("<previous@example.com>")),
+                IETF.RFC.`5322`.Header(name: .xMailer, value: .init("Mailer")),
             ]
         )
         #expect(message.additionalHeaders.count == 2)
         #expect(message.additionalHeaders[0].name == .xPriority)
         #expect(message.additionalHeaders[0].value == 1)
-        #expect(message.additionalHeaders[1].name == .inReplyTo)
-        #expect(message.additionalHeaders[.inReplyTo]?.rawValue == "<previous@example.com>")
+        #expect(message.additionalHeaders[1].name == .xMailer)
+        #expect(message.additionalHeaders[.xMailer]?.rawValue == "Mailer")
     }
 
     @Test
@@ -138,7 +138,11 @@ struct `IETF.RFC.5322.Message Tests` {
         }
     }
 
-    @Test(arguments: ["From", "to", "Cc", "Bcc", "Reply-To", "Date", "Subject", "Message-ID"])
+    @Test(arguments: [
+        "From", "Sender", "to", "Cc", "Bcc", "Reply-To", "Date", "Subject", "Message-ID", "In-Reply-To", "References",
+        "Comments", "Keywords", "Return-Path", "Received", "Resent-From", "Resent-Sender", "Resent-To", "Resent-Cc",
+        "Resent-Bcc", "Resent-Reply-To", "Resent-Date", "Resent-Message-ID",
+    ])
     func `a field the message states is refused among the additional headers`(name: String) throws {
         let mailbox = try IETF.RFC.`5322`.Mailbox("a@b.com")
         let header = try IETF.RFC.`5322`.Header(name: .init(name), value: .init("x"))

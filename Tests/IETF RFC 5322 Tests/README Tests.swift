@@ -41,12 +41,12 @@ struct `README Tests` {
             ]
         )
 
-        #expect(message.from.displayName == "John Doe")
-        #expect(message.to.count == 1)
-        #expect(message.cc?.count == 1)
-        #expect(message.replyTo?.address == "replyto@example.com")
+        #expect(message.originator.from.addresses[0].mailboxes[0].displayName == "John Doe")
+        #expect(message.destination.to?.addresses.count == 1)
+        #expect(message.destination.cc?.addresses.count == 1)
+        #expect(message.replyTo?.addresses[0].mailboxes[0].address == "replyto@example.com")
         #expect(message.subject == "Hello from Swift!")
-        #expect(message.messageId.description == "<test-unique-id@example.com>")
+        #expect(message.messageId?.description == "<test-unique-id@example.com>")
         #expect(message.additionalHeaders.count == 2)
         #expect(String(decoding: message.body, as: UTF8.self) == "Hello, World!")
     }
