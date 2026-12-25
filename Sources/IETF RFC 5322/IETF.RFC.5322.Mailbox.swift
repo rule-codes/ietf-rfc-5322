@@ -69,7 +69,7 @@ extension IETF.RFC.`5322`.Mailbox {
         guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else {
             throw Error.localPart(.nonASCIICharacters)
         }
-        var input = bytes[...]
+        var input = ArraySlice(bytes)
         let mailbox = try Self.read(&input)
         guard input.isEmpty else {
             throw Error.invalidSyntax(String(decoding: bytes, as: UTF8.self))

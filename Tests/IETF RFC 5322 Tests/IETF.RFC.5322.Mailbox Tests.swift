@@ -1,3 +1,4 @@
+import IETF_RFC_1123
 import IETF_RFC_5322
 import Testing
 
@@ -175,5 +176,15 @@ struct `IETF.RFC.5322.Mailbox Tests` {
 
         #expect(mailbox.address == "a@b.com")
         #expect(mailbox.displayName == "x <y@z.com>")
+    }
+
+    @Test
+    func `a mailbox builds from an RFC 1123 domain`() throws {
+        let mailbox = try IETF.RFC.`5322`.Mailbox(
+            displayName: "Jane Smith",
+            localPart: .init("jane"),
+            domain: IETF.RFC.`1123`.Domain("example.com")
+        )
+        #expect(mailbox.description == "Jane Smith <jane@example.com>")
     }
 }

@@ -36,7 +36,7 @@ extension IETF.RFC.`5322`.Message.ID {
         var text: String { String(decoding: bytes, as: UTF8.self) }
         guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else { throw Error.nonASCII(text) }
         guard bytes.contains(where: { $0.bitPattern == 0x40 }) else { throw Error.missingAtSign(text) }
-        var input = bytes[...]
+        var input = ArraySlice(bytes)
         let origin = input.checkpoint
         let identifier: Self
         do throws(IETF.RFC.`5322`.Token.Error) {

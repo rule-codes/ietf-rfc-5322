@@ -29,7 +29,7 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart {
     where Bytes.Element == Byte {
         let bytes = [Byte](bytes)
         guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else { throw Error.nonASCIICharacters }
-        var input = bytes[...]
+        var input = ArraySlice(bytes)
         let localPart = try Self.read(&input)
         guard input.isEmpty else { throw Self.fault(in: bytes) }
         self = localPart

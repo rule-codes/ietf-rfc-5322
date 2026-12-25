@@ -33,7 +33,7 @@ extension IETF.RFC.`5322`.Message.Reply {
     }
 
     private static func answering(_ subject: String) -> String {
-        var rest = subject[...]
+        var rest = Substring(subject)
         while rest.prefix(3).lowercased() == "re:" {
             rest = rest.dropFirst(3).drop(while: { $0 == " " })
         }

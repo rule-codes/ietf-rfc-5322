@@ -29,7 +29,7 @@ extension IETF.RFC.`5322` {
 extension IETF.RFC.`5322`.Domain {
 
     public init(_ text: some StringProtocol) throws(Error) {
-        var input = [Byte](text.utf8.lazy.map(Byte.init(bitPattern:)))[...]
+        var input = ArraySlice<Byte>(text.utf8.lazy.map(Byte.init(bitPattern:)))
         let domain = try Self.read(&input)
         guard IETF.RFC.`5322`.Token.peek(&input) == nil else { throw .invalid(String(text)) }
         self = domain

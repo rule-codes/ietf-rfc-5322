@@ -13,7 +13,7 @@ extension IETF.RFC.`5322` {
 extension IETF.RFC.`5322`.Address {
 
     public init(_ string: some StringProtocol) throws(IETF.RFC.`5322`.Mailbox.Error) {
-        var input = [Byte](string.utf8.lazy.map(Byte.init(bitPattern:)))[...]
+        var input = ArraySlice<Byte>(string.utf8.lazy.map(Byte.init(bitPattern:)))
         let address = try Self.read(&input)
         guard input.isEmpty else { throw .invalidSyntax(String(string)) }
         self = address

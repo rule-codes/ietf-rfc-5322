@@ -248,6 +248,26 @@
         }
 
         @Test
+        func `a Return-Path with an address is read`() throws {
+            let message = try read(
+                """
+                Return-Path: <back@example.com>\r
+                Received: from a.example by b.example\r
+                From: a@example.com\r
+                Date: Thu, 1 Jan 1970 00:00:00 +0000\r
+                \r
+
+                """
+            )
+            guard case .trace(let trace) = message.blocks.first else {
+                Issue.record("blocks")
+                return
+            }
+            #expect(trace.returnPath?.description == "<back@example.com>")
+            try same(message)
+        }
+
+        @Test
         func `a message without a body and one with an empty body are told apart`() throws {
             let head = "From: a@example.com\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\n"
             let without = try read(head)

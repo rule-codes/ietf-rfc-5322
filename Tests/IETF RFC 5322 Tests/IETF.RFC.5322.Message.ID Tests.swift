@@ -1,4 +1,5 @@
 import Byte
+import IETF_RFC_1123
 import IETF_RFC_5322
 import Testing
 
@@ -65,6 +66,17 @@ struct `IETF.RFC.5322.Message.ID Tests` {
         #expect(throws: IETF.RFC.`5322`.Message.ID.Error.self) {
             try IETF.RFC.`5322`.Message.ID(uniqueId: "a b", domain: IETF.RFC.`5322`.Domain("x.test"))
         }
+    }
+
+    @Test
+    func `an identifier builds from an RFC 1123 domain`() throws {
+        let identifier = try IETF.RFC.`5322`.Message.ID(uniqueId: "a.b", domain: IETF.RFC.`1123`.Domain("x.test"))
+        #expect(identifier.description == "<a.b@x.test>")
+    }
+
+    @Test
+    func `an identifier with a domain literal can be generated`() throws {
+        #expect(try IETF.RFC.`5322`.Message.ID("a@[192.0.2.1]").isGenerable)
     }
 
     #if Coder

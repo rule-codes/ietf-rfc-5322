@@ -15,7 +15,7 @@ extension IETF.RFC.`5322`.Mailbox {
 extension IETF.RFC.`5322`.Mailbox.List {
 
     public init(_ string: some StringProtocol) throws(IETF.RFC.`5322`.Mailbox.Error) {
-        var input = [Byte](string.utf8.lazy.map(Byte.init(bitPattern:)))[...]
+        var input = ArraySlice<Byte>(string.utf8.lazy.map(Byte.init(bitPattern:)))
         let list = try Self.read(&input)
         guard input.isEmpty else { throw .invalidSyntax(String(string)) }
         self = list

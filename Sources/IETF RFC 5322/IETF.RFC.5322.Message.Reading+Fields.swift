@@ -3,7 +3,7 @@ import Byte
 extension IETF.RFC.`5322`.Message.Reading {
 
     static func bytes(_ header: IETF.RFC.`5322`.Header) -> ArraySlice<Byte> {
-        header.value.octets[...]
+        ArraySlice(header.value.octets)
     }
 
     private static func whole<Value, Failure: Swift::Error>(
