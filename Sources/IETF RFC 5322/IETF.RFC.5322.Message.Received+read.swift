@@ -1,4 +1,5 @@
 import Byte
+import Cursor
 
 extension IETF.RFC.`5322`.Message.Received {
 

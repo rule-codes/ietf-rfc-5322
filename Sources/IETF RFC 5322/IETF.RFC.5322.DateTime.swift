@@ -1,6 +1,7 @@
 public import Byte
 public import Calendar
 public import Calendar_Gregorian
+import Cursor
 public import Time
 
 #if Coder
