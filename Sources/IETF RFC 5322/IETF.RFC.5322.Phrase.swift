@@ -60,10 +60,18 @@ extension IETF.RFC.`5322`.Phrase {
 extension IETF.RFC.`5322`.Phrase: CustomStringConvertible {
 
     public var description: String {
-        let words = text.split(separator: " ", omittingEmptySubsequences: false)
-        guard words.allSatisfy({ IETF.RFC.`5322`.Atom.isText($0) }) else {
+        guard isAtoms else {
             return IETF.RFC.`5322`.Token.quoted(text, between: 0x22, and: 0x22, escaping: [0x22, 0x5C])
         }
         return text
+    }
+
+    private var isAtoms: Bool {
+        var rest = text[...]
+        while let space = rest.firstIndex(of: " ") {
+            guard IETF.RFC.`5322`.Atom.isText(rest[..<space]) else { return false }
+            rest = rest[rest.index(after: space)...]
+        }
+        return IETF.RFC.`5322`.Atom.isText(rest)
     }
 }

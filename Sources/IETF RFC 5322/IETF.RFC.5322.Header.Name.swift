@@ -21,11 +21,14 @@ extension IETF.RFC.`5322`.Header {
 extension IETF.RFC.`5322`.Header.Name: Hashable {
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(folded)
+        for code in rawValue.utf8 {
+            hasher.combine(Self.folded(code))
+        }
+        hasher.combine(0xFF as UInt8)
     }
 
     public static func == (lhs: IETF.RFC.`5322`.Header.Name, rhs: IETF.RFC.`5322`.Header.Name) -> Bool {
-        lhs.folded == rhs.folded
+        lhs.description.utf8.elementsEqual(rhs.description.utf8) { folded($0) == folded($1) }
     }
 
     public static func == (lhs: IETF.RFC.`5322`.Header.Name, rhs: Self.RawValue) -> Bool {
@@ -37,6 +40,10 @@ extension IETF.RFC.`5322`.Header.Name {
 
     var folded: String {
         rawValue.lowercased()
+    }
+
+    private static func folded(_ code: UInt8) -> UInt8 {
+        ASCII.Code(unchecked: Byte(bitPattern: code)).lowercased().underlying
     }
 }
 

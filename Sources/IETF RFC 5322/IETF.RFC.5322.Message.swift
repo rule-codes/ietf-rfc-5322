@@ -72,12 +72,10 @@ extension IETF.RFC.`5322` {
 
 extension IETF.RFC.`5322`.Message {
 
-    public static var definedFields: Swift::Set<IETF.RFC.`5322`.Header.Name> {
-        [
-            .returnPath, .received,
-            .resentDate, .resentFrom, .resentSender, .resentTo, .resentCc, .resentBcc, .resentMessageId, .resentReplyTo,
-            .date, .from, .sender, .replyTo, .to, .cc, .bcc,
-            .messageId, .inReplyTo, .references, .subject, .comments, .keywords,
-        ]
-    }
+    public static let definedFields: Swift::Set<IETF.RFC.`5322`.Header.Name> = [
+        .returnPath, .received,
+        .resentDate, .resentFrom, .resentSender, .resentTo, .resentCc, .resentBcc, .resentMessageId, .resentReplyTo,
+        .date, .from, .sender, .replyTo, .to, .cc, .bcc,
+        .messageId, .inReplyTo, .references, .subject, .comments, .keywords,
+    ]
 }

@@ -11,7 +11,7 @@ extension IETF.RFC.`5322`.Message {
         }
         for field in fields(bcc: .kept) {
             guard field.isGenerable else { throw .ungenerableHeader(field.name) }
-            guard IETF.RFC.`5322`.Header.line(named: field.name, field.body) != nil else {
+            guard IETF.RFC.`5322`.Header.fits(named: field.name, field.body) else {
                 throw .lineTooLong(field.name)
             }
         }

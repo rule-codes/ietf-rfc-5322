@@ -11,7 +11,7 @@
         ) where Buffer.Element == ASCII.Code {
             var bytes: [Byte] = []
             Self.headers(of: value, into: &bytes)
-            buffer.append(contentsOf: bytes.lazy.map(ASCII.Code.init(unchecked:)))
+            buffer.append(contentsOf: bytes.map(ASCII.Code.init(unchecked:)))
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(
