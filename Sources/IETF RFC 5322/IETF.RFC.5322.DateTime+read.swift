@@ -9,7 +9,7 @@ extension IETF.RFC.`5322`.DateTime {
         _ = try skip(&input)
 
         var weekday: Int?
-        let dayName = run(&input, while: isLetter)
+        let dayName = input.take(while: isLetter)
         if !dayName.isEmpty {
             guard let found = index(of: dayName, in: dayNames) else {
                 throw Error.invalidDayName(text(dayName))
@@ -22,22 +22,22 @@ extension IETF.RFC.`5322`.DateTime {
             _ = try skip(&input)
         }
 
-        let dayDigits = run(&input, while: isDigit)
+        let dayDigits = input.take(while: isDigit)
         guard (1...2).contains(dayDigits.count), let day = number(dayDigits), (1...31).contains(day) else {
             throw Error.invalidDay(text(dayDigits))
         }
         _ = try skip(&input)
 
-        let monthName = run(&input, while: isLetter)
+        let monthName = input.take(while: isLetter)
         guard let month = index(of: monthName, in: monthNames) else {
             throw Error.invalidMonth(text(monthName))
         }
         _ = try skip(&input)
 
-        let year = try year(run(&input, while: isDigit))
+        let year = try year(input.take(while: isDigit))
         _ = try skip(&input)
 
-        let hourDigits = run(&input, while: isDigit)
+        let hourDigits = input.take(while: isDigit)
         _ = try skip(&input)
         guard IETF.RFC.`5322`.Token.take(0x3A, from: &input) else {
             throw Error.invalidTime(text(hourDigits))
@@ -47,7 +47,7 @@ extension IETF.RFC.`5322`.DateTime {
         }
         _ = try skip(&input)
 
-        let minuteDigits = run(&input, while: isDigit)
+        let minuteDigits = input.take(while: isDigit)
         guard let minute = twoDigits(minuteDigits), minute <= 59 else {
             throw Error.invalidMinute(text(minuteDigits))
         }
@@ -56,7 +56,7 @@ extension IETF.RFC.`5322`.DateTime {
         var second = 0
         if IETF.RFC.`5322`.Token.take(0x3A, from: &input) {
             _ = try skip(&input)
-            let secondDigits = run(&input, while: isDigit)
+            let secondDigits = input.take(while: isDigit)
             guard let read = twoDigits(secondDigits), read <= 60 else {
                 throw Error.invalidSecond(text(secondDigits))
             }
@@ -123,7 +123,7 @@ extension IETF.RFC.`5322`.DateTime {
     ) throws(Error) -> (seconds: Int, isKnown: Bool) {
         let isEast = IETF.RFC.`5322`.Token.take(0x2B, from: &input)
         if isEast || IETF.RFC.`5322`.Token.take(0x2D, from: &input) {
-            let digits = run(&input, while: isDigit)
+            let digits = input.take(while: isDigit)
             let written = (isEast ? "+" : "-") + text(digits)
             guard isSpaced, digits.count == 4, let value = number(digits), value % 100 <= 59 else {
                 throw Error.invalidTimezone(written)
@@ -132,9 +132,9 @@ extension IETF.RFC.`5322`.DateTime {
             return (isEast ? seconds : -seconds, isEast || seconds != 0)
         }
 
-        let name = run(&input, while: isLetter)
+        let name = input.take(while: isLetter)
         guard !name.isEmpty else {
-            throw Error.invalidTimezone(text(run(&input, while: isDigit)))
+            throw Error.invalidTimezone(text(input.take(while: isDigit)))
         }
         guard name.count > 1 else {
             guard name[0].bitPattern | 0x20 != 0x6A else {
@@ -164,21 +164,6 @@ extension IETF.RFC.`5322`.DateTime {
         default:
             guard value >= 1900 else { throw Error.invalidYear(text(digits)) }
             return value
-        }
-    }
-
-    private static func run<Input: Cursor.`Protocol`<Byte, Never>>(
-        _ input: inout Input,
-        while predicate: (Byte) -> Bool
-    ) -> [Byte] {
-        var bytes: [Byte] = []
-        while true {
-            let mark = input.checkpoint
-            guard let byte = input.next(), predicate(byte) else {
-                input.seek(to: mark)
-                return bytes
-            }
-            bytes.append(byte)
         }
     }
 

@@ -21,10 +21,10 @@
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
 
-            var bytes = IETF.RFC.`5322`.Scan.run(&input) { byte in
+            var bytes = input.take(while: { byte in
                 let code = byte.bitPattern
                 return code != 0x3A && code != 0x0D && code != 0x0A
-            }
+            })
             while let last = bytes.last, IETF.RFC.`5322`.Scan.isWhitespace(last) {
                 bytes.removeLast()
             }
