@@ -68,7 +68,8 @@ extension IETF.RFC.`5322`.Header.Value {
         )
     }
 
-    init<Bytes: Swift::Collection>(read bytes: Bytes) throws(Error) where Bytes.Element == Byte {
+    @inlinable
+    internal init<Bytes: Swift::Collection>(read bytes: Bytes) throws(Error) where Bytes.Element == Byte {
         guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else {
             throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
         }

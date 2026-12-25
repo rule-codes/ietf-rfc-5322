@@ -31,16 +31,17 @@ extension IETF.RFC.`5322`.Header {
         try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
 
-        guard let colonIndex = bytes.firstIndex(of: ASCII.Code.colon.byte) else {
+        guard let colonIndex = bytes.firstIndex(of: Byte(bitPattern: 0x3A)) else {
             let string = String(decoding: bytes, as: UTF8.self)
             throw Error.invalidFormat(string, reason: "Missing colon separator")
         }
 
         var nameBytes = [Byte](bytes[..<colonIndex])
-        while let last = nameBytes.last, last == ASCII.Code.sp.byte || last == ASCII.Code.htab.byte {
+        while let last = nameBytes.last, last.bitPattern == 0x20 || last.bitPattern == 0x09 {
             nameBytes.removeLast()
         }
         let valueStartIndex = bytes.index(after: colonIndex)

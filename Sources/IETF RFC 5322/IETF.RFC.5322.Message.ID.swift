@@ -33,19 +33,20 @@ extension IETF.RFC.`5322`.Message.ID {
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         let bytes = [Byte](bytes)
-        let text = String(decoding: bytes, as: UTF8.self)
+        var text: String { String(decoding: bytes, as: UTF8.self) }
         guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else { throw Error.nonASCII(text) }
-        guard text.utf8.contains(0x40) else { throw Error.missingAtSign(text) }
+        guard bytes.contains(where: { $0.bitPattern == 0x40 }) else { throw Error.missingAtSign(text) }
         var input = bytes[...]
+        let origin = input.checkpoint
         let identifier: Self
         do throws(IETF.RFC.`5322`.Token.Error) {
             _ = try IETF.RFC.`5322`.CFWS.read(&input)
         } catch {
-            throw Self.fault(text, at: input.first)
+            throw Self.fault(&input, from: origin, at: input.first)
         }
         identifier =
-            try input.first?.bitPattern == 0x3C ? Self.read(&input) : Self.sides(&input, of: text)
-        guard input.isEmpty else { throw Self.fault(text, at: input.first) }
+            try input.first?.bitPattern == 0x3C ? Self.read(&input) : Self.sides(&input, from: origin)
+        guard input.isEmpty else { throw Self.fault(&input, from: origin, at: input.first) }
         self = identifier
     }
 
@@ -53,55 +54,62 @@ extension IETF.RFC.`5322`.Message.ID {
         _ input: inout Input
     ) throws(Error) -> Self {
         let start = input.checkpoint
-        let text = IETF.RFC.`5322`.Token.rest(&input)
-        do throws(Error) {
-            do throws(IETF.RFC.`5322`.Token.Error) {
-                _ = try IETF.RFC.`5322`.CFWS.read(&input)
-            } catch {
-                throw Self.fault(text, at: nil)
-            }
-            guard IETF.RFC.`5322`.Token.take(0x3C, from: &input) else {
-                throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
-            }
-            let identifier = try Self.sides(&input, of: text)
-            guard IETF.RFC.`5322`.Token.take(0x3E, from: &input) else {
-                throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
-            }
-            do throws(IETF.RFC.`5322`.Token.Error) {
-                _ = try IETF.RFC.`5322`.CFWS.read(&input)
-            } catch {
-                throw Self.fault(text, at: nil)
-            }
-            return identifier
+        do throws(IETF.RFC.`5322`.Token.Error) {
+            _ = try IETF.RFC.`5322`.CFWS.read(&input)
         } catch {
-            input.seek(to: start)
-            throw error
+            throw Self.fault(&input, from: start, at: nil)
         }
+        guard IETF.RFC.`5322`.Token.take(0x3C, from: &input) else {
+            throw Self.fault(&input, from: start)
+        }
+        let identifier = try Self.sides(&input, from: start)
+        guard IETF.RFC.`5322`.Token.take(0x3E, from: &input) else {
+            throw Self.fault(&input, from: start)
+        }
+        do throws(IETF.RFC.`5322`.Token.Error) {
+            _ = try IETF.RFC.`5322`.CFWS.read(&input)
+        } catch {
+            throw Self.fault(&input, from: start, at: nil)
+        }
+        return identifier
     }
 
     private static func sides<Input: Cursor.`Protocol`<Byte, Never>>(
         _ input: inout Input,
-        of text: String
+        from start: Input.Checkpoint
     ) throws(Error) -> Self {
         let left: IETF.RFC.`5322`.Mailbox.LocalPart
         do throws(IETF.RFC.`5322`.Mailbox.LocalPart.Error) {
             left = try IETF.RFC.`5322`.Mailbox.LocalPart.read(&input)
         } catch {
-            throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
+            throw Self.fault(&input, from: start)
         }
         guard IETF.RFC.`5322`.Token.take(0x40, from: &input) else {
-            throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
+            throw Self.fault(&input, from: start)
         }
         do throws(IETF.RFC.`5322`.Domain.Error) {
             return Self(read: left.value, try IETF.RFC.`5322`.Domain.read(&input).name)
         } catch {
-            throw Self.fault(text, at: IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:)))
+            throw Self.fault(&input, from: start)
         }
     }
 
-    private static func fault(_ text: String, at byte: Byte?) -> IETF.RFC.`5322`.Message.ID.Error {
-        .invalidCharacter(
-            text,
+    private static func fault<Input: Cursor.`Protocol`<Byte, Never>>(
+        _ input: inout Input,
+        from start: Input.Checkpoint
+    ) -> IETF.RFC.`5322`.Message.ID.Error {
+        let byte = IETF.RFC.`5322`.Token.peek(&input).map(Byte.init(bitPattern:))
+        return Self.fault(&input, from: start, at: byte)
+    }
+
+    private static func fault<Input: Cursor.`Protocol`<Byte, Never>>(
+        _ input: inout Input,
+        from start: Input.Checkpoint,
+        at byte: Byte?
+    ) -> IETF.RFC.`5322`.Message.ID.Error {
+        input.seek(to: start)
+        return .invalidCharacter(
+            IETF.RFC.`5322`.Token.rest(&input),
             code: ASCII.Code(unchecked: byte ?? Byte(bitPattern: 0x40)),
             reason: "Not a message identifier (RFC 5322 3.6.4)"
         )

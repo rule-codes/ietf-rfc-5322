@@ -29,14 +29,14 @@ extension IETF.RFC.`5322`.Atom {
     }
 
     static func run<Input: Cursor.`Protocol`<Byte, Never>>(_ input: inout Input) -> String {
-        var codes: [UInt8] = []
+        var text = ""
         while true {
             let mark = input.checkpoint
             guard let byte = input.next(), isText(code: byte.bitPattern) else {
                 input.seek(to: mark)
-                return String(decoding: codes, as: UTF8.self)
+                return text
             }
-            codes.append(byte.bitPattern)
+            text.unicodeScalars.append(Unicode.Scalar(byte.bitPattern))
         }
     }
 
