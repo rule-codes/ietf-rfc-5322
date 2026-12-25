@@ -88,10 +88,6 @@ let package = Package(
             ]
         ),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
-        .package(url: "https://github.com/rule-codes/repetition", branch: "main"),
-        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/either", branch: "main"),
-        .package(url: "https://github.com/rule-codes/pair", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/parser",
             branch: "main",
@@ -137,13 +133,9 @@ let package = Package(
                 .product(name: "INCITS 4", package: "incits-4"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Cursor", package: "cursor"),
-                .product(name: "Repetition", package: "repetition"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Either", package: "either"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Binary", package: "binary"),
-                .product(name: "Pair", package: "pair"),
             ]
         ),
         .target(
@@ -184,6 +176,8 @@ let package = Package(
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Cursor", package: "cursor"),
                 .product(name: "Parser", package: "parser"),
