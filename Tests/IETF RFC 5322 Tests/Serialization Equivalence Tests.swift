@@ -46,13 +46,7 @@
             }
 
             @Test
-            func `Header serializes to name, colon, space, value through both verbs`() throws {
-                let header = try IETF.RFC.`5322`.Header(name: .subject, value: .init("Hello"))
-                var ascii: [ASCII.Code] = []
-                IETF.RFC.`5322`.Header.serialize(header, into: &ascii)
-
-                #expect(ascii.map(\.byte) == [Byte](utf8: "Subject: Hello"))
-                #expect([Byte](header) == [Byte](utf8: "Subject: Hello"))
+            func `a header name and value serialize through both verbs`() throws {
                 #expect([Byte](try IETF.RFC.`5322`.Header.Name("X-Test")) == [Byte](utf8: "X-Test"))
                 #expect([Byte](try IETF.RFC.`5322`.Header.Value("test value")) == [Byte](utf8: "test value"))
             }

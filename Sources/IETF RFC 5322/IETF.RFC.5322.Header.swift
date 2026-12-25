@@ -72,25 +72,5 @@ extension IETF.RFC.`5322`.Header: CustomStringConvertible {
 }
 
 #if Coder
-    public import Binary
-    public import Byte
-
     extension IETF.RFC.`5322`.Header: ASCII.Parseable {}
-
-    extension IETF.RFC.`5322`.Header: ASCII.Serializable, Binary.Serializable {
-
-        public static func serialize<Buffer: RangeReplaceableCollection>(
-            _ value: Self,
-            into buffer: inout Buffer
-        ) where Buffer.Element == ASCII.Code {
-            IETF.RFC.`5322`.Scan.append(value.description, into: &buffer)
-        }
-
-        public static func serialize<Buffer: RangeReplaceableCollection>(
-            _ value: Self,
-            into buffer: inout Buffer
-        ) where Buffer.Element == Byte {
-            IETF.RFC.`5322`.Scan.append(value.description, into: &buffer)
-        }
-    }
 #endif

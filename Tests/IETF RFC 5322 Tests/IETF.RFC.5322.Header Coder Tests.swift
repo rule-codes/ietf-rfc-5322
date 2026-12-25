@@ -51,5 +51,27 @@
             #expect(try type(of: IETF.RFC.`5322`.Header.Name("X-Test")).coder.serialize(IETF.RFC.`5322`.Header.Name("X-Test")) == [Byte](utf8: "X-Test"))
             #expect(try type(of: IETF.RFC.`5322`.Header.Value("test value")).coder.serialize(IETF.RFC.`5322`.Header.Value("test value")) == [Byte](utf8: "test value"))
         }
+
+        @Test
+        func `writing refuses a value that cannot be folded under 998 characters`() throws {
+            let value = try IETF.RFC.`5322`.Header.Value(String(repeating: "a", count: 1200))
+            let header = IETF.RFC.`5322`.Header(name: .subject, value: value)
+            #expect(throws: IETF.RFC.`5322`.Header.Error.lineTooLong(.subject)) {
+                try IETF.RFC.`5322`.Header.coder.serialize(header)
+            }
+        }
+
+        @Test
+        func `writing folds a long value with spaces into lines of at most 998 characters`() throws {
+            let value = try IETF.RFC.`5322`.Header.Value(String(repeating: "word ", count: 239) + "words")
+            let header = IETF.RFC.`5322`.Header(name: .subject, value: value)
+            let bytes = try IETF.RFC.`5322`.Header.coder.serialize(header)
+            let lines = bytes.split { $0.bitPattern == 0x0A }.map { $0.filter { $0.bitPattern != 0x0D }.count }
+            #expect(value.description.count == 1200)
+            #expect(lines.count > 1)
+            #expect(lines.allSatisfy { $0 <= 998 })
+            var input = bytes[...]
+            #expect(try IETF.RFC.`5322`.Header.coder.parse(&input) == header)
+        }
     }
 #endif
