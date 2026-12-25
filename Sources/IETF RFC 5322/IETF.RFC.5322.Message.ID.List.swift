@@ -16,6 +16,7 @@ extension IETF.RFC.`5322`.Message.ID {
 extension IETF.RFC.`5322`.Message.ID.List {
 
     public init(_ string: some StringProtocol) throws(IETF.RFC.`5322`.Message.ID.Error) {
+        guard string.utf8.allSatisfy({ $0 < 0x80 }) else { throw .nonASCII(String(string)) }
         var input = [Byte](string.utf8.lazy.map(Byte.init(bitPattern:)))[...]
         let list = try Self.read(&input)
         guard input.isEmpty else {

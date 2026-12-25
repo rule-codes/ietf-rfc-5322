@@ -84,4 +84,12 @@ struct `IETF.RFC.5322+Codable Tests` {
         #expect(String(decoding: encoded, as: UTF8.self) == #""alice@example.com""#)
         #expect(try JSONDecoder().decode(IETF.RFC.`5322`.Mailbox.self, from: encoded) == mailbox)
     }
+
+    @Test(arguments: ["é", "<é@x.test>", "<a@é.test>"])
+    func `decoding an identifier that is not ASCII is refused`(_ text: String) throws {
+        let data = try JSONEncoder().encode(text)
+        #expect(throws: IETF.RFC.`5322`.Message.ID.Error.nonASCII(text)) {
+            try JSONDecoder().decode(IETF.RFC.`5322`.Message.ID.self, from: data)
+        }
+    }
 }

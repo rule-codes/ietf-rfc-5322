@@ -76,4 +76,88 @@ struct `IETF.RFC.5322.Message.ID Tests` {
             #expect(input == [Byte](utf8: "<b@x.test>")[...])
         }
     #endif
+
+    static let texts = [
+        "é", "é<a@x.test>", "<é@x.test>", "<a@é.test>", "<a@x.é>", "é@x.test", "a@é.test", "<a@x.test> é",
+        "<a@x.test>é",
+    ]
+
+    static let octets: [[Byte]] = [0x80, 0xFF].flatMap { (octet: UInt8) -> [[Byte]] in
+        let byte = [Byte(bitPattern: octet)]
+        return [
+            byte,
+            byte + [Byte](utf8: "<a@x.test>"),
+            [Byte](utf8: "<") + byte + [Byte](utf8: "@x.test>"),
+            [Byte](utf8: "<a@") + byte + [Byte](utf8: ".test>"),
+            [Byte](utf8: "<a@x.") + byte + [Byte](utf8: ">"),
+            [Byte](utf8: "<\"a>\"") + byte + [Byte](utf8: "@x.test>"),
+            byte + [Byte](utf8: "@x.test"),
+            [Byte](utf8: "a@") + byte,
+            [Byte](utf8: "<a@x.test> ") + byte,
+            [Byte](utf8: "<a@x.test> (") + byte + [Byte](utf8: ")"),
+        ]
+    }
+
+    static func text(_ bytes: some Swift.Sequence<Byte>) -> String {
+        String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+    }
+
+    @Test(arguments: texts)
+    func `an identifier from text that is not ASCII is refused`(_ text: String) {
+        #expect(throws: IETF.RFC.`5322`.Message.ID.Error.nonASCII(text)) {
+            try IETF.RFC.`5322`.Message.ID(text)
+        }
+    }
+
+    @Test(arguments: octets)
+    func `an identifier from octets that are not ASCII is refused`(_ bytes: [Byte]) {
+        #expect(throws: IETF.RFC.`5322`.Message.ID.Error.nonASCII(Self.text(bytes))) {
+            try IETF.RFC.`5322`.Message.ID(ascii: bytes)
+        }
+    }
+
+    @Test(arguments: octets)
+    func `reading an identifier stops before an octet that is not ASCII or refuses it`(_ bytes: [Byte]) {
+        var input = bytes[...]
+        do throws(IETF.RFC.`5322`.Message.ID.Error) {
+            _ = try IETF.RFC.`5322`.Message.ID.read(&input)
+            #expect(input.contains { $0.bitPattern >= 0x80 })
+        } catch {
+            #expect(error == .nonASCII(Self.text(bytes)))
+        }
+    }
+
+    @Test(arguments: texts)
+    func `a list from text that is not ASCII is refused`(_ text: String) {
+        #expect(throws: IETF.RFC.`5322`.Message.ID.Error.nonASCII(text)) {
+            try IETF.RFC.`5322`.Message.ID.List(text)
+        }
+    }
+
+    @Test(arguments: octets)
+    func `reading a list stops before an octet that is not ASCII or refuses it`(_ bytes: [Byte]) {
+        var input = bytes[...]
+        do throws(IETF.RFC.`5322`.Message.ID.Error) {
+            _ = try IETF.RFC.`5322`.Message.ID.List.read(&input)
+            #expect(input.contains { $0.bitPattern >= 0x80 })
+        } catch {
+            guard case .nonASCII = error else {
+                Issue.record("\(error)")
+                return
+            }
+        }
+    }
+
+    #if Coder
+        @Test(arguments: octets)
+        func `the coder stops before an octet that is not ASCII or refuses it`(_ bytes: [Byte]) {
+            var input = bytes[...]
+            do throws(IETF.RFC.`5322`.Message.ID.Error) {
+                _ = try IETF.RFC.`5322`.Message.ID.coder.parse(&input)
+                #expect(input.contains { $0.bitPattern >= 0x80 })
+            } catch {
+                #expect(error == .nonASCII(Self.text(bytes)))
+            }
+        }
+    #endif
 }

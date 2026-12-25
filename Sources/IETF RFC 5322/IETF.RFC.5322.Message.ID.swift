@@ -108,8 +108,10 @@ extension IETF.RFC.`5322`.Message.ID {
         at byte: Byte?
     ) -> IETF.RFC.`5322`.Message.ID.Error {
         input.seek(to: start)
+        let rest = IETF.RFC.`5322`.Token.rest(&input)
+        guard rest.utf8.allSatisfy({ $0 < 0x80 }) else { return .nonASCII(rest) }
         return .invalidCharacter(
-            IETF.RFC.`5322`.Token.rest(&input),
+            rest,
             code: ASCII.Code(unchecked: byte ?? Byte(bitPattern: 0x40)),
             reason: "Not a message identifier (RFC 5322 3.6.4)"
         )
