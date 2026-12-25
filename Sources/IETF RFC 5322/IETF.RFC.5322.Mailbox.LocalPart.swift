@@ -4,6 +4,7 @@ import INCITS_4
 
 #if Coder
     public import ASCII
+    public import ASCII_Grammar
 #else
     import ASCII
 #endif

@@ -6,6 +6,7 @@ import Standard_Library_Extensions
 
 #if Coder
     public import ASCII
+    public import ASCII_Grammar
 #else
     import ASCII
 #endif

@@ -251,6 +251,7 @@ extension IETF.RFC.`5322`.Header.Value: ExpressibleByFloatLiteral {
 
 #if Coder
     public import ASCII
+    public import ASCII_Grammar
     public import Binary
     public import Byte
 
