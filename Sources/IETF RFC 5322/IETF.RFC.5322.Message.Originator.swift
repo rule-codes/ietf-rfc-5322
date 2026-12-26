@@ -12,7 +12,7 @@ extension IETF.RFC.`5322`.Message {
         ) throws(Error) {
             guard !from.addresses.isEmpty else { throw .emptyFrom }
             if case .group(let group)? = sender, group.mailboxes.count > 1 { throw .senderNamesSeveral }
-            if sender == nil, from.addresses.lazy.flatMap(\.mailboxes).count > 1 { throw .missingSender }
+            if sender == nil, from.addresses.lazy.flatMap({ $0.mailboxes }).count > 1 { throw .missingSender }
             self.from = from
             self.sender = sender
         }

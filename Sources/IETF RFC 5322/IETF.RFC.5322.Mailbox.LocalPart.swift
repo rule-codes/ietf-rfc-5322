@@ -67,7 +67,7 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart {
     }
 
     static func fault(in bytes: [Byte]) -> IETF.RFC.`5322`.Mailbox.LocalPart.Error {
-        let codes = bytes.map(\.bitPattern)
+        let codes = bytes.map({ $0.bitPattern })
         let local = codes.split(separator: 0x40, maxSplits: 1, omittingEmptySubsequences: false).first ?? []
         if local.first == 0x22 { return .invalidQuotedString }
         if local.first == 0x2E || local.last == 0x2E { return .leadingOrTrailingDot }

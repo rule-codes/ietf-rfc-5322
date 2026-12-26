@@ -52,13 +52,13 @@ extension IETF.RFC.`5322`.Message.ID.List {
     }
 
     public var isGenerable: Bool {
-        !ids.isEmpty && ids.allSatisfy(\.isGenerable)
+        !ids.isEmpty && ids.allSatisfy({ $0.isGenerable })
     }
 }
 
 extension IETF.RFC.`5322`.Message.ID.List: CustomStringConvertible {
 
     public var description: String {
-        ids.map(\.description).joined(separator: " ")
+        ids.map({ $0.description }).joined(separator: " ")
     }
 }

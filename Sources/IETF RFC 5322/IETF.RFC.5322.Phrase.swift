@@ -32,7 +32,7 @@ extension IETF.RFC.`5322`.Phrase {
             if !atom.isEmpty {
                 next = atom
             } else if let content = try IETF.RFC.`5322`.QuotedString.content(&input) {
-                next = String(decoding: content.lazy.map(\.bitPattern), as: UTF8.self)
+                next = String(decoding: content.lazy.map({ $0.bitPattern }), as: UTF8.self)
             } else if words > 0, IETF.RFC.`5322`.Token.take(0x2E, from: &input) {
                 next = "."
             } else {

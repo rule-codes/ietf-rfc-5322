@@ -31,7 +31,7 @@ extension IETF.RFC.`5322`.Message {
             fields.append((.comments, IETF.RFC.`5322`.Token.generable(comment), true))
         }
         for list in keywords {
-            fields.append((.keywords, list.description, list.phrases.allSatisfy(\.isGenerable)))
+            fields.append((.keywords, list.description, list.phrases.allSatisfy({ $0.isGenerable })))
         }
         Self.append(additionalHeaders, to: &fields)
         return fields
@@ -72,7 +72,7 @@ extension IETF.RFC.`5322`.Message {
         to fields: inout Fields
     ) {
         guard let list else { return }
-        fields.append((name, list.description, list.addresses.allSatisfy(\.isGenerable)))
+        fields.append((name, list.description, list.addresses.allSatisfy({ $0.isGenerable })))
     }
 
     private static func append(

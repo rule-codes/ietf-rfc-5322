@@ -13,7 +13,7 @@ extension IETF.RFC.`5322`.Message {
         public init(answering parents: [IETF.RFC.`5322`.Message]) {
             self.to = Self.addresses(of: parents)
             self.subject = parents.first?.subject.map(Self.answering(_:))
-            self.inReplyTo = Self.list(parents.compactMap(\.messageId))
+            self.inReplyTo = Self.list(parents.compactMap({ $0.messageId }))
             self.references = Self.references(of: parents)
         }
     }

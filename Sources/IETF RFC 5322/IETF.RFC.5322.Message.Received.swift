@@ -20,7 +20,7 @@ extension IETF.RFC.`5322`.Message {
 extension IETF.RFC.`5322`.Message.Received: CustomStringConvertible {
 
     public var description: String {
-        let tokens = tokens.lazy.map(\.description).joined(separator: " ")
+        let tokens = tokens.lazy.map({ $0.description }).joined(separator: " ")
         guard let date else { return tokens }
         return "\(tokens); \(date)"
     }
@@ -29,6 +29,6 @@ extension IETF.RFC.`5322`.Message.Received: CustomStringConvertible {
 extension IETF.RFC.`5322`.Message.Received {
 
     public var isGenerable: Bool {
-        tokens.allSatisfy(\.isGenerable)
+        tokens.allSatisfy({ $0.isGenerable })
     }
 }

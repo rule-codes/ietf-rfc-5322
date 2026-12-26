@@ -33,7 +33,7 @@ extension IETF.RFC.`5322`.Message {
         if let replyTo, replyTo.addresses.isEmpty { throw .emptyField(.replyTo) }
         if let inReplyTo, inReplyTo.ids.isEmpty { throw .emptyField(.inReplyTo) }
         if let references, references.ids.isEmpty { throw .emptyField(.references) }
-        if keywords.contains(where: \.phrases.isEmpty) { throw .emptyField(.keywords) }
+        if keywords.contains(where: { $0.phrases.isEmpty }) { throw .emptyField(.keywords) }
     }
 
     private func validateNames(_ headers: IETF.RFC.`5322`.Headers) throws(Error) {

@@ -32,6 +32,6 @@ extension IETF.RFC.`5322`.Phrase.List {
 extension IETF.RFC.`5322`.Phrase.List: CustomStringConvertible {
 
     public var description: String {
-        phrases.map(\.description).joined(separator: ", ")
+        phrases.map({ $0.description }).joined(separator: ", ")
     }
 }

@@ -52,13 +52,13 @@ extension IETF.RFC.`5322`.Mailbox.List {
     }
 
     public var isGenerable: Bool {
-        !mailboxes.isEmpty && mailboxes.allSatisfy(\.isGenerable)
+        !mailboxes.isEmpty && mailboxes.allSatisfy({ $0.isGenerable })
     }
 }
 
 extension IETF.RFC.`5322`.Mailbox.List: CustomStringConvertible {
 
     public var description: String {
-        mailboxes.map(\.description).joined(separator: ", ")
+        mailboxes.map({ $0.description }).joined(separator: ", ")
     }
 }

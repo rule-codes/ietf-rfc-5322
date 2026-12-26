@@ -186,11 +186,11 @@ extension IETF.RFC.`5322`.DateTime {
 
     private static func index(of word: [Byte], in names: [String]) -> Int? {
         names.firstIndex { name in
-            name.utf8.elementsEqual(word.lazy.map(\.bitPattern)) { $0 | 0x20 == $1 | 0x20 }
+            name.utf8.elementsEqual(word.lazy.map({ $0.bitPattern })) { $0 | 0x20 == $1 | 0x20 }
         }
     }
 
     private static func text(_ bytes: [Byte]) -> String {
-        String(decoding: bytes.lazy.map(\.bitPattern), as: UTF8.self)
+        String(decoding: bytes.lazy.map({ $0.bitPattern }), as: UTF8.self)
     }
 }

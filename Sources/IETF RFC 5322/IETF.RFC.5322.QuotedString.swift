@@ -12,7 +12,7 @@ extension IETF.RFC.`5322` {
         }
 
         init(read text: [Byte]) {
-            self.text = String(decoding: text.lazy.map(\.bitPattern), as: UTF8.self)
+            self.text = String(decoding: text.lazy.map({ $0.bitPattern }), as: UTF8.self)
         }
     }
 }

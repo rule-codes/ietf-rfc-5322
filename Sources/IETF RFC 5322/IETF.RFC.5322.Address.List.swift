@@ -45,13 +45,13 @@ extension IETF.RFC.`5322`.Address.List {
     }
 
     public var isGenerable: Bool {
-        !addresses.isEmpty && addresses.allSatisfy(\.isGenerable)
+        !addresses.isEmpty && addresses.allSatisfy({ $0.isGenerable })
     }
 }
 
 extension IETF.RFC.`5322`.Address.List: CustomStringConvertible {
 
     public var description: String {
-        addresses.map(\.description).joined(separator: ", ")
+        addresses.map({ $0.description }).joined(separator: ", ")
     }
 }

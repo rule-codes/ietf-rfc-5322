@@ -75,14 +75,14 @@ extension IETF.RFC.`5322`.Group {
 
     public var isGenerable: Bool {
         !displayName.isEmpty && IETF.RFC.`5322`.Token.isGenerable(displayName)
-            && mailboxes.allSatisfy(\.isGenerable)
+            && mailboxes.allSatisfy({ $0.isGenerable })
     }
 }
 
 extension IETF.RFC.`5322`.Group: CustomStringConvertible {
 
     public var description: String {
-        let members = mailboxes.map(\.description).joined(separator: ", ")
+        let members = mailboxes.map({ $0.description }).joined(separator: ", ")
         return "\(IETF.RFC.`5322`.Phrase(read: displayName)):\(members.isEmpty ? "" : " ")\(members);"
     }
 }
