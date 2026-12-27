@@ -349,7 +349,7 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(latest.time.seconds == Int128(Int64.max))
         let earliest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .min, timezoneOffsetSeconds: .min)
         #expect(earliest.description.hasSuffix(" -256204778801521530"))
-        #expect(earliest.timezoneOffset == Time.Zone(seconds: Int64.min))
+        #expect(earliest.timezoneOffset == Time.Zone(seconds: Difference(exactly: Int.min)))
     }
 
     @Test

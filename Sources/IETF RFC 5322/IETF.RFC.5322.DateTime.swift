@@ -80,7 +80,7 @@ extension IETF.RFC.`5322`.DateTime {
     }
 
     public var timezoneOffset: Time.Zone {
-        Time.Zone(seconds: timezoneOffsetSeconds)
+        Time.Zone(seconds: Difference(exactly: Int(timezoneOffsetSeconds)))
     }
 }
 
