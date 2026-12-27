@@ -43,7 +43,7 @@ extension IETF.RFC.`5322`.Comment {
             case 0x28: depth += 1
 
             case 0x29:
-                if depth == 0 { return Self(read: text) }
+                guard depth > 0 else { return Self(read: text) }
                 depth -= 1
 
             case 33...39, 42...91, 93...126: break

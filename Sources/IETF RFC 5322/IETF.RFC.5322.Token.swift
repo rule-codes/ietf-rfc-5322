@@ -1,3 +1,4 @@
+public import ASCII
 import Byte
 import Cursor
 
@@ -38,11 +39,17 @@ extension IETF.RFC.`5322`.Token {
         }
     }
 
+    @usableFromInline
     static func isControl(_ code: UInt8) -> Bool {
         switch code {
         case 1...8, 11, 12, 14...31, 127: true
         default: false
         }
+    }
+
+    @usableFromInline
+    static func ascii(_ code: UInt8) -> ASCII.Code {
+        ASCII.Code(unchecked: Byte(bitPattern: code & 0x7F))
     }
 
     static func isGenerable(code: UInt8) -> Bool {

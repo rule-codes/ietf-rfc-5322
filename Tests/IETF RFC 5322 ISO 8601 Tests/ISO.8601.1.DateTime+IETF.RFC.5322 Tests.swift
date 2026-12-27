@@ -127,7 +127,7 @@
                 for offset in offsets {
                     let rfc = IETF.RFC.`5322`.DateTime(
                         secondsSinceEpoch: 1_705_324_245,
-                        timezoneOffsetSeconds: offset
+                        timezoneOffsetSeconds: Int64(offset)
                     )
 
                     let iso = try ISO.`8601`.`1`.DateTime(rfc)
@@ -159,6 +159,12 @@
                     let isoRestored = try ISO.`8601`.`1`.DateTime(rfc)
                     #expect(Int(isoRestored.instant.seconds) == epoch)
                 }
+            }
+
+            @Test
+            func `a year that ISO 8601 does not write in four digits is refused`() {
+                let rfc = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 253_402_300_800)
+                #expect(throws: ISO.`8601`.`1`.DateTime.Conversion.Error.self) { try ISO.`8601`.`1`.DateTime(rfc) }
             }
 
             @Test

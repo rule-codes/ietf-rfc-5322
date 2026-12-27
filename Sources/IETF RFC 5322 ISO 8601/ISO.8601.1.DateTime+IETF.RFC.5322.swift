@@ -6,7 +6,7 @@
     extension ISO.`8601`.`1`.DateTime {
 
         public init(_ rfc5322: IETF.RFC.`5322`.DateTime) throws(ISO.`8601`.`1`.DateTime.Conversion.Error) {
-            let instant = Time::Time.Instant(secondsSinceUnixEpoch: Int64(rfc5322.secondsSinceEpoch))
+            let instant = Time::Time.Instant(secondsSinceUnixEpoch: rfc5322.secondsSinceEpoch)
             let offset: ISO.`8601`.`1`.Timezone.Offset
             do throws(ISO.`8601`.`1`.Timezone.Offset.Error) {
                 offset = try ISO.`8601`.`1`.Timezone.Offset(seconds: rfc5322.timezoneOffsetSeconds)
@@ -25,8 +25,8 @@
 
         public init(_ iso8601: ISO.`8601`.`1`.DateTime) {
             self.init(
-                secondsSinceEpoch: Int(iso8601.instant.seconds),
-                timezoneOffsetSeconds: iso8601.offset.seconds
+                secondsSinceEpoch: iso8601.instant.seconds,
+                timezoneOffsetSeconds: Int64(iso8601.offset.seconds)
             )
         }
     }

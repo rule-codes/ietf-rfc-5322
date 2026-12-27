@@ -15,8 +15,8 @@ extension IETF.RFC.`5322`.Message.Raw {
 extension IETF.RFC.`5322`.Message.Raw.Field {
 
     public var name: IETF.RFC.`5322`.Header.Name? {
-        guard let colon else { return nil }
-        var name = bytes[..<colon]
+        var name = bytes.prefix { $0.bitPattern != 0x3A }
+        guard name.count < bytes.count else { return nil }
         while let last = name.last, IETF.RFC.`5322`.Message.Raw.isSpace(last) {
             name = name.dropLast()
         }
@@ -28,14 +28,16 @@ extension IETF.RFC.`5322`.Message.Raw.Field {
     }
 
     public var value: [Byte]? {
-        guard let colon else { return nil }
+        let rest = bytes.drop { $0.bitPattern != 0x3A }
+        guard !rest.isEmpty else { return nil }
         var value: [Byte] = []
-        for byte in bytes[(colon + 1)...] {
+        value.reserveCapacity(rest.count)
+        for byte in rest.dropFirst() {
             guard byte.bitPattern == 0x0A else {
                 value.append(byte)
                 continue
             }
-            if value.last?.bitPattern == 0x0D { value.removeLast() }
+            if value.last?.bitPattern == 0x0D { _ = value.popLast() }
         }
         return value
     }
@@ -48,9 +50,5 @@ extension IETF.RFC.`5322`.Message.Raw.Field {
         } catch {
             throw .nonASCII(name)
         }
-    }
-
-    private var colon: Int? {
-        bytes.firstIndex { $0.bitPattern == 0x3A }
     }
 }

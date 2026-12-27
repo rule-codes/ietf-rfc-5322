@@ -43,7 +43,7 @@ extension IETF.RFC.`5322`.Header.Name {
     }
 
     private static func folded(_ code: UInt8) -> UInt8 {
-        ASCII.Code(unchecked: Byte(bitPattern: code)).lowercased().underlying
+        (0x41...0x5A).contains(code) ? code | 0x20 : code
     }
 }
 
@@ -87,24 +87,19 @@ extension IETF.RFC.`5322`.Header.Name {
             throw Error.empty
         }
 
+        var refused: UInt8?
         for byte in bytes {
-            do throws(ASCII.Code.Error) {
-                _ = try ASCII.Code(byte)
-            } catch {
-                throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
-            }
+            let code = byte.bitPattern
+            guard code < 0x80 else { throw Error.nonASCII(String(decoding: bytes, as: UTF8.self)) }
+            if refused == nil, !(0x21...0x7E).contains(code) || code == 0x3A { refused = code }
         }
 
-        for byte in bytes {
-            let code = ASCII.Code(unchecked: byte)
-            guard code.isVisible && code != ASCII.Code.colon else {
-                let string = String(decoding: bytes, as: UTF8.self)
-                let reason =
-                    code == ASCII.Code.colon
-                    ? "Field name cannot contain colon"
-                    : "Must be printable ASCII except colon"
-                throw Error.invalidCharacter(string, code: code, reason: reason)
-            }
+        if let refused {
+            throw Error.invalidCharacter(
+                String(decoding: bytes, as: UTF8.self),
+                code: IETF.RFC.`5322`.Token.ascii(refused),
+                reason: refused == 0x3A ? "Field name cannot contain colon" : "Must be printable ASCII except colon"
+            )
         }
     }
 }

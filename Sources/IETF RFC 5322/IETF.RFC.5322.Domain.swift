@@ -13,8 +13,7 @@ extension IETF.RFC.`5322` {
 
         init(dotAtom text: String) {
             do throws(IETF.RFC.`1123`.Domain.Error) {
-                let host = try IETF.RFC.`1123`.Domain(text)
-                self.form = host.name == text ? .host(host) : .dotAtom(text)
+                self.form = .host(try IETF.RFC.`1123`.Domain(text))
             } catch {
                 self.form = .dotAtom(text)
             }

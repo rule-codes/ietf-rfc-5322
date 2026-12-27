@@ -55,8 +55,8 @@ extension IETF.RFC.`5322`.Message {
                 length = 0
                 continue
             }
+            guard length < IETF.RFC.`5322`.Header.maximumLineLength else { throw .bodyLineTooLong }
             length += 1
-            guard length <= IETF.RFC.`5322`.Header.maximumLineLength else { throw .bodyLineTooLong }
         }
         guard !isAfterReturn else { throw .bareLineBreakInBody }
     }

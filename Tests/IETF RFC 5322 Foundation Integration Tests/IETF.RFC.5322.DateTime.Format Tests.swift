@@ -14,7 +14,7 @@ extension `IETF.RFC.5322.DateTime.Format Tests` {
 
             let date = Date(timeIntervalSince1970: 1_609_459_200)
 
-            let formatted = date.formatted(.rfc5322)
+            let formatted = try date.formatted(.rfc5322)
 
             #expect(formatted.contains("Fri"))
             #expect(formatted.contains("01"))
@@ -28,7 +28,7 @@ extension `IETF.RFC.5322.DateTime.Format Tests` {
 
             let date = Date(timeIntervalSince1970: 1_609_459_200)
 
-            let formatted = date.formatted(.rfc5322(timezoneOffsetSeconds: -18000))
+            let formatted = try date.formatted(.rfc5322(timezoneOffsetSeconds: -18000))
 
             #expect(formatted.contains("Thu"))
             #expect(formatted.contains("31"))
@@ -61,7 +61,7 @@ extension `IETF.RFC.5322.DateTime.Format Tests` {
         @Test
         func `Convert Foundation.Date to RFC 5322 DateTime`() throws {
             let date = Date(timeIntervalSince1970: 1_609_459_200)
-            let dt = IETF.RFC.`5322`.DateTime(foundationDate: date)
+            let dt = try IETF.RFC.`5322`.DateTime(foundationDate: date)
 
             #expect(dt.secondsSinceEpoch == 1_609_459_200)
             #expect(dt.timezoneOffsetSeconds == 0)
@@ -70,7 +70,7 @@ extension `IETF.RFC.5322.DateTime.Format Tests` {
         @Test
         func `Convert with custom timezone`() throws {
             let date = Date(timeIntervalSince1970: 1_609_459_200)
-            let dt = IETF.RFC.`5322`.DateTime(foundationDate: date, timezoneOffsetSeconds: -18000)
+            let dt = try IETF.RFC.`5322`.DateTime(foundationDate: date, timezoneOffsetSeconds: -18000)
 
             #expect(dt.secondsSinceEpoch == 1_609_459_200)
             #expect(dt.timezoneOffsetSeconds == -18000)
@@ -131,6 +131,35 @@ extension `IETF.RFC.5322.DateTime.Format Tests` {
                 formatted.range(of: #"\d{1,2}:\d{2}|at \d{1,2}:\d{2}"#, options: .regularExpression)
                     != nil
             )
+        }
+    }
+}
+
+extension `IETF.RFC.5322.DateTime.Format Tests` {
+    @Suite
+    struct `Foundation Dates out of range` {
+
+        typealias DateTime = IETF.RFC.`5322`.DateTime
+
+        @Test(arguments: [Double.nan, .infinity, -.infinity, 0x1p63, -0x1.0000000000001p63])
+        func `a date beyond 64-bit seconds is refused`(_ interval: Double) {
+            let date = Date(timeIntervalSince1970: interval)
+            #expect(throws: DateTime.Error.overflow) { try DateTime(foundationDate: date) }
+            #expect(throws: DateTime.Error.overflow) { try date.formatted(.rfc5322) }
+        }
+
+        @Test
+        func `a fraction of a second is dropped towards the epoch`() throws {
+            #expect(try DateTime(foundationDate: Date(timeIntervalSince1970: -1.5)).secondsSinceEpoch == -1)
+            #expect(try DateTime(foundationDate: Date(timeIntervalSince1970: 1.5)).secondsSinceEpoch == 1)
+        }
+
+        @Test
+        func `a style writes its own offset, the largest included`() throws {
+            let epoch = Date(timeIntervalSince1970: 0)
+            #expect(try DateTime.Format().format(epoch) == "Thu, 01 Jan 1970 00:00:00 +0000")
+            #expect(try DateTime.Format(timezoneOffsetSeconds: -5400).format(epoch) == "Wed, 31 Dec 1969 22:30:00 -0130")
+            #expect(try DateTime.Format(timezoneOffsetSeconds: .max).format(epoch).hasSuffix(" +256204778801521530"))
         }
     }
 }

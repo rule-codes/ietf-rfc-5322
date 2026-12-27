@@ -34,7 +34,7 @@ extension IETF.RFC.`5322`.Message.Reading.Draft.Resent {
         return .init(
             read: date,
             originator: try IETF.RFC.`5322`.Message.Reading.originator(from: from, sender: sender, as: .resentSender),
-            destination: try IETF.RFC.`5322`.Message.Reading.destination(to: to, cc: cc, bcc: bcc),
+            destination: IETF.RFC.`5322`.Message.Reading.destination(to: to, cc: cc, bcc: bcc),
             messageId: messageId,
             replyTo: replyTo.isEmpty ? nil : .init(replyTo)
         )

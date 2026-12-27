@@ -189,21 +189,21 @@ struct `IETF.RFC.5322.DateTime Tests` {
     }
 
     @Test
-    func `a date-time advances by seconds`() {
+    func `a date-time advances by seconds`() throws {
         let dateTime = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1000)
-        #expect(dateTime.addingSeconds(500).secondsSinceEpoch == 1500)
+        #expect(try dateTime.addingSeconds(500).secondsSinceEpoch == 1500)
     }
 
     @Test
-    func `a date-time rewinds by seconds`() {
+    func `a date-time rewinds by seconds`() throws {
         let dateTime = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1000)
-        #expect(dateTime.subtractingSeconds(500).secondsSinceEpoch == 500)
+        #expect(try dateTime.subtractingSeconds(500).secondsSinceEpoch == 500)
     }
 
     @Test
-    func `advancing keeps the timezone offset`() {
+    func `advancing keeps the timezone offset`() throws {
         let dateTime = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1000, timezoneOffsetSeconds: 3600)
-        #expect(dateTime.addingSeconds(500).timezoneOffsetSeconds == 3600)
+        #expect(try dateTime.addingSeconds(500).timezoneOffsetSeconds == 3600)
     }
 
     @Test
@@ -224,8 +224,8 @@ struct `IETF.RFC.5322.DateTime Tests` {
     @Test
     func `a date-time snaps to the start and end of its day`() throws {
         let dateTime = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 45)
-        #expect(dateTime.startOfDay().description == "Mon, 15 Jan 2024 00:00:00 +0000")
-        #expect(dateTime.endOfDay().description == "Mon, 15 Jan 2024 23:59:59 +0000")
+        #expect(try dateTime.startOfDay().description == "Mon, 15 Jan 2024 00:00:00 +0000")
+        #expect(try dateTime.endOfDay().description == "Mon, 15 Jan 2024 23:59:59 +0000")
     }
 
     @Test
@@ -251,23 +251,23 @@ struct `IETF.RFC.5322.DateTime Tests` {
 
     @Test
     func `a month outside 1 through 12 is rejected`() {
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 13, day: 1)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 0, day: 1)
         }
     }
 
     @Test
     func `a day outside its month is rejected`() {
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 2, day: 30)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 4, day: 31)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 0)
         }
     }
@@ -277,27 +277,27 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(throws: Never.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 2, day: 29)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2023, month: 2, day: 29)
         }
     }
 
     @Test
     func `an hour outside 0 through 23 is rejected`() {
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, hour: 24)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, hour: -1)
         }
     }
 
     @Test
     func `a minute outside 0 through 59 is rejected`() {
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, minute: 60)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, minute: -1)
         }
     }
@@ -307,13 +307,13 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(throws: Never.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, second: 59)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.secondOutOfRange(60)) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.moment(.secondOutOfRange(60))) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, second: 60)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, second: 61)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, second: -1)
         }
     }
@@ -323,7 +323,7 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(throws: Never.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2100, month: 2, day: 28)
         }
-        #expect(throws: Calendar.Gregorian.Moment.Error.self) {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime(year: 2100, month: 2, day: 29)
         }
     }
@@ -340,5 +340,102 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(throws: IETF.RFC.`5322`.DateTime.Components.Error.secondOutOfRange(60)) {
             _ = try IETF.RFC.`5322`.DateTime.Components(year: 1990, month: 12, day: 31, hour: 23, minute: 59, second: 60, weekday: 1)
         }
+    }
+
+    @Test
+    func `the latest and the earliest second render, whatever the offset`() {
+        let latest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .max)
+        #expect(latest.description == "Sun, 04 Dec 292277026596 15:30:07 +0000")
+        #expect(latest.time.seconds == Int128(Int64.max))
+        let earliest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .min, timezoneOffsetSeconds: .min)
+        #expect(earliest.description.hasSuffix(" -256204778801521530"))
+        #expect(earliest.timezoneOffset == Time.Zone(seconds: Int64.min))
+    }
+
+    @Test
+    func `a date-time from a moment and a zone keeps both`() throws {
+        let time = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 15).time
+        let date = try IETF.RFC.`5322`.DateTime(time: time, timezoneOffset: Time.Zone(seconds: -3600))
+        #expect(date.description == "Sun, 14 Jan 2024 23:00:00 -0100")
+        #expect(date.timezoneOffset == Time.Zone(seconds: -3600))
+        #expect(date.time == time)
+    }
+
+    @Test
+    func `a moment or a zone beyond 64-bit seconds is refused`() throws {
+        let time = try Calendar.Gregorian.Moment(year: 300_000_000_000, month: 1, day: 1, hour: 0, minute: 0, second: 0)
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) { try IETF.RFC.`5322`.DateTime(time: time) }
+        let epoch = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 0).time
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) {
+            try IETF.RFC.`5322`.DateTime(time: epoch, timezoneOffset: Time.Zone(seconds: UInt64.max))
+        }
+    }
+
+    @Test
+    func `calendar components beyond 64-bit seconds are refused`() {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) {
+            try IETF.RFC.`5322`.DateTime(year: Int128.max, month: 1, day: 1)
+        }
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) {
+            try IETF.RFC.`5322`.DateTime(year: Int.max, month: 1, day: 1)
+        }
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) {
+            try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, timezoneOffsetSeconds: Int128.max)
+        }
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) {
+            try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, timezoneOffsetSeconds: Int64.min)
+        }
+    }
+
+    @Test
+    func `a shift past the last second or by more than 64 bits is refused`() throws {
+        let latest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .max)
+        let earliest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .min)
+        #expect(try latest.subtractingSeconds(1).addingSeconds(1) == latest)
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) { try latest.addingSeconds(1) }
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) { try earliest.subtractingSeconds(1) }
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) { try earliest.addingSeconds(Int128.max) }
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) { try latest.subtractingSeconds(Int128.max) }
+        #expect(try earliest.subtractingSeconds(Int64.min).secondsSinceEpoch == 0)
+    }
+
+    @Test
+    func `the distance between the first and the last second is exact`() {
+        let latest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .max)
+        let earliest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .min)
+        #expect(earliest.duration(to: latest) == .seconds(Int128(UInt64.max)))
+    }
+
+    @Test
+    func `a day that passes the first or the last second has no start or end`() {
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) {
+            try IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .min).startOfDay()
+        }
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) {
+            try IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .max).endOfDay()
+        }
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.overflow) {
+            try IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 0).setting(year: Int128.max)
+        }
+    }
+
+    @Test
+    func `no leap second follows the last second or another leap second`() throws {
+        let latest = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: .max)
+        #expect(throws: IETF.RFC.`5322`.DateTime.Error.misplacedLeapSecond(latest.description)) {
+            try IETF.RFC.`5322`.DateTime(leapSecondAfter: latest)
+        }
+    }
+
+    @Test
+    func `a leap second comes before the second it shares its instant with`() throws {
+        let leap = try IETF.RFC.`5322`.DateTime("31 Dec 2016 23:59:60 +0000")
+        let next = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: leap.secondsSinceEpoch)
+        #expect(leap < next)
+        #expect(!(next < leap))
+        #expect(!(leap < leap))
+        #expect(leap != next)
+        #expect(Set([leap, next, leap]).count == 2)
+        #expect(leap.withTimezone(offsetSeconds: 3600).description == "Sun, 01 Jan 2017 00:59:60 +0100")
     }
 }

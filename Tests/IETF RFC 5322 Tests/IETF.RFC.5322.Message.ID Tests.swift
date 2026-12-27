@@ -1,3 +1,4 @@
+import ASCII
 import Byte
 import IETF_RFC_1123
 import IETF_RFC_5322
@@ -172,4 +173,64 @@ struct `IETF.RFC.5322.Message.ID Tests` {
             }
         }
     #endif
+
+    static func fault(_ text: String, _ code: ASCII.Code) -> IETF.RFC.`5322`.Message.ID.Error {
+        .invalidCharacter(text, code: code, reason: "Not a message identifier (RFC 5322 3.6.4)")
+    }
+
+    static let faults: [(String, IETF.RFC.`5322`.Message.ID.Error)] = [
+        ("a", .missingAtSign("a")),
+        ("(a@b", fault("(a@b", .leftParenthesis)),
+        ("<a@b> x", fault("<a@b> x", .x)),
+        ("<a@b@c>", fault("<a@b@c>", .commercialAt)),
+        ("<a b@c>", fault("<a b@c>", .b)),
+        ("<a@b", fault("<a@b", .commercialAt)),
+        ("<a@b>(c", fault("<a@b>(c", .commercialAt)),
+        ("<a@[b>", fault("<a@[b>", .leftBracket)),
+    ]
+
+    @Test(arguments: faults)
+    func `a fault names the character that stands in the way`(
+        _ text: String,
+        _ error: IETF.RFC.`5322`.Message.ID.Error
+    ) {
+        #expect(throws: error) { try IETF.RFC.`5322`.Message.ID(text) }
+    }
+
+    @Test
+    func `reading an open comment fails`() {
+        var input = [Byte](utf8: "(a")[...]
+        #expect(throws: Self.fault("(a", .commercialAt)) { try IETF.RFC.`5322`.Message.ID.read(&input) }
+    }
+
+    @Test
+    func `a unique part is dot-atom text and its domain may be written`() throws {
+        let domain = try IETF.RFC.`5322`.Domain("x.test")
+        let reason = "Unique part must be dot-atom-text (RFC 5322 3.6.4)"
+        #expect(throws: IETF.RFC.`5322`.Message.ID.Error.emptyUniqueId) {
+            try IETF.RFC.`5322`.Message.ID(uniqueId: "", domain: domain)
+        }
+        #expect(throws: IETF.RFC.`5322`.Message.ID.Error.nonASCII("é")) {
+            try IETF.RFC.`5322`.Message.ID(uniqueId: "é", domain: domain)
+        }
+        #expect(throws: IETF.RFC.`5322`.Message.ID.Error.invalidCharacter("a..b", code: .period, reason: reason)) {
+            try IETF.RFC.`5322`.Message.ID(uniqueId: "a..b", domain: domain)
+        }
+        #expect(throws: IETF.RFC.`5322`.Message.ID.Error.invalidCharacter("a.b c", code: .sp, reason: reason)) {
+            try IETF.RFC.`5322`.Message.ID(uniqueId: "a.b c", domain: domain)
+        }
+        #expect(throws: IETF.RFC.`5322`.Message.ID.Error.notGenerable("[a]")) {
+            try IETF.RFC.`5322`.Message.ID(uniqueId: "a", domain: .init("[a\u{1}]"))
+        }
+    }
+
+    @Test
+    func `an identifier read in an obsolete form is not written`() throws {
+        #expect(try !IETF.RFC.`5322`.Message.ID("<a@[b\\]]>").isGenerable)
+        #if Coder
+            #expect(throws: IETF.RFC.`5322`.Message.ID.Error.notGenerable("<\"a b\"@x.test>")) {
+                try IETF.RFC.`5322`.Message.ID.coder.serialize(.init("<\"a b\"@x.test>"))
+            }
+        #endif
+    }
 }

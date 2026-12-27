@@ -178,4 +178,40 @@ struct `IETF.RFC.5322.Header Tests` {
         let second = try IETF.RFC.`5322`.Header(name: .init("x-test"), value: .init("value"))
         #expect(first.name == second.name)
     }
+
+    @Test
+    func `text without a colon is no header`() {
+        #expect(throws: IETF.RFC.`5322`.Header.Error.invalidFormat("Subject", reason: "Missing colon separator")) {
+            try IETF.RFC.`5322`.Header("Subject")
+        }
+    }
+
+    @Test
+    func `the values of a name leave out those of other names`() throws {
+        let headers = try IETF.RFC.`5322`.Headers([.init("A: 1"), .init("B: 2"), .init("a: 3")])
+        #expect(try headers.values(for: .init("A")).map(\.rawValue) == ["1", "3"])
+        #expect(try headers.all(.init("B")).map(\.description) == ["B: 2"])
+    }
+
+    @Test
+    func `a position outside a header list stops the program`() async {
+        await #expect(processExitsWith: .failure) { _ = IETF.RFC.`5322`.Headers()[0] }
+        await #expect(processExitsWith: .failure) {
+            var headers: IETF.RFC.`5322`.Headers = [.xPriority: 1]
+            headers[1] = headers[0]
+        }
+        await #expect(processExitsWith: .failure) {
+            var headers: IETF.RFC.`5322`.Headers = [.xPriority: 1]
+            headers.replaceSubrange(0..<2, with: [])
+        }
+    }
+
+    @Test
+    func `the last position of a header list reads, takes a header and is replaced`() {
+        var headers: IETF.RFC.`5322`.Headers = [.xPriority: 1, .precedence: 2]
+        headers[1] = .init(name: .precedence, value: 3)
+        #expect(headers[1].value == "3")
+        headers.replaceSubrange(1..<2, with: [])
+        #expect(headers.map(\.name) == [.xPriority])
+    }
 }

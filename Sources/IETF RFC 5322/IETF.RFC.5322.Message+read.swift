@@ -23,7 +23,7 @@ extension IETF.RFC.`5322`.Message {
             blocks.append(try draft.block())
         }
         self.originator = try Reading.originator(from: from, sender: reading.sender, as: .sender)
-        self.destination = try Reading.destination(to: reading.to, cc: reading.cc, bcc: reading.bcc)
+        self.destination = Reading.destination(to: reading.to, cc: reading.cc, bcc: reading.bcc)
         self.replyTo = reading.replyTo
         self.date = date
         self.subject = reading.subject

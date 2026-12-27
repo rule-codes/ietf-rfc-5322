@@ -19,7 +19,7 @@ extension IETF.RFC.`5322`.Header.FoldingScope {
         }
         switch code {
         case 0x5C: isEscaped = isQuoted || isLiteral || commentDepth > 0
-        case 0x22 where !isLiteral && commentDepth == 0: isQuoted.toggle()
+        case 0x22 where !isLiteral && commentDepth == 0: isQuoted = !isQuoted
         case 0x28 where !isQuoted && !isLiteral: commentDepth += 1
         case 0x29 where !isQuoted && !isLiteral && commentDepth > 0: commentDepth -= 1
         case 0x5B where isOutside: isLiteral = true

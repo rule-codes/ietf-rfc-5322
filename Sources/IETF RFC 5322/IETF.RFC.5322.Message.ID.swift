@@ -113,7 +113,7 @@ extension IETF.RFC.`5322`.Message.ID {
         guard rest.utf8.allSatisfy({ $0 < 0x80 }) else { return .nonASCII(rest) }
         return .invalidCharacter(
             rest,
-            code: ASCII.Code(unchecked: byte ?? Byte(bitPattern: 0x40)),
+            code: IETF.RFC.`5322`.Token.ascii(byte?.bitPattern ?? 0x40),
             reason: "Not a message identifier (RFC 5322 3.6.4)"
         )
     }
@@ -128,7 +128,7 @@ extension IETF.RFC.`5322`.Message.ID {
             let other = uniqueId.utf8.first { $0 != 0x2E && !IETF.RFC.`5322`.Atom.isText(code: $0) } ?? 0x2E
             throw Error.invalidCharacter(
                 uniqueId,
-                code: ASCII.Code(unchecked: Byte(bitPattern: other)),
+                code: IETF.RFC.`5322`.Token.ascii(other),
                 reason: "Unique part must be dot-atom-text (RFC 5322 3.6.4)"
             )
         }

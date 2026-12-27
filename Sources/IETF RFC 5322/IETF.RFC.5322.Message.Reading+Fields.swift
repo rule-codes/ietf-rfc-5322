@@ -131,18 +131,11 @@ extension IETF.RFC.`5322`.Message.Reading {
         to: [IETF.RFC.`5322`.Address],
         cc: [IETF.RFC.`5322`.Address],
         bcc: [IETF.RFC.`5322`.Address]?
-    ) throws(IETF.RFC.`5322`.Message.Raw.Error) -> IETF.RFC.`5322`.Message.Destination {
-        do throws(IETF.RFC.`5322`.Message.Destination.Error) {
-            return try .init(
-                to: to.isEmpty ? nil : .init(to),
-                cc: cc.isEmpty ? nil : .init(cc),
-                bcc: bcc.map { .init($0) }
-            )
-        } catch {
-            switch error {
-            case .emptyTo: throw .unreadable(.to)
-            case .emptyCc: throw .unreadable(.cc)
-            }
-        }
+    ) -> IETF.RFC.`5322`.Message.Destination {
+        .init(
+            read: to.isEmpty ? nil : .init(to),
+            cc: cc.isEmpty ? nil : .init(cc),
+            bcc: bcc.map { .init($0) }
+        )
     }
 }

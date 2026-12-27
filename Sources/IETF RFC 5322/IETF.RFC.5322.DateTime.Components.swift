@@ -21,7 +21,10 @@ extension IETF.RFC.`5322`.DateTime {
             second: some BinaryInteger,
             weekday: some BinaryInteger
         ) throws(Error) {
-            let year = Int(year)
+            guard let exactYear = Int(exactly: year) else {
+                throw Error.yearOutOfRange(Int(clamping: year))
+            }
+            let year = exactYear
             let month = Int(clamping: month)
             let day = Int(clamping: day)
             let hour = Int(clamping: hour)
@@ -33,8 +36,9 @@ extension IETF.RFC.`5322`.DateTime {
                 throw Error.monthOutOfRange(month)
             }
 
-            let maxDay = Calendar.Gregorian.days(in: Calendar.Gregorian.Year(year))[month - 1]
-            guard (1...maxDay).contains(day) else {
+            do throws(Calendar.Gregorian.Moment.Error) {
+                _ = try Calendar.Gregorian.Moment(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
+            } catch {
                 throw Error.dayOutOfRange(day, month: month, year: year)
             }
 
@@ -67,9 +71,18 @@ extension IETF.RFC.`5322`.DateTime {
 
 extension IETF.RFC.`5322`.DateTime.Components {
 
-    init(local: Calendar.Gregorian.Moment) {
-        self.year = Int(local.year)
-        self.month = Int(local.month)
+    init(secondsSinceEpoch seconds: Int64, timezoneOffsetSeconds offset: Int64 = 0, isLeapSecond: Bool = false) {
+        let cycle: Int64 = 146_097 * 86_400
+        let cycles = seconds / cycle + offset / cycle
+        self.init(
+            local: Calendar.Gregorian.Moment(secondsSinceEpoch: seconds % cycle + offset % cycle - (isLeapSecond ? 1 : 0)),
+            yearsLater: Int(cycles * 400)
+        )
+    }
+
+    init(local: Calendar.Gregorian.Moment, yearsLater years: Int = 0) {
+        self.year = Int(local.year) &+ years
+        self.month = Swift::min(Swift::max(Int(local.month), 1), 12)
         self.day = local.day.rawValue
         self.hour = local.hour.value
         self.minute = local.minute.value
@@ -84,6 +97,13 @@ extension IETF.RFC.`5322`.DateTime.Components {
         case .saturday: self.weekday = 6
         }
     }
+}
+
+extension IETF.RFC.`5322`.DateTime.Components {
+
+    var dayName: String { IETF.RFC.`5322`.DateTime.dayNames[weekday] }
+
+    var monthName: String { IETF.RFC.`5322`.DateTime.monthNames[month - 1] }
 }
 
 extension IETF.RFC.`5322`.DateTime.Components: Swift.Hashable {}

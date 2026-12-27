@@ -187,4 +187,42 @@ struct `IETF.RFC.5322.Mailbox Tests` {
         )
         #expect(mailbox.description == "Jane Smith <jane@example.com>")
     }
+
+    static let faults: [(String, IETF.RFC.`5322`.Mailbox.Error)] = [
+        ("é@x.test", .localPart(.nonASCIICharacters)),
+        ("<a@b.example x", .invalidSyntax("x")),
+        ("<a@b.example> x", .invalidSyntax("<a@b.example> x")),
+        ("<.>", .missingAtSign),
+        ("a@[x", .domain(.invalid("[x"))),
+        ("a@", .domain(.invalid(""))),
+        ("a b@x.test", .localPart(.invalidDotAtom)),
+        ("<@a.example,@:c@d.example>", .localPart(.invalidDotAtom)),
+        ("<@a.example c@d.example>", .localPart(.invalidDotAtom)),
+        ("<@:c@d.example>", .localPart(.invalidDotAtom)),
+        ("<,c@d.example>", .localPart(.invalidDotAtom)),
+        ("<@a.example,@\"c\"@d.example>", .localPart(.invalidDotAtom)),
+    ]
+
+    @Test(arguments: faults)
+    func `text that is no mailbox is refused with its fault`(
+        _ text: String,
+        _ error: IETF.RFC.`5322`.Mailbox.Error
+    ) {
+        #expect(throws: error) { try IETF.RFC.`5322`.Mailbox(text) }
+        #expect(IETF.RFC.`5322`.Mailbox(rawValue: text) == nil)
+    }
+
+    @Test
+    func `an obsolete domain literal is not generable in a mailbox`() throws {
+        #expect(try !IETF.RFC.`5322`.Mailbox("a@[x\u{1}]").isGenerable)
+        #expect(try !IETF.RFC.`5322`.Mailbox("\"a\u{1}\" <a@x.test>").isGenerable)
+        #expect(try IETF.RFC.`5322`.Mailbox("A <a@x.test>").isGenerable)
+    }
+
+    @Test
+    func `the raw value of a mailbox is its text form`() throws {
+        let mailbox = try IETF.RFC.`5322`.Mailbox("A <a@x.test>")
+        #expect(mailbox.rawValue == "A <a@x.test>")
+        #expect(IETF.RFC.`5322`.Mailbox(rawValue: "A <a@x.test>") == mailbox)
+    }
 }

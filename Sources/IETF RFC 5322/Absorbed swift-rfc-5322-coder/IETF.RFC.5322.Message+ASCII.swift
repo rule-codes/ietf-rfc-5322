@@ -12,7 +12,7 @@
         ) where Buffer.Element == ASCII.Code {
             var bytes: [Byte] = []
             Self.headers(of: value, into: &bytes)
-            buffer.append(contentsOf: bytes.map(ASCII.Code.init(unchecked:)))
+            buffer.append(contentsOf: bytes.map { IETF.RFC.`5322`.Token.ascii($0.bitPattern) })
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(

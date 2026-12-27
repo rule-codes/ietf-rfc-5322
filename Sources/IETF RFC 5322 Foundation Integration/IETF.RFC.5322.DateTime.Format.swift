@@ -7,42 +7,37 @@
 
         @frozen public struct Format {
 
-            public let timezoneOffsetSeconds: Int
+            public let timezoneOffsetSeconds: Int64
 
             public init() {
                 self.timezoneOffsetSeconds = 0
             }
 
-            public init(timezoneOffsetSeconds: some BinaryInteger) {
-                self.timezoneOffsetSeconds = Int(timezoneOffsetSeconds)
+            public init(timezoneOffsetSeconds: Int64) {
+                self.timezoneOffsetSeconds = timezoneOffsetSeconds
             }
         }
     }
 
     extension IETF.RFC.`5322`.DateTime.Format {
 
-        public func format(_ date: Foundation.Date) -> String {
-            let dateTime = IETF.RFC.`5322`.DateTime(
-                secondsSinceEpoch: Int(date.timeIntervalSince1970),
-                timezoneOffsetSeconds: timezoneOffsetSeconds
-            )
-            return dateTime.description
+        public func format(_ date: Foundation.Date) throws(IETF.RFC.`5322`.DateTime.Error) -> String {
+            try IETF.RFC.`5322`.DateTime(foundationDate: date, timezoneOffsetSeconds: timezoneOffsetSeconds).description
         }
 
         public func parse(
             _ value: some StringProtocol
         ) throws(IETF.RFC.`5322`.DateTime.Error) -> Foundation.Date {
-            let dateTime = try IETF.RFC.`5322`.DateTime(ascii: value.utf8.map(Byte.init(bitPattern:)))
-            return Foundation.Date(
-                timeIntervalSince1970: TimeInterval(dateTime.secondsSinceEpoch)
-            )
+            try IETF.RFC.`5322`.DateTime(ascii: value.utf8.map(Byte.init(bitPattern:))).foundationDate
         }
     }
 
     extension Foundation.Date {
 
-        public func formatted(_ style: IETF.RFC.`5322`.DateTime.Format) -> String {
-            style.format(self)
+        public func formatted(
+            _ style: IETF.RFC.`5322`.DateTime.Format
+        ) throws(IETF.RFC.`5322`.DateTime.Error) -> String {
+            try style.format(self)
         }
 
         public init(
@@ -60,7 +55,7 @@
             IETF.RFC.`5322`.DateTime.Format(timezoneOffsetSeconds: 0)
         }
 
-        public static func rfc5322(timezoneOffsetSeconds: some BinaryInteger) -> Self {
+        public static func rfc5322(timezoneOffsetSeconds: Int64) -> Self {
             Self(timezoneOffsetSeconds: timezoneOffsetSeconds)
         }
     }
@@ -71,15 +66,14 @@
             Foundation.Date(timeIntervalSince1970: TimeInterval(secondsSinceEpoch))
         }
 
-        public init(foundationDate date: Foundation.Date) {
-            self.init(foundationDate: date, timezoneOffsetSeconds: 0)
-        }
-
-        public init(foundationDate date: Foundation.Date, timezoneOffsetSeconds: some BinaryInteger) {
-            self.init(
-                secondsSinceEpoch: Int(date.timeIntervalSince1970),
-                timezoneOffsetSeconds: Int(timezoneOffsetSeconds)
-            )
+        public init(
+            foundationDate date: Foundation.Date,
+            timezoneOffsetSeconds: Int64 = 0
+        ) throws(IETF.RFC.`5322`.DateTime.Error) {
+            guard let seconds = Int64(exactly: date.timeIntervalSince1970.rounded(.towardZero)) else {
+                throw .overflow
+            }
+            self.init(secondsSinceEpoch: seconds, timezoneOffsetSeconds: timezoneOffsetSeconds)
         }
     }
 

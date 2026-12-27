@@ -7,7 +7,7 @@ struct `IETF.RFC.5322.DateTime+read Tests` {
     private static let folded =
         "Thu,\r\n      13\r\n        Feb\r\n          1969\r\n      23:32\r\n               -0330 (Newfoundland Time)"
 
-    private static func seconds(_ text: String) throws -> Int {
+    private static func seconds(_ text: String) throws -> Int64 {
         try IETF.RFC.`5322`.DateTime(text).secondsSinceEpoch
     }
 
@@ -82,8 +82,8 @@ struct `IETF.RFC.5322.DateTime+read Tests` {
         #expect(date.isLocalOffsetKnown == false)
         #expect(date.timezoneOffsetSeconds == 0)
         #expect(date.description == "Fri, 21 Nov 1997 09:55:06 -0000")
-        #expect(date.addingSeconds(1).isLocalOffsetKnown == false)
-        #expect(date.startOfDay().isLocalOffsetKnown == false)
+        #expect(try date.addingSeconds(1).isLocalOffsetKnown == false)
+        #expect(try date.startOfDay().isLocalOffsetKnown == false)
     }
 
     @Test(arguments: ["+0000", "UT", "GMT"])
@@ -168,5 +168,48 @@ struct `IETF.RFC.5322.DateTime+read Tests` {
     ])
     func `the dates of Appendix A name their instants`(text: String, instant: Int) throws {
         #expect(try Self.seconds(text) == instant)
+    }
+
+    static let faults: [(String, IETF.RFC.`5322`.DateTime.Error)] = [
+        ("21 Foo 1997 09:55:06 -0600", .invalidMonth("Foo")),
+        ("31 Feb 1997 09:55:06 -0600", .invalidFormat("Date components invalid: dayOutOfRange(31, month: 2, year: 1997)")),
+        ("Foo, 21 Nov 1997 09:55:06 -0600", .invalidDayName("Foo")),
+        ("00 Nov 1997 09:55:06 -0600", .invalidDay("00")),
+        ("32 Nov 1997 09:55:06 -0600", .invalidDay("32")),
+        ("121 Nov 1997 09:55:06 -0600", .invalidDay("121")),
+        ("(c) 1997 09:55:06 -0600", .invalidDay("1997")), (":", .invalidDay("")),
+        ("21 Nov 1 09:55:06 -0600", .invalidYear("1")),
+        ("21 Nov 1899 09:55:06 -0600", .invalidYear("1899")),
+        ("21 Nov 1234567890 09:55:06 -0600", .invalidYear("1234567890")),
+        ("21 Nov 1997 9:55:06 -0600", .invalidHour("9")),
+        ("21 Nov 1997 24:55:06 -0600", .invalidHour("24")),
+        ("21 Nov 1997 09:60:06 -0600", .invalidMinute("60")),
+        ("21 Nov 1997 09:55:61 -0600", .invalidSecond("61")),
+        ("21 Nov 1997 09:55:06 -060", .invalidTimezone("-060")),
+        ("21 Nov 1997 09:55:06 +0060", .invalidTimezone("+0060")),
+        ("21 Nov 1997 09:55:06-0600", .invalidTimezone("-0600")),
+        ("Mon, 21 Nov 1997 09:55:06 -0600", .weekdayMismatch(expected: "Mon", actual: "Fri")),
+        ("(21 Nov 1997 09:55:06 -0600", .invalidFormat("unterminatedComment")),
+        ("21 Nov 1997 09:55:06 -0600 x", .invalidFormat("21 Nov 1997 09:55:06 -0600 x")),
+    ]
+
+    @Test(arguments: faults)
+    func `a fault in a date is named with its text`(_ text: String, _ error: IETF.RFC.`5322`.DateTime.Error) {
+        #expect(throws: error) { try IETF.RFC.`5322`.DateTime(text) }
+    }
+
+    @Test(arguments: [
+        ("21 Nov 49 00:00 +0000", 2049), ("21 Nov 50 00:00 +0000", 1950), ("21 Nov 00 00:00 +0000", 2000),
+        ("21 Nov 100 00:00 +0000", 2000), ("21 Nov 1900 00:00 +0000", 1900),
+        ("21 Nov 999999999 00:00 +0000", 999_999_999),
+    ])
+    func `a year of two or three digits counts from 1900 or 2000`(_ text: String, _ year: Int) throws {
+        #expect(try IETF.RFC.`5322`.DateTime(text).components.year == year)
+    }
+
+    @Test
+    func `the last value of each time field is accepted`() throws {
+        let date = try IETF.RFC.`5322`.DateTime("31 Dec 1997 23:59:59 +9959")
+        #expect(date.description == "Wed, 31 Dec 1997 23:59:59 +9959")
     }
 }

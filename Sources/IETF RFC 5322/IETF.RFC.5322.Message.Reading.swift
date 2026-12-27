@@ -88,14 +88,7 @@ extension IETF.RFC.`5322`.Message.Reading {
     private mutating func takeReturnPath(
         _ header: IETF.RFC.`5322`.Header
     ) throws(IETF.RFC.`5322`.Message.Raw.Error) {
-        let path = try Self.path(header)
-        if case .trace(var trace)? = blocks.last, trace.returnPath == nil, trace.received.isEmpty {
-            trace.returnPath = path
-            blocks.removeLast()
-            blocks.append(.trace(trace))
-        } else {
-            blocks.append(.trace(.init(returnPath: path)))
-        }
+        blocks.append(.trace(.init(returnPath: try Self.path(header))))
     }
 
     private mutating func takeReceived(

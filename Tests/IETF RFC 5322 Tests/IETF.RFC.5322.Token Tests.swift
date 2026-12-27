@@ -31,6 +31,9 @@ struct `IETF.RFC.5322.Token Tests` {
         var bare = input("\r\nx")
         #expect(IETF.RFC.`5322`.Whitespace.Folding.read(&bare) == nil)
         #expect(bare == input("\r\nx"))
+        var lone = input(" \r x")
+        #expect(IETF.RFC.`5322`.Whitespace.Folding.read(&lone)?.text == [Byte](utf8: " "))
+        #expect(lone == input("\r x"))
     }
 
     @Test
@@ -86,6 +89,9 @@ struct `IETF.RFC.5322.Token Tests` {
         var word = input("\"Mary Smith\" x")
         #expect(try IETF.RFC.`5322`.Word.read(&word)?.text == "Mary Smith")
         #expect(try IETF.RFC.`5322`.Word.read(&word)?.text == "x")
+        var spaced = input("\"a \\\"b\" c")
+        #expect(try IETF.RFC.`5322`.Word.read(&spaced)?.description == "\"a \\\"b\"")
+        #expect(try IETF.RFC.`5322`.Word.read(&spaced)?.description == "c")
     }
 
     @Test
@@ -95,6 +101,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(phrase == input("<"))
         #expect(try IETF.RFC.`5322`.Phrase("Joe Q. Public").description == "\"Joe Q. Public\"")
         #expect(try IETF.RFC.`5322`.Phrase("A Group").description == "A Group")
+        #expect(throws: IETF.RFC.`5322`.Token.Error.notGenerable("a\nb")) { try IETF.RFC.`5322`.Phrase("a\nb") }
         var period = input(".x")
         #expect(try IETF.RFC.`5322`.Phrase.read(&period) == nil)
     }
@@ -106,5 +113,60 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(read.phrases.map(\.text) == ["one", "two words"])
         #expect(read.description == "one, two words")
         #expect(list.isEmpty)
+    }
+
+    @Test
+    func `reading that finds nothing or fails takes nothing`() throws {
+        var atom = input(" (c) @")
+        #expect(try IETF.RFC.`5322`.Atom.read(&atom) == nil)
+        #expect(atom == input(" (c) @"))
+        var quoted = input(" (c) @")
+        #expect(try IETF.RFC.`5322`.QuotedString.read(&quoted) == nil)
+        #expect(quoted == input(" (c) @"))
+        var phrase = input(" (c) @")
+        #expect(try IETF.RFC.`5322`.Phrase.read(&phrase) == nil)
+        #expect(phrase == input(" (c) @"))
+        var run = input(" (c) (d")
+        #expect(throws: IETF.RFC.`5322`.Token.Error.unterminatedComment) { try IETF.RFC.`5322`.CFWS.read(&run) }
+        #expect(run == input(" (c) (d"))
+        var open = input("\"a")
+        #expect(throws: IETF.RFC.`5322`.Token.Error.unterminatedQuotedString) {
+            try IETF.RFC.`5322`.QuotedString.read(&open)
+        }
+        #expect(open == input("\"a"))
+        var foreign = input("\"é\"")
+        #expect(throws: IETF.RFC.`5322`.Token.Error.self) { try IETF.RFC.`5322`.QuotedString.read(&foreign) }
+        #expect(foreign == input("\"é\""))
+    }
+
+    @Test
+    func `reading an address that fails takes nothing`() {
+        for text in ["(c) , ", "(c) ,;"] {
+            var list = input(text)
+            #expect(throws: IETF.RFC.`5322`.Mailbox.Error.invalidSyntax(text)) {
+                try IETF.RFC.`5322`.Address.List.read(&list)
+            }
+            #expect(list == input(text))
+        }
+        for text in ["(c) a@", "a <b@x.test", "(a", "a b", "a (b"] {
+            var mailbox = input(text)
+            #expect(throws: IETF.RFC.`5322`.Mailbox.Error.self) { try IETF.RFC.`5322`.Mailbox.read(&mailbox) }
+            #expect(mailbox == input(text))
+            var address = input(text)
+            #expect(throws: IETF.RFC.`5322`.Mailbox.Error.self) { try IETF.RFC.`5322`.Address.read(&address) }
+            #expect(address == input(text))
+        }
+        for text in [" a..b", " (c", " [a", " a. ", "a(b"] {
+            var domain = input(text)
+            #expect(throws: IETF.RFC.`5322`.Domain.Error.self) { try IETF.RFC.`5322`.Domain.read(&domain) }
+            #expect(domain == input(text))
+        }
+        for text in [" a..b", " (c", " \"a", " a. "] {
+            var part = input(text)
+            #expect(throws: IETF.RFC.`5322`.Mailbox.LocalPart.Error.self) {
+                try IETF.RFC.`5322`.Mailbox.LocalPart.read(&part)
+            }
+            #expect(part == input(text))
+        }
     }
 }

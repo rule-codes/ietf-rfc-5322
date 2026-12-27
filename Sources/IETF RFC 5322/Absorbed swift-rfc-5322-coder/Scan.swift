@@ -14,7 +14,7 @@
         }
 
         static func append<Buffer: RangeReplaceableCollection<ASCII.Code>>(_ string: String, into buffer: inout Buffer) {
-            buffer.append(contentsOf: string.utf8.lazy.map { ASCII.Code($0) })
+            buffer.append(contentsOf: string.utf8.lazy.map { IETF.RFC.`5322`.Token.ascii($0) })
         }
 
         static func isWhitespace(_ byte: Byte) -> Bool {

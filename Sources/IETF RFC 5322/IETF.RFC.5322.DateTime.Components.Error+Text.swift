@@ -2,6 +2,10 @@ extension IETF.RFC.`5322`.DateTime.Components.Error: TextOutputStreamable {
 
     public func write<Target: TextOutputStream>(to target: inout Target) {
         switch self {
+        case .yearOutOfRange(let year):
+            target.write("Year out of range: ")
+            target.write(String(year))
+
         case .monthOutOfRange(let month):
             target.write("Month out of range: ")
             target.write(String(month))

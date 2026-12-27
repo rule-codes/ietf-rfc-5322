@@ -1,3 +1,6 @@
+public import Calendar
+public import Calendar_Gregorian
+
 extension IETF.RFC.`5322`.DateTime {
 
     @frozen public enum Error: Swift::Error, Equatable {
@@ -15,6 +18,8 @@ extension IETF.RFC.`5322`.DateTime {
         case misplacedLeapSecond(String)
 
         case components(IETF.RFC.`5322`.DateTime.Components.Error)
+        case moment(Calendar.Gregorian.Moment.Error)
+        case overflow
     }
 }
 

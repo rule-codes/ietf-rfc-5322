@@ -6,20 +6,20 @@ import Time
 struct `IETF.RFC.5322.DateTime.Value Tests` {
 
     @Test
-    func `a moment given without a zone is in UTC`() {
+    func `a moment given without a zone is in UTC`() throws {
         let date = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 0)
 
-        #expect(IETF.RFC.`5322`.DateTime(time: date.time).timezoneOffset == .utc)
-        #expect(Set([date, date.addingSeconds(0)]).count == 1)
+        #expect(try IETF.RFC.`5322`.DateTime(time: date.time).timezoneOffset == .utc)
+        #expect(try Set([date, date.addingSeconds(0)]).count == 1)
     }
 
     @Test
     func `a day starts at midnight and ends a second before the next`() throws {
         let date = try IETF.RFC.`5322`.DateTime("Tue, 15 Nov 1994 08:12:31 +0130")
 
-        #expect(date.startOfDay().components.hour == 0)
-        #expect(date.endOfDay().components.second == 59)
-        #expect(date.startOfDay().duration(to: date.endOfDay()) == .seconds(86_399))
+        #expect(try date.startOfDay().components.hour == 0)
+        #expect(try date.endOfDay().components.second == 59)
+        #expect(try date.startOfDay().duration(to: date.endOfDay()) == .seconds(86_399))
     }
 
     @Test

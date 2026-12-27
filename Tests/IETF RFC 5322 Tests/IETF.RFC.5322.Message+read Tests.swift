@@ -413,6 +413,151 @@
             #expect(raw.fields.flatMap(\.bytes).count == bytes(text).count - 2 * raw.fields.count)
         }
 
+        static let unreadable = [
+            ("Return-Path: (a", "Return-Path"), ("Return-Path: Joe <a@x.test>", "Return-Path"),
+            ("Return-Path: <", "Return-Path"), ("Return-Path: <>x", "Return-Path"), ("Received: (a", "Received"), ("Received: for <a", "Received"),
+            ("Received: from x; yesterday", "Received"), ("Received: \"a", "Received"), ("Received: a.", "Received"), ("Received: for a@", "Received"),
+            ("Bcc: (a", "Bcc"), ("Bcc: a", "Bcc"), ("To: a@x.test; b", "To"), ("Cc: a@x.test b", "Cc"),
+            ("Message-ID: a", "Message-ID"), ("In-Reply-To: <a", "In-Reply-To"), ("References: (a", "References"),
+            ("Reply-To: a", "Reply-To"), ("Keywords: \"a", "Keywords"), ("Sender: g:a@x.test,b@x.test;", "Sender"),
+            ("Resent-Date: x", "Resent-Date"), ("Resent-Sender: a", "Resent-Sender"), ("Resent-Cc: a", "Resent-Cc"),
+            ("Resent-Date: Thu, 1 Jan 1970 00:00:00 +0000", "no Resent-From"),
+        ]
+
+        @Test(arguments: unreadable)
+        func `a field that cannot be read is named`(_ field: String, _ name: String) throws {
+            let error = #expect(throws: IETF.RFC.`5322`.Message.Raw.Error.self) {
+                try read(field + "\r\n" + Self.hello)
+            }
+            let header = try IETF.RFC.`5322`.Header.Name(name.replacing("no ", with: ""))
+            #expect(error == (name.hasPrefix("no ") ? .missing(header) : .unreadable(header)))
+        }
+
+        @Test
+        func `a return path before a Received joins its trace block, and a second one starts another`() throws {
+            let trace = "Received: from a by b; Thu, 1 Jan 1970 00:00:00 +0000\r\n"
+            let message = try read(
+                "Return-Path: <a@x.test>\r\n" + trace + trace + "Return-Path: <b@x.test>\r\n" + trace + Self.hello
+            )
+            let traces = message.blocks.map { block -> (String?, Int) in
+                guard case .trace(let trace) = block else { return (nil, 0) }
+                return (trace.returnPath?.description, trace.received.count)
+            }
+            #expect(traces.map(\.0) == ["<a@x.test>", "<b@x.test>"])
+            #expect(traces.map(\.1) == [2, 1])
+            try same(message)
+        }
+
+        @Test
+        func `a Received names an address without angle brackets`() throws {
+            let message = try read("Received: for a@x.test; Thu, 1 Jan 1970 00:00:00 +0000\r\n" + Self.hello)
+            guard case .trace(let trace)? = message.blocks.first, let received = trace.received.first,
+                case .address(let localPart, let domain)? = received.tokens.last
+            else {
+                Issue.record("no address")
+                return
+            }
+            #expect(localPart.value == "a")
+            #expect(domain.name == "x.test")
+            #expect(received.description == "for a@x.test; Thu, 01 Jan 1970 00:00:00 +0000")
+            try same(message)
+        }
+
+        @Test
+        func `reply fields that hold phrases alone are kept as additional headers`() throws {
+            let message = try read("In-Reply-To: your letter\r\nReferences: my letter\r\n" + Self.hello)
+            #expect(message.inReplyTo == nil)
+            #expect(message.references == nil)
+            #expect(message.additionalHeaders.map(\.description) == ["In-Reply-To: your letter", "References: my letter"])
+        }
+
+        @Test
+        func `blind recipients are read and kept`() throws {
+            let message = try read("Bcc: a@x.test\r\nBcc: b@x.test\r\n" + Self.hello)
+            #expect(message.destination.bcc?.description == "a@x.test, b@x.test")
+            try same(message)
+        }
+
+        @Test
+        func `comments are read in order, and a header after a return path belongs to its trace`() throws {
+            let message = try read(
+                "Return-Path: <>\r\nX-Scan: clean\r\nReceived: from [192.0.2.1]; Thu, 1 Jan 1970 00:00:00 +0000\r\n"
+                    + "Comments: one\r\nComments: two\r\n" + Self.hello
+            )
+            #expect(message.comments == ["one", "two"])
+            guard case .trace(let trace)? = message.blocks.first else {
+                Issue.record("no trace block")
+                return
+            }
+            #expect(trace.additionalHeaders.map(\.description) == ["X-Scan: clean"])
+            #expect(trace.received.first?.tokens.map(\.description) == ["from", "[192.0.2.1]"])
+            guard case .domain? = trace.received.first?.tokens.last else {
+                Issue.record("the address literal is no domain")
+                return
+            }
+            guard case .word(.atom)? = trace.received.first?.tokens.first else {
+                Issue.record("from is no word")
+                return
+            }
+            try same(message)
+        }
+
+        static let resent = [
+            ("Resent-Date: Thu, 1 Jan 1970 00:00:00 +0000", 2), ("Resent-From: c@x.test", 2),
+            ("Resent-Sender: c@x.test", 2), ("Resent-To: c@x.test", 2), ("Resent-Cc: c@x.test", 2),
+            ("Resent-Bcc: c@x.test", 2), ("Resent-Message-ID: <2@x.test>", 2), ("Resent-Reply-To: c@x.test", 1),
+        ]
+
+        @Test(arguments: resent)
+        func `a repeated resent field starts another block, once the open one is complete`(
+            _ field: String,
+            _ count: Int
+        ) throws {
+            let block = """
+                Resent-Date: Thu, 1 Jan 1970 00:00:00 +0000\r
+                Resent-From: a@x.test\r
+                Resent-Sender: b@x.test\r
+                Resent-To: b@x.test\r
+                Resent-Cc: b@x.test\r
+                Resent-Bcc: b@x.test\r
+                Resent-Message-ID: <1@x.test>\r
+
+                """
+            let rest = """
+                Resent-Date: Thu, 1 Jan 1970 00:00:00 +0000\r
+                Resent-From: a@x.test\r
+
+                """
+            let lines = rest.split(separator: "\r\n").map { $0 + "\r\n" }
+            let missing = lines.filter { !$0.hasPrefix(field.prefix { $0 != ":" }) }.joined()
+            let message = try read(block + field + "\r\n" + (count == 2 ? missing : "") + Self.hello)
+            #expect(message.blocks.count == count)
+            guard case .resent(let first)? = message.blocks.first else {
+                Issue.record("no resent block")
+                return
+            }
+            #expect(first.originator.sender?.description == "b@x.test")
+            #expect(first.destination.cc?.description == "b@x.test")
+            #expect(first.destination.to?.description == "b@x.test")
+            try same(message)
+        }
+
+        @Test
+        func `an incomplete resent block takes another recipient field`() throws {
+            let message = try read(
+                "Resent-To: a@x.test\r\nResent-To: b@x.test\r\nResent-Cc: a@x.test\r\nResent-Cc: b@x.test\r\n"
+                    + "Resent-Bcc: a@x.test\r\nResent-Bcc: b@x.test\r\nResent-From: a@x.test\r\n"
+                    + "Resent-Date: Thu, 1 Jan 1970 00:00:00 +0000\r\n" + Self.hello
+            )
+            guard message.blocks.count == 1, case .resent(let resent)? = message.blocks.first else {
+                Issue.record("blocks")
+                return
+            }
+            #expect(resent.destination.to?.description == "a@x.test, b@x.test")
+            #expect(resent.destination.cc?.description == "a@x.test, b@x.test")
+            #expect(resent.destination.bcc?.description == "a@x.test, b@x.test")
+        }
+
         private static let hello = """
             From: John Doe <jdoe@machine.example>\r
             To: Mary Smith <mary@example.net>\r

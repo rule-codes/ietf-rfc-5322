@@ -21,6 +21,14 @@ extension IETF.RFC.`5322`.Message {
         ) throws(Error) {
             if let to, to.addresses.isEmpty { throw .emptyTo }
             if let cc, cc.addresses.isEmpty { throw .emptyCc }
+            self.init(read: to, cc: cc, bcc: bcc)
+        }
+
+        init(
+            read to: IETF.RFC.`5322`.Address.List?,
+            cc: IETF.RFC.`5322`.Address.List?,
+            bcc: IETF.RFC.`5322`.Address.List?
+        ) {
             self.to = to
             self.cc = cc
             self.bcc = bcc

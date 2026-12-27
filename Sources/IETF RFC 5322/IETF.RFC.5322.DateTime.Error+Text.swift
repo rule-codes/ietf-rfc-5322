@@ -54,6 +54,12 @@ extension IETF.RFC.`5322`.DateTime.Error: TextOutputStreamable {
 
         case .components(let error):
             error.write(to: &target)
+
+        case .moment(let error):
+            target.write("Date components invalid: \(error)")
+
+        case .overflow:
+            target.write("The date-time does not fit in 64-bit seconds")
         }
     }
 }

@@ -118,7 +118,6 @@ extension IETF.RFC.`5322`.Mailbox {
     private static func address<Input: Cursor.`Protocol`<Byte, Never>>(
         _ input: inout Input
     ) throws(Error) -> (LocalPart, IETF.RFC.`5322`.Domain) {
-        let start = input.checkpoint
         let rest = IETF.RFC.`5322`.Token.rest(&input)
         let localPart: LocalPart
         do throws(LocalPart.Error) {
@@ -128,7 +127,6 @@ extension IETF.RFC.`5322`.Mailbox {
             throw .localPart(error)
         }
         guard IETF.RFC.`5322`.Token.take(0x40, from: &input) else {
-            input.seek(to: start)
             guard rest.utf8.contains(0x40) else { throw .missingAtSign }
             throw .localPart(LocalPart.fault(in: [Byte](rest.utf8.lazy.map(Byte.init(bitPattern:)))))
         }
@@ -152,7 +150,10 @@ extension IETF.RFC.`5322`.Mailbox {
         }
         while IETF.RFC.`5322`.Token.take(0x2C, from: &input) {
             _ = try IETF.RFC.`5322`.CFWS.read(&input)
-            if IETF.RFC.`5322`.Token.take(0x40, from: &input), !Self.hop(&input) { break }
+            if IETF.RFC.`5322`.Token.take(0x40, from: &input), !Self.hop(&input) {
+                input.seek(to: start)
+                return
+            }
         }
         guard IETF.RFC.`5322`.Token.take(0x3A, from: &input) else {
             input.seek(to: start)

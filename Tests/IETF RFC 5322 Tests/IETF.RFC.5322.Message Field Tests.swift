@@ -60,6 +60,22 @@ extension `IETF.RFC.5322.Message Tests` {
         }
 
         @Test
+        func `an empty reply field and a comment with a line break are refused`() throws {
+            let originator = try IETF.RFC.`5322`.Message.Originator(from: list("a@example.com"))
+            let date = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 0)
+            #expect(throws: IETF.RFC.`5322`.Message.Error.emptyField(.replyTo)) {
+                try IETF.RFC.`5322`.Message(originator: originator, replyTo: .init([]), date: date)
+            }
+            #expect(throws: IETF.RFC.`5322`.Message.Error.emptyField(.inReplyTo)) {
+                try IETF.RFC.`5322`.Message(originator: originator, date: date, inReplyTo: .init([]))
+            }
+            let reason = "must not contain a bare CR or LF (RFC 5322 header-injection guard)"
+            #expect(throws: IETF.RFC.`5322`.Message.Error.invalidText(.comments, reason: reason)) {
+                try IETF.RFC.`5322`.Message(originator: originator, date: date, comments: ["a", "b\nc"])
+            }
+        }
+
+        @Test
         func `the limits of the field table hold for additional headers`() throws {
             let originator = try IETF.RFC.`5322`.Message.Originator(from: list("a@example.com"))
             let sender = try IETF.RFC.`5322`.Header(name: .sender, value: .init("b@example.com"))
@@ -139,6 +155,15 @@ extension `IETF.RFC.5322.Message Tests` {
             let reply = reply(to: parent)
             #expect(reply.subject == "Re: Hello")
             #expect(reply.to?.description == "a@example.com")
+        }
+
+        @Test
+        func `a reply to no message has no recipient and no subject`() {
+            let reply = IETF.RFC.`5322`.Message.Reply(answering: [])
+            #expect(reply.to == nil)
+            #expect(reply.subject == nil)
+            #expect(reply.inReplyTo == nil)
+            #expect(reply.references == nil)
         }
 
         @Test

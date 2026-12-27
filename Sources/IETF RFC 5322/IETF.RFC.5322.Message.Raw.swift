@@ -10,30 +10,29 @@ extension IETF.RFC.`5322`.Message {
 
         public init(_ bytes: some Swift::Collection<Byte>) {
             let bytes = [Byte](bytes)
-            var fields: [[Byte]] = []
-            var ending: [Byte] = []
+            var fields: [Field] = []
             var body: [Byte]?
-            var start = 0
-            while start < bytes.count {
-                var end = start
-                while end < bytes.count, bytes[end].bitPattern != 0x0A { end += 1 }
-                let next = end < bytes.count ? end + 1 : end
-                var stop = end
-                if end < bytes.count, stop > start, bytes[stop - 1].bitPattern == 0x0D { stop -= 1 }
-                if stop == start {
-                    body = [Byte](bytes[next...])
+            var rest = bytes[...]
+            var open: ArraySlice<Byte> = []
+            var unread: ArraySlice<Byte> = []
+            while let first = rest.first {
+                let text = rest.prefix { $0.bitPattern != 0x0A }
+                let next = rest.dropFirst(text.count).dropFirst()
+                let isReturned = text.count < rest.count && text.last?.bitPattern == 0x0D
+                let line = isReturned ? text.dropLast() : text
+                if line.isEmpty {
+                    body = [Byte](next)
                     break
                 }
-                let line = bytes[start..<stop]
-                if !fields.isEmpty, Self.isSpace(bytes[start]) {
-                    fields[fields.index(before: fields.endIndex)] += ending + line
-                } else {
-                    fields.append([Byte](line))
+                if open.isEmpty || !Self.isSpace(first) {
+                    if !open.isEmpty { fields.append(Field(bytes: [Byte](open.dropLast(unread.count)))) }
+                    open = rest
                 }
-                ending = [Byte](bytes[stop..<next])
-                start = next
+                unread = rest.dropFirst(line.count)
+                rest = next
             }
-            self.fields = fields.map(Field.init(bytes:))
+            if !open.isEmpty { fields.append(Field(bytes: [Byte](open.dropLast(unread.count)))) }
+            self.fields = fields
             self.body = body
         }
     }

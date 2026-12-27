@@ -63,30 +63,24 @@ extension IETF.RFC.`5322`.Header.Value {
         }
         throw Error.invalidCharacter(
             rawValue,
-            code: ASCII.Code(unchecked: Byte(bitPattern: code)),
+            code: IETF.RFC.`5322`.Token.ascii(code),
             reason: "Obsolete characters are read and never written"
         )
     }
 
     @inlinable
     internal init<Bytes: Swift::Collection>(read bytes: Bytes) throws(Error) where Bytes.Element == Byte {
-        guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else {
-            throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
+        var previous: UInt8 = 0
+        var isFolding = false
+        var isBroken = false
+        for byte in bytes {
+            let code = byte.bitPattern
+            guard code < 0x80 else { throw Error.nonASCII(String(decoding: bytes, as: UTF8.self)) }
+            if isFolding, code != 0x20, code != 0x09 { isBroken = true }
+            isFolding = previous == 0x0D && code == 0x0A
+            previous = code
         }
-        var index = bytes.startIndex
-        while index != bytes.endIndex {
-            let code = bytes[index].bitPattern
-            bytes.formIndex(after: &index)
-            guard code == 0x0D, index != bytes.endIndex, bytes[index].bitPattern == 0x0A else { continue }
-            bytes.formIndex(after: &index)
-            guard index != bytes.endIndex, bytes[index].bitPattern == 0x20 || bytes[index].bitPattern == 0x09 else {
-                throw Error.invalidFolding(
-                    String(decoding: bytes, as: UTF8.self),
-                    code: ASCII.Code.cr,
-                    reason: "CRLF must be followed by WSP (space or tab) for folding"
-                )
-            }
-        }
+        guard !isBroken, !isFolding else { throw Self.brokenFolding(bytes) }
         self.init(__unchecked: (), rawValue: Self.canonical(bytes))
     }
 }
@@ -110,110 +104,64 @@ extension IETF.RFC.`5322`.Header.Value {
         text: @autoclosure () -> String
     ) throws(Error) where Bytes.Element == Byte {
 
-        for byte in bytes {
-            do throws(ASCII.Code.Error) {
-                _ = try ASCII.Code(byte)
-            } catch {
-                throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
-            }
+        guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else {
+            throw Error.nonASCII(String(decoding: bytes, as: UTF8.self))
         }
 
-        var folded = false
-        var index = bytes.startIndex
-        while index != bytes.endIndex {
-            let code = ASCII.Code(unchecked: bytes[index])
-
-            if code == ASCII.Code.cr {
-                let nextIndex = bytes.index(after: index)
-
-                guard nextIndex != bytes.endIndex, ASCII.Code(unchecked: bytes[nextIndex]) == ASCII.Code.lf else {
-                    let string = String(decoding: bytes, as: UTF8.self)
-                    throw Error.invalidCharacter(
-                        string,
-                        code: code,
-                        reason: "CR must be followed by LF"
-                    )
-                }
-
-                let afterLFIndex = bytes.index(after: nextIndex)
-
-                let hasWSP =
-                    afterLFIndex != bytes.endIndex
-                    && (ASCII.Code(unchecked: bytes[afterLFIndex]) == ASCII.Code.sp
-                        || ASCII.Code(unchecked: bytes[afterLFIndex]) == ASCII.Code.htab)
-                guard hasWSP else {
-                    let string = String(decoding: bytes, as: UTF8.self)
-                    throw Error.invalidFolding(
-                        string,
-                        code: code,
-                        reason: "CRLF must be followed by WSP (space or tab) for folding"
-                    )
-                }
-
-                folded = true
-                index = afterLFIndex
-            } else if code == ASCII.Code.lf {
-                let string = String(decoding: bytes, as: UTF8.self)
+        var isFolded = false
+        var isFolding = false
+        var previous: UInt8 = 0
+        var control: UInt8?
+        for byte in bytes {
+            let code = byte.bitPattern
+            if isFolding {
+                guard code == 0x20 || code == 0x09 else { throw Self.brokenFolding(bytes) }
+                isFolded = true
+            }
+            guard previous != 0x0D || code == 0x0A else { throw Self.loneReturn(bytes) }
+            isFolding = code == 0x0A
+            guard !isFolding || previous == 0x0D else {
                 throw Error.invalidCharacter(
-                    string,
-                    code: code,
+                    String(decoding: bytes, as: UTF8.self),
+                    code: ASCII.Code.lf,
                     reason: "LF must be preceded by CR"
                 )
-            } else {
-                index = bytes.index(after: index)
             }
+            if control == nil, IETF.RFC.`5322`.Token.isControl(code) || code == 0, code != 0x0D, !isFolding {
+                control = code
+            }
+            previous = code
         }
+        guard !isFolding else { throw Self.brokenFolding(bytes) }
+        guard previous != 0x0D else { throw Self.loneReturn(bytes) }
 
-        var leading = false
-        var invalid: ASCII.Code?
-        var started = false
-        Self.forEachUnfolded(bytes) { code in
-            if !started {
-                guard code != ASCII.Code.sp && code != ASCII.Code.htab else {
-                    leading = true
-                    return
-                }
-                started = true
-            }
-            if invalid == nil, !(code.isPrintable || code == ASCII.Code.htab) {
-                invalid = code
-            }
+        if let control {
+            throw Error.invalidCharacter(
+                Self.canonical(bytes),
+                code: IETF.RFC.`5322`.Token.ascii(control),
+                reason: "Control characters not allowed (except HTAB)"
+            )
         }
-
-        guard let invalid else {
-            if !folded && !leading {
-                self.init(__unchecked: (), rawValue: text())
-            } else {
-                self.init(__unchecked: (), rawValue: Self.canonical(bytes))
-            }
-            return
-        }
-
-        let reason: String =
-            if invalid.isControl {
-                "Control characters not allowed (except HTAB)"
-            } else {
-                "Must be printable ASCII or HTAB"
-            }
-        throw Error.invalidCharacter(Self.canonical(bytes), code: invalid, reason: reason)
+        let isLed = bytes.first.map { $0.bitPattern == 0x20 || $0.bitPattern == 0x09 } ?? false
+        self.init(__unchecked: (), rawValue: isFolded || isLed ? Self.canonical(bytes) : text())
     }
 
-    @inlinable
-    internal static func forEachUnfolded<Bytes: Swift::Collection>(
-        _ bytes: Bytes,
-        _ body: (ASCII.Code) -> Void
-    ) where Bytes.Element == Byte {
-        var index = bytes.startIndex
-        while index != bytes.endIndex {
-            let code = ASCII.Code(unchecked: bytes[index])
-            let next = bytes.index(after: index)
-            if code == ASCII.Code.cr, next != bytes.endIndex, ASCII.Code(unchecked: bytes[next]) == ASCII.Code.lf {
-                index = bytes.index(after: next)
-            } else {
-                body(code)
-                index = next
-            }
-        }
+    @usableFromInline
+    internal static func brokenFolding(_ bytes: some Swift::Collection<Byte>) -> IETF.RFC.`5322`.Header.Value.Error {
+        .invalidFolding(
+            String(decoding: bytes, as: UTF8.self),
+            code: ASCII.Code.cr,
+            reason: "CRLF must be followed by WSP (space or tab) for folding"
+        )
+    }
+
+    @usableFromInline
+    internal static func loneReturn(_ bytes: some Swift::Collection<Byte>) -> IETF.RFC.`5322`.Header.Value.Error {
+        .invalidCharacter(
+            String(decoding: bytes, as: UTF8.self),
+            code: ASCII.Code.cr,
+            reason: "CR must be followed by LF"
+        )
     }
 
     @inlinable
@@ -221,10 +169,17 @@ extension IETF.RFC.`5322`.Header.Value {
     where Bytes.Element == Byte {
         var trimmed: [UInt8] = []
         trimmed.reserveCapacity(bytes.count)
-        forEachUnfolded(bytes) { code in
-            if trimmed.isEmpty, code == ASCII.Code.sp || code == ASCII.Code.htab { return }
-            trimmed.append(code.underlying)
+        var isReturned = false
+        for byte in bytes {
+            let code = byte.bitPattern
+            if isReturned, code != 0x0A { trimmed.append(0x0D) }
+            let isFold = isReturned && code == 0x0A
+            isReturned = code == 0x0D
+            if isFold || isReturned { continue }
+            if trimmed.isEmpty, code == 0x20 || code == 0x09 { continue }
+            trimmed.append(code)
         }
+        if isReturned { trimmed.append(0x0D) }
         return String(decoding: trimmed, as: UTF8.self)
     }
 }

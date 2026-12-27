@@ -26,18 +26,14 @@
                 let mark = input.checkpoint
                 guard let byte = input.next() else { break }
 
-                if byte.bitPattern == 0x0D {
-                    let content = input.checkpoint
-                    if IETF.RFC.`5322`.Token.take(0x0A, from: &input) {
-                        guard let next = IETF.RFC.`5322`.Token.peek(&input), next == 0x20 || next == 0x09 else {
-                            input.seek(to: mark)
-                            break
-                        }
-                        bytes.append(byte)
-                        bytes.append(Byte(bitPattern: 0x0A))
-                        continue
+                if byte.bitPattern == 0x0D, IETF.RFC.`5322`.Token.take(0x0A, from: &input) {
+                    guard let next = IETF.RFC.`5322`.Token.peek(&input), next == 0x20 || next == 0x09 else {
+                        input.seek(to: mark)
+                        break
                     }
-                    input.seek(to: content)
+                    bytes.append(byte)
+                    bytes.append(Byte(bitPattern: 0x0A))
+                    continue
                 }
 
                 bytes.append(byte)

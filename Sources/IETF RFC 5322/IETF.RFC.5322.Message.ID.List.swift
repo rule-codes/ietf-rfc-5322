@@ -1,4 +1,3 @@
-import ASCII
 public import Byte
 public import Cursor
 
@@ -19,10 +18,10 @@ extension IETF.RFC.`5322`.Message.ID.List {
         guard string.utf8.allSatisfy({ $0 < 0x80 }) else { throw .nonASCII(String(string)) }
         var input = ArraySlice<Byte>(string.utf8.lazy.map(Byte.init(bitPattern:)))
         let list = try Self.read(&input)
-        guard input.isEmpty else {
+        if let next = input.first {
             throw .invalidCharacter(
                 String(string),
-                code: .init(unchecked: input[input.startIndex]),
+                code: IETF.RFC.`5322`.Token.ascii(next.bitPattern),
                 reason: "Neither a message identifier nor a phrase (RFC 5322 4.5.4)"
             )
         }

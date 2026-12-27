@@ -164,4 +164,40 @@ struct `IETF.RFC.5322.Address Tests` {
             }
         #endif
     }
+
+    @Test
+    func `text after an address or a list is refused`() {
+        #expect(throws: IETF.RFC.`5322`.Mailbox.Error.invalidSyntax("a@x.test, b@x.test")) {
+            try IETF.RFC.`5322`.Address("a@x.test, b@x.test")
+        }
+        #expect(throws: IETF.RFC.`5322`.Mailbox.Error.invalidSyntax("a@x.test; b")) {
+            try IETF.RFC.`5322`.Address.List("a@x.test; b")
+        }
+        #expect(throws: IETF.RFC.`5322`.Mailbox.Error.invalidSyntax("a@x.test x")) {
+            try IETF.RFC.`5322`.Mailbox.List("a@x.test x")
+        }
+        #expect(throws: IETF.RFC.`5322`.Mailbox.Error.invalidSyntax(",")) { try IETF.RFC.`5322`.Mailbox.List(",") }
+    }
+
+    @Test
+    func `an open comment is refused wherever an address is read`() {
+        let error = IETF.RFC.`5322`.Mailbox.Error.token(.unterminatedComment)
+        #expect(throws: error) { try IETF.RFC.`5322`.Address("(a") }
+        #expect(throws: error) { try IETF.RFC.`5322`.Address.List("(a") }
+        #expect(throws: error) { try IETF.RFC.`5322`.Mailbox.List("(a") }
+        #expect(throws: error) { try IETF.RFC.`5322`.Mailbox("(a") }
+        #expect(throws: error) { try IETF.RFC.`5322`.Mailbox("<a@x.test> (a") }
+    }
+
+    @Test
+    func `an address is generable when its mailbox or group is, and a list when all are`() throws {
+        let obsolete = "\"a\u{1}\"@x.test"
+        #expect(try IETF.RFC.`5322`.Address("a@x.test").isGenerable)
+        #expect(try !IETF.RFC.`5322`.Address(obsolete).isGenerable)
+        #expect(try !IETF.RFC.`5322`.Address("g:" + obsolete + ";").isGenerable)
+        #expect(try IETF.RFC.`5322`.Address.List("a@x.test, g:;").isGenerable)
+        #expect(try !IETF.RFC.`5322`.Address.List("a@x.test, " + obsolete).isGenerable)
+        #expect(!IETF.RFC.`5322`.Address.List([]).isGenerable)
+        #expect(try !IETF.RFC.`5322`.Mailbox.List("a@x.test, " + obsolete).isGenerable)
+    }
 }
