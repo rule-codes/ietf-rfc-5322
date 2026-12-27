@@ -1,4 +1,3 @@
-public import ASCII
 public import Byte
 import INCITS_4
 
