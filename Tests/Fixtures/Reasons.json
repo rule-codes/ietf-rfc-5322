@@ -1,24 +1,24 @@
 [
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Headers.swift subscript index",
-    "digest": "976d8813437af700-9a86b1f01517109e",
+    "digest": "976d8813437af700-d29d104ebc0f807d",
     "claim": "precondition",
     "reason": "Swift.Collection fixes this signature: subscript(position:) can neither fail nor return nothing, and a position outside startIndex..<endIndex names no header. The test 'a position outside a header list stops the program' holds the boundary.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Headers.swift subscript index",
-    "digest": "d9ef8d06fe286e38-a4eabe01f449cc77",
+    "digest": "d9ef8d06fe286e38-11d33714607c2e84",
     "claim": "precondition",
     "reason": "Swift.MutableCollection fixes this signature: the setter of subscript(position:) can neither fail nor return nothing, and a position outside startIndex..<endIndex names no header. The test 'a position outside a header list stops the program' holds the boundary.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322 Foundation Integration/IETF.RFC.5322.DateTime.Format.swift foundationDate unseen",
-    "digest": "ab01dafa0d3bcdee-fb085fd5be98cdb0",
+    "digest": "ab01dafa0d3bcdee-54280518bc99b821",
     "claim": "safe",
     "reason": "Foundation.Date(timeIntervalSince1970:) takes every Double, and TimeInterval(secondsSinceEpoch) of the stored Int64 is always a finite one.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Comment.swift read arithmetic",
@@ -29,80 +29,80 @@
   },
   {
     "place": "Sources/IETF RFC 5322 Foundation Integration/IETF.RFC.5322.DateTime.Format.swift formatted unseen",
-    "digest": "66ca082fc1f254f8-fb085fd5be98cdb0",
+    "digest": "66ca082fc1f254f8-54280518bc99b821",
     "claim": "safe",
     "reason": "Date.formatted(_:) states no precondition and hands the date to the style of the caller. The value handed over is foundationDate of this file, a finite date made from the stored Int64.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322 Foundation Integration/IETF.RFC.5322.DateTime.Format.swift formatted unseen",
-    "digest": "10fc666efa558ee1-fb085fd5be98cdb0",
+    "digest": "10fc666efa558ee1-54280518bc99b821",
     "claim": "safe",
     "reason": "Date.formatted(date:time:) states no precondition for any date or style. The value handed over is foundationDate of this file, a finite date made from the stored Int64.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.DateTime.Components.swift dayName index",
-    "digest": "b8f89c0e43eb8da2-fa9a85f2604223aa",
+    "digest": "b8f89c0e43eb8da2-ed081a9ef7a61d17",
     "claim": "safe",
     "reason": "weekday is 0 through 6: the public init throws where (0...6).contains(weekday) is false, and init(local:yearsLater:) assigns the literals 0 through 6. The constant dayNames holds seven names.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.DateTime.Components.swift monthName index",
-    "digest": "9d695a5c9e3231a3-2844ec5692000790",
+    "digest": "9d695a5c9e3231a3-c503ad481aaf5781",
     "claim": "safe",
     "reason": "month is 1 through 12: the public init throws where (1...12).contains(month) is false, and init(local:yearsLater:) assigns min(max(_, 1), 12). The constant monthNames holds twelve names.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Header+Line.swift folded arithmetic",
-    "digest": "2030ba9e2029507a-a65d80e0ac117516",
+    "digest": "2030ba9e2029507a-1029fbc6fa3981cf",
     "claim": "safe",
     "reason": "lineStart is 0 or index + 2, assigned after two bytes went into result at index, so it is from 0 through result.count, and the difference is from 0 through result.count.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Header+Line.swift folded index",
-    "digest": "61457711323af078-a65d80e0ac117516",
+    "digest": "61457711323af078-1029fbc6fa3981cf",
     "claim": "safe",
     "reason": "index is syntacticIndex or breakIndex. Each is assigned from result.count or from colonEnd, which was result.count, and result only grows. An insertion before breakIndex moves it by the 2 bytes inserted, so index is never past result.count.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Header+Line.swift folded arithmetic",
-    "digest": "e234f573af087405-a65d80e0ac117516",
+    "digest": "e234f573af087405-1029fbc6fa3981cf",
     "claim": "safe",
     "reason": "index is at most result.count before the insertion of the line above, which adds 2 bytes, so index + 2 is at most the count of result after it.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Header+Line.swift folded arithmetic",
-    "digest": "7755653797972688-a65d80e0ac117516",
+    "digest": "7755653797972688-1029fbc6fa3981cf",
     "claim": "safe",
     "reason": "breakIndex was assigned from result.count before the insertion above, which adds 2 bytes to result, so $0 + 2 is at most the count of result after it.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Header+Line.swift folded index",
-    "digest": "373be2344ae09206-a65d80e0ac117516",
+    "digest": "373be2344ae09206-1029fbc6fa3981cf",
     "claim": "safe",
     "reason": "colonEnd is result.count right after the name and the colon were appended, and result only grows after it, so colonEnd is inside result.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Headers.swift replaceSubrange unseen",
-    "digest": "29dca21f280a30cb-82386919727b9e30",
+    "digest": "29dca21f280a30cb-5c8e549ec78bd675",
     "claim": "precondition",
     "reason": "Swift.RangeReplaceableCollection fixes this signature: replaceSubrange(_:with:) can neither fail nor return nothing, and Array asks for a range inside its bounds. The test 'a position outside a header list stops the program' holds the boundary.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Token.swift ascii call",
-    "digest": "8c5ac1cbcd6885e8-8af1d6be76c6f5be",
+    "digest": "8c5ac1cbcd6885e8-f4ba12b77c2b388d",
     "claim": "safe",
     "reason": "code & 0x7F is below 0x80 for every byte, and that is all that ASCII.Code(unchecked:) asks of its byte.",
-    "writer": 10037
+    "writer": 10295
   },
   {
     "place": "Sources/IETF RFC 5322/IETF.RFC.5322.Headers.swift IETF.RFC.`5322`.Headers.startIndex result",

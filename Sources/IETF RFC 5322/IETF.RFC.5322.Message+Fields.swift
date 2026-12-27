@@ -23,7 +23,7 @@ extension IETF.RFC.`5322`.Message {
         if let subject {
             fields.append((.subject, IETF.RFC.`5322`.Token.generable(subject), true))
         }
-        fields.append((.date, date.description, true))
+        fields.append((.date, date.description, date.isGenerable))
         Self.append(messageId, as: .messageId, to: &fields)
         Self.append(inReplyTo, as: .inReplyTo, to: &fields)
         Self.append(references, as: .references, to: &fields)
@@ -53,7 +53,7 @@ extension IETF.RFC.`5322`.Message {
         append(resent.destination.to, as: .resentTo, to: &fields)
         append(resent.destination.cc, as: .resentCc, to: &fields)
         append(blind: resent.destination.bcc, as: .resentBcc, bcc: bcc, to: &fields)
-        fields.append((.resentDate, resent.date.description, true))
+        fields.append((.resentDate, resent.date.description, resent.date.isGenerable))
         append(resent.messageId, as: .resentMessageId, to: &fields)
         if let replyTo = resent.replyTo {
             fields.append((.resentReplyTo, replyTo.description, replyTo.isGenerable))

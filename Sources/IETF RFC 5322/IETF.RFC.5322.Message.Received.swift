@@ -29,6 +29,6 @@ extension IETF.RFC.`5322`.Message.Received: CustomStringConvertible {
 extension IETF.RFC.`5322`.Message.Received {
 
     public var isGenerable: Bool {
-        tokens.allSatisfy({ $0.isGenerable })
+        tokens.allSatisfy({ $0.isGenerable }) && (date?.isGenerable ?? true)
     }
 }

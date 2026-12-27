@@ -56,4 +56,35 @@ struct `IETF.RFC.5322.DateTime.Value Tests` {
         #expect(try IETF.RFC.`5322`.DateTime("15 Nov 1994 08:12:31 z").timezoneOffsetSeconds == 0)
         #expect(try IETF.RFC.`5322`.DateTime("15 Nov 1994 08:12:31 Z").timezoneOffsetSeconds == 0)
     }
+
+    @Test(
+        arguments: [
+            (-2_208_988_800, 0, true), (-2_208_988_801, 0, false), (-2_208_988_800, -60, false), (-2_208_988_860, 60, true),
+            (0, 359_940, true), (0, 360_000, false), (0, -359_940, true), (0, -360_000, false), (0, 3_661, false),
+        ] as [(Int64, Int64, Bool)]
+    )
+    func `a message takes a date only when its reader can read it back`(seconds: Int64, offset: Int64, isGenerable: Bool) throws {
+        let date = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: seconds, timezoneOffsetSeconds: offset)
+        let originator = try IETF.RFC.`5322`.Message.Originator(from: .init("a@x.test"))
+        let now = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 0)
+        let resent = IETF.RFC.`5322`.Message.Resent(date: date, originator: originator)
+        let trace = try IETF.RFC.`5322`.Message.Trace(received: [.init(tokens: [], date: date)])
+        let error = { (name: IETF.RFC.`5322`.Header.Name) in IETF.RFC.`5322`.Message.Error.ungenerableHeader(name) }
+
+        #expect(date.isGenerable == isGenerable)
+        if isGenerable {
+            let message = try IETF.RFC.`5322`.Message(originator: originator, date: date, blocks: [.resent(resent), .trace(trace)])
+            let written = try IETF.RFC.`5322`.DateTime(message.date.description)
+            #expect(written == date)
+            #expect(written.timezoneOffsetSeconds == offset)
+        } else {
+            #expect(throws: error(.date)) { try IETF.RFC.`5322`.Message(originator: originator, date: date) }
+            #expect(throws: error(.resentDate)) {
+                try IETF.RFC.`5322`.Message(originator: originator, date: now, blocks: [.resent(resent)])
+            }
+            #expect(throws: error(.received)) {
+                try IETF.RFC.`5322`.Message(originator: originator, date: now, blocks: [.trace(trace)])
+            }
+        }
+    }
 }

@@ -1,0 +1,382 @@
+{
+  "document": "RFC 5322",
+  "shown": [
+    {
+      "clauses": ["section 2.1"],
+      "code": ["IETF.RFC.5322.Message.Raw.init", "IETF.RFC.5322.Message.init"],
+      "tests": ["a message splits into its fields and its body", "a message without a body and one with an empty body are told apart"]
+    },
+    {
+      "clauses": ["section 2.1.1"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["a line that cannot be folded under 998 characters is refused", "a body of 998-octet lines and octets above 127 is held", "a body that the grammar refuses is refused", "folds a long subject at whitespace within the line length"]
+    },
+    {
+      "clauses": ["section 2.2"],
+      "code": ["IETF.RFC.5322.Header.init", "IETF.RFC.5322.Header.Name.init"],
+      "tests": ["a field name holds printable characters except the colon", "a header reads from its field form", "header names compare case-insensitively"]
+    },
+    {
+      "clauses": ["section 2.2.1", "rule unstructured", "rule obs-utext", "rule obs-unstruct"],
+      "code": ["IETF.RFC.5322.Header.Value.init", "IETF.RFC.5322.Message.Raw.Field.header"],
+      "tests": ["an unstructured body is read with every ASCII character and written with the printable ones", "a value drops its folds and the white space before it", "obsolete characters are read and never written", "a program still cannot make an obsolete value", "a header section is read in order with every field kept"]
+    },
+    {
+      "clauses": ["section 2.2.2"],
+      "code": ["IETF.RFC.5322.CFWS.read", "IETF.RFC.5322.Address.read"],
+      "tests": ["A.5 reads comments and folding between the tokens"]
+    },
+    {
+      "clauses": ["section 2.2.3"],
+      "code": ["IETF.RFC.5322.Header.Value.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["a body folded twice in a row is unfolded", "folds a long subject at whitespace within the line length", "a list of named mailboxes folds after commas and keeps each mailbox whole", "a written subject that ends in spaces has no line of only spaces"]
+    },
+    {
+      "clauses": ["section 2.3", "rule text", "rule body"],
+      "code": ["IETF.RFC.5322.Message.init"],
+      "tests": ["a body is made of every character but NUL, CR and LF", "a body that the grammar refuses is refused", "a body of 998-octet lines and octets above 127 is held"]
+    },
+    {
+      "clauses": ["section 3.1", "section 4"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Header.Value.isGenerable", "IETF.RFC.5322.DateTime.isGenerable"],
+      "tests": ["a message refuses a header that was read and may not be written", "obsolete characters are read and never written", "a message takes a date only when its reader can read it back", "IETF.RFC.5322.Message+read Tests/A.6.1, obsolete addressing", "IETF.RFC.5322.Message+read Tests/A.6.3, obsolete white space and comments, with the line of two spaces"]
+    },
+    {
+      "clauses": ["section 3.2"],
+      "code": ["IETF.RFC.5322.Atom.read", "IETF.RFC.5322.QuotedString.read", "IETF.RFC.5322.Word.read", "IETF.RFC.5322.Phrase.read"],
+      "tests": ["a word is an atom or a quoted string", "atoms and dot atoms leave out the comments around them", "a phrase takes a period in a name and joins its words by one space"]
+    },
+    {
+      "clauses": ["section 3.2.1", "rule quoted-pair", "rule obs-qp"],
+      "code": ["IETF.RFC.5322.QuotedPair.read"],
+      "tests": ["a quoted pair takes any ASCII character, the obsolete ones included", "the backslash of a quoted pair is not part of the value"]
+    },
+    {
+      "clauses": ["section 3.2.2", "rule CFWS"],
+      "code": ["IETF.RFC.5322.Whitespace.Folding.read", "IETF.RFC.5322.Comment.read", "IETF.RFC.5322.CFWS.read"],
+      "tests": ["folding white space keeps its spaces and drops its line breaks", "a run of comments and folding is one piece of CFWS", "a comment of appendix A.5 is read with its quoted pair and nested comments"]
+    },
+    {
+      "clauses": ["section 4.2", "rule FWS", "rule obs-FWS"],
+      "code": ["IETF.RFC.5322.Whitespace.Folding.read"],
+      "tests": ["folding white space keeps its spaces and drops its line breaks"]
+    },
+    {
+      "clauses": ["rule ctext", "rule ccontent", "rule comment", "rule obs-ctext"],
+      "code": ["IETF.RFC.5322.Comment.read", "IETF.RFC.5322.Comment.isGenerable"],
+      "tests": ["a comment holds ctext, white space and the obsolete controls, and writes no control", "a comment of appendix A.5 is read with its quoted pair and nested comments", "a comment holds nested comments to any depth, and obsolete control characters", "an unterminated comment is refused"]
+    },
+    {
+      "clauses": ["section 3.2.3", "rule atext", "rule atom", "rule specials"],
+      "code": ["IETF.RFC.5322.isAtext", "IETF.RFC.5322.isSpecial", "IETF.RFC.5322.Atom.read"],
+      "tests": ["atext and specials are the characters of section 3.2.3", "atoms and dot atoms leave out the comments around them"]
+    },
+    {
+      "clauses": ["rule dot-atom-text", "rule dot-atom"],
+      "code": ["IETF.RFC.5322.DotAtom.init", "IETF.RFC.5322.DotAtom.read"],
+      "tests": ["text that is no dot-atom is refused", "reading takes the longest dot-atom and nothing where there is none", "atoms and dot atoms leave out the comments around them"]
+    },
+    {
+      "clauses": ["section 3.2.4", "rule qtext", "rule qcontent", "rule quoted-string", "rule obs-qtext"],
+      "code": ["IETF.RFC.5322.QuotedString.read", "IETF.RFC.5322.QuotedString.description"],
+      "tests": ["a quoted string holds qtext, white space and the obsolete controls, and writes no control", "the value of a quoted string is its meaning"]
+    },
+    {
+      "clauses": ["section 3.2.5", "rule word", "rule phrase", "rule obs-phrase"],
+      "code": ["IETF.RFC.5322.Word.read", "IETF.RFC.5322.Phrase.read"],
+      "tests": ["a word is an atom or a quoted string", "a phrase takes a period in a name and joins its words by one space"]
+    },
+    {
+      "clauses": ["section 4.1", "rule obs-NO-WS-CTL"],
+      "code": ["IETF.RFC.5322.Comment.read", "IETF.RFC.5322.QuotedString.read", "IETF.RFC.5322.Domain.read", "IETF.RFC.5322.QuotedPair.read", "IETF.RFC.5322.Phrase.List.read"],
+      "tests": ["a comment holds ctext, white space and the obsolete controls, and writes no control", "a quoted string holds qtext, white space and the obsolete controls, and writes no control", "a domain literal holds dtext and the obsolete controls, and writes dtext alone", "a quoted pair takes any ASCII character, the obsolete ones included", "an obsolete phrase list may have empty members"]
+    },
+    {
+      "clauses": ["rule obs-phrase-list"],
+      "code": ["IETF.RFC.5322.Phrase.List.read"],
+      "tests": ["an obsolete phrase list may have empty members"]
+    },
+    {
+      "clauses": ["rule obs-body"],
+      "code": ["IETF.RFC.5322.Message.Raw.init", "IETF.RFC.5322.Message.init"],
+      "tests": ["a body with bare CR, bare LF or NUL is read and written as it is"]
+    },
+    {
+      "clauses": ["section 3.3", "rule date-time"],
+      "code": ["IETF.RFC.5322.DateTime.init", "IETF.RFC.5322.DateTime.description", "IETF.RFC.5322.DateTime.isGenerable"],
+      "tests": ["the dates of Appendix A name their instants", "a fault in a date is named with its text", "a text form whose day name disagrees with the date is rejected", "second 60 is read at the end of a month in UTC", "a message takes a date only when its reader can read it back"]
+    },
+    {
+      "clauses": ["rule day-of-week", "rule day-name"],
+      "code": ["IETF.RFC.5322.DateTime.init"],
+      "tests": ["a fault in a date is named with its text", "a text form without a day name is accepted", "the day name needs its comma", "seven days in a row have seven weekdays, from Sunday"]
+    },
+    {
+      "clauses": ["rule day", "rule month"],
+      "code": ["IETF.RFC.5322.DateTime.init", "IETF.RFC.5322.DateTime.description"],
+      "tests": ["a fault in a date is named with its text", "literals ignore case", "a date-time builds from calendar components", "the rendered form zero-pads day, hour and minute"]
+    },
+    {
+      "clauses": ["rule year"],
+      "code": ["IETF.RFC.5322.DateTime.init"],
+      "tests": ["a year before 1900 or of one digit is refused", "a year of two or three digits counts from 1900 or 2000"]
+    },
+    {
+      "clauses": ["rule time", "rule time-of-day"],
+      "code": ["IETF.RFC.5322.DateTime.init"],
+      "tests": ["hour, minute and second are two digits", "accepts a missing day of week and seconds", "the last value of each time field is accepted", "a fault in a date is named with its text"]
+    },
+    {
+      "clauses": ["rule zone"],
+      "code": ["IETF.RFC.5322.DateTime.init", "IETF.RFC.5322.DateTime.description"],
+      "tests": ["a numeric zone needs white space before it", "only the last two digits of a zone are limited", "a zone of 60 minutes or more is refused", "a zone of unknown meaning is held as -0000", "the rendered form carries a negative timezone offset"]
+    },
+    {
+      "clauses": ["section 4.3", "rule obs-day-of-week", "rule obs-day", "rule obs-hour", "rule obs-minute", "rule obs-second"],
+      "code": ["IETF.RFC.5322.DateTime.init"],
+      "tests": ["comments may stand around every field, as in Appendix A.6.3", "the obsolete date of Appendix A.6.2 reads"]
+    },
+    {
+      "clauses": ["rule obs-year"],
+      "code": ["IETF.RFC.5322.DateTime.init"],
+      "tests": ["an obsolete year counts from 2000 or 1900", "comments may stand around every field, as in Appendix A.6.3"]
+    },
+    {
+      "clauses": ["rule obs-zone"],
+      "code": ["IETF.RFC.5322.DateTime.init"],
+      "tests": ["each zone name of section 4.3 has its offset", "a military zone letter reads as UTC in either case", "J is no zone", "a zone of unknown meaning is held as -0000"]
+    },
+    {
+      "clauses": ["section 3.4", "rule address", "rule mailbox", "rule name-addr", "rule angle-addr", "rule display-name", "rule mailbox-list", "rule address-list"],
+      "code": ["IETF.RFC.5322.Address.read", "IETF.RFC.5322.Mailbox.read", "IETF.RFC.5322.Mailbox.List.read", "IETF.RFC.5322.Address.List.read", "IETF.RFC.5322.Mailbox.description"],
+      "tests": ["A.1.2 reads each form of mailbox", "A.1.3 reads a group and an empty group", "A.5 reads comments and folding between the tokens", "a mailbox with a display name renders as name-addr", "text after or before a mailbox is refused"]
+    },
+    {
+      "clauses": ["rule group", "rule group-list"],
+      "code": ["IETF.RFC.5322.Group.read", "IETF.RFC.5322.Group.description", "IETF.RFC.5322.Address.read"],
+      "tests": ["A.1.3 reads a group and an empty group", "reading text that is no group fails and takes nothing", "A.5 reads comments and folding between the tokens"]
+    },
+    {
+      "clauses": ["section 3.4.1", "rule addr-spec"],
+      "code": ["IETF.RFC.5322.Mailbox.read", "IETF.RFC.5322.Mailbox.LocalPart.read", "IETF.RFC.5322.Domain.read"],
+      "tests": ["a mailbox reads a bare address", "a domain is a host name, a dot-atom or a literal", "a local part is equal and written by its meaning", "text without an at sign is rejected"]
+    },
+    {
+      "clauses": ["rule local-part"],
+      "code": ["IETF.RFC.5322.Mailbox.LocalPart.read", "IETF.RFC.5322.Mailbox.LocalPart.description"],
+      "tests": ["a local part is equal and written by its meaning", "the whole atext alphabet fits in one local part", "text that is no local part is refused with its fault"]
+    },
+    {
+      "clauses": ["rule domain", "rule domain-literal", "rule dtext"],
+      "code": ["IETF.RFC.5322.Domain.read", "IETF.RFC.5322.Domain.isGenerable"],
+      "tests": ["a domain is a host name, a dot-atom or a literal", "a domain literal holds dtext and the obsolete controls, and writes dtext alone", "text that is no domain is refused with its fault"]
+    },
+    {
+      "clauses": ["section 4.4", "rule obs-angle-addr", "rule obs-route", "rule obs-domain-list"],
+      "code": ["IETF.RFC.5322.Mailbox.read"],
+      "tests": ["A.6.1 reads a route, empty members, a bare period and an obsolete domain", "lists take empty members and need one address"]
+    },
+    {
+      "clauses": ["rule obs-mbox-list", "rule obs-addr-list", "rule obs-group-list"],
+      "code": ["IETF.RFC.5322.Mailbox.List.read", "IETF.RFC.5322.Address.List.read", "IETF.RFC.5322.Group.read"],
+      "tests": ["lists take empty members and need one address", "A.6.1 reads a route, empty members, a bare period and an obsolete domain"]
+    },
+    {
+      "clauses": ["rule obs-local-part"],
+      "code": ["IETF.RFC.5322.Mailbox.LocalPart.read"],
+      "tests": ["a local part is equal and written by its meaning"]
+    },
+    {
+      "clauses": ["rule obs-domain"],
+      "code": ["IETF.RFC.5322.Domain.read"],
+      "tests": ["A.6.3 reads comments inside a domain and a folded mailbox", "A.6.1 reads a route, empty members, a bare period and an obsolete domain"]
+    },
+    {
+      "clauses": ["rule obs-dtext"],
+      "code": ["IETF.RFC.5322.Domain.read", "IETF.RFC.5322.Domain.isGenerable"],
+      "tests": ["a domain literal holds dtext and the obsolete controls, and writes dtext alone", "a literal holds its meaning and is written with its escapes"]
+    },
+    {
+      "clauses": ["section 3.5", "rule message"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["a message without a body and one with an empty body are told apart", "IETF.RFC.5322.Message Tests/Appendix/A.1.1, one author to one recipient, and with a Sender", "a line that cannot be folded under 998 characters is refused", "a body that the grammar refuses is refused"]
+    },
+    {
+      "clauses": ["section 3.6", "rule fields"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize", "IETF.RFC.5322.Message.Trace.init"],
+      "tests": ["a message with only From, Date and a body has no other field", "the limits of the field table hold for additional headers", "what does not fit is a typed error and the raw fields stay", "IETF.RFC.5322.Message Tests/Appendix/A.3, resent blocks stand first, the newest first", "IETF.RFC.5322.Message Tests/Appendix/A.4, trace fields stand first and keep their order"]
+    },
+    {
+      "clauses": ["section 3.6.1", "rule orig-date"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize", "IETF.RFC.5322.DateTime.isGenerable"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.1.1, one author to one recipient, and with a Sender", "IETF.RFC.5322.Message+read Tests/A.1.1, one author to one recipient, and with a Sender", "a message takes a date only when its reader can read it back", "what does not fit is a typed error and the raw fields stay"]
+    },
+    {
+      "clauses": ["section 3.6.2", "rule from", "rule sender"],
+      "code": ["IETF.RFC.5322.Message.Originator.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.1.1, one author to one recipient, and with a Sender", "several authors, those of groups counted, need a Sender", "RFC 6854, groups in From and several authors with a Sender"]
+    },
+    {
+      "clauses": ["rule reply-to"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize", "IETF.RFC.5322.Message.Reply.init"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.2, a message, its reply and the reply to that", "IETF.RFC.5322.Message+read Tests/A.2, a message, its reply and the reply to that", "an empty reply field and a comment with a line break are refused"]
+    },
+    {
+      "clauses": ["section 3.6.3", "rule to", "rule cc", "rule bcc"],
+      "code": ["IETF.RFC.5322.Message.Destination.init", "IETF.RFC.5322.Message.serialize", "IETF.RFC.5322.Message.Reply.init"],
+      "tests": ["To and Cc name at least one address and Bcc may be empty", "Bcc is removed, kept or emptied, and an empty one may be written", "IETF.RFC.5322.Message Tests/Appendix/A.1.2, different types of mailboxes", "blind recipients are read and kept", "a reply answers with one Re, never to Bcc recipients or resenders"]
+    },
+    {
+      "clauses": ["section 3.6.4", "rule message-id", "rule in-reply-to", "rule references"],
+      "code": ["IETF.RFC.5322.Message.ID.read", "IETF.RFC.5322.Message.ID.List.read", "IETF.RFC.5322.Message.Reply.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["a list reads one or more identifiers", "a reply takes References from the parent's References, else its single In-Reply-To", "identification and keyword lists that are present are not empty", "IETF.RFC.5322.Message Tests/Appendix/A.2, a message, its reply and the reply to that", "IETF.RFC.5322.Message+read Tests/A.2, a message, its reply and the reply to that"]
+    },
+    {
+      "clauses": ["rule msg-id", "rule id-left", "rule id-right", "rule no-fold-literal"],
+      "code": ["IETF.RFC.5322.Message.ID.init", "IETF.RFC.5322.Message.ID.isGenerable"],
+      "tests": ["an identifier has a left and a right side", "text that is no identifier is refused", "a unique part is dot-atom text and its domain may be written", "an identifier with a domain literal can be generated"]
+    },
+    {
+      "clauses": ["section 3.6.5", "rule subject", "rule comments", "rule keywords"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize", "IETF.RFC.5322.Message.Reply.init", "IETF.RFC.5322.Phrase.List.read"],
+      "tests": ["Comments and Keywords are written each time they stand", "the fields of a whole obsolete message hold what they say", "a reply answers with one Re, never to Bcc recipients or resenders", "IETF.RFC.5322.Message Tests/Appendix/A.1.1, one author to one recipient, and with a Sender"]
+    },
+    {
+      "clauses": ["section 3.6.6", "rule resent-date", "rule resent-from", "rule resent-sender", "rule resent-to", "rule resent-cc", "rule resent-msg-id"],
+      "code": ["IETF.RFC.5322.Message.Resent.init", "IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.3, resent blocks stand first, the newest first", "IETF.RFC.5322.Message+read Tests/A.3, resent fields", "a repeated resent field starts another block, once the open one is complete", "a reply answers with one Re, never to Bcc recipients or resenders"]
+    },
+    {
+      "clauses": ["rule resent-bcc"],
+      "code": ["IETF.RFC.5322.Message.init"],
+      "tests": ["a repeated resent field starts another block, once the open one is complete", "an incomplete resent block takes another recipient field"]
+    },
+    {
+      "clauses": ["section 3.6.7", "rule trace", "rule return", "rule path", "rule received", "rule received-token"],
+      "code": ["IETF.RFC.5322.Message.Trace.init", "IETF.RFC.5322.Message.Received.init", "IETF.RFC.5322.Message.Path.description", "IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.4, trace fields stand first and keep their order", "IETF.RFC.5322.Message+read Tests/A.4, trace fields", "a Return-Path with an address is read", "a Received names an address without angle brackets", "comments are read in order, and a header after a return path belongs to its trace", "a trace block has a Received field"]
+    },
+    {
+      "clauses": ["section 3.6.8", "rule optional-field"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize", "IETF.RFC.5322.Header.init"],
+      "tests": ["renders Cc, Reply-To and additional headers", "the fields of a whole obsolete message hold what they say", "a field the message states is refused among the additional headers", "a header reads from its field form"]
+    },
+    {
+      "clauses": ["rule field-name", "rule ftext"],
+      "code": ["IETF.RFC.5322.Header.Name.init"],
+      "tests": ["a field name holds printable characters except the colon", "text that is no field name is refused with its fault"]
+    },
+    {
+      "clauses": ["section 4.5", "section 4.5.1", "section 4.5.2", "section 4.5.5", "section 4.5.8", "rule obs-fields", "rule obs-orig-date", "rule obs-from", "rule obs-sender", "rule obs-reply-to", "rule obs-subject", "rule obs-comments", "rule obs-keywords", "rule obs-optional"],
+      "code": ["IETF.RFC.5322.Message.init"],
+      "tests": ["each field is read with white space before its colon", "the fields of a whole obsolete message hold what they say", "fields stand in any order, To, Cc and Bcc are joined, and no other field is lost"]
+    },
+    {
+      "clauses": ["section 4.5.3", "rule obs-to", "rule obs-cc", "rule obs-bcc"],
+      "code": ["IETF.RFC.5322.Message.init"],
+      "tests": ["each field is read with white space before its colon", "the fields of a whole obsolete message hold what they say", "fields stand in any order, To, Cc and Bcc are joined, and no other field is lost", "blind recipients are read and kept"]
+    },
+    {
+      "clauses": ["section 4.5.4", "rule obs-message-id", "rule obs-in-reply-to", "rule obs-references"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.ID.List.read"],
+      "tests": ["each field is read with white space before its colon", "the fields of a whole obsolete message hold what they say", "the phrases of the obsolete form are ignored"]
+    },
+    {
+      "clauses": ["rule obs-id-left", "rule obs-id-right"],
+      "code": ["IETF.RFC.5322.Message.ID.init"],
+      "tests": ["A.6.3 reads the obsolete identifier", "an identifier with a quoted left side is read and not generated", "an identifier read in an obsolete form is not written"]
+    },
+    {
+      "clauses": ["section 4.5.6", "rule obs-resent-from", "rule obs-resent-send", "rule obs-resent-date", "rule obs-resent-to", "rule obs-resent-cc", "rule obs-resent-bcc", "rule obs-resent-mid", "rule obs-resent-rply"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.Reply.init"],
+      "tests": ["each field is read with white space before its colon", "resent blocks keep Resent-Reply-To as trace information, and a Received may lack its date"]
+    },
+    {
+      "clauses": ["section 4.5.7", "rule obs-return", "rule obs-received"],
+      "code": ["IETF.RFC.5322.Message.init"],
+      "tests": ["each field is read with white space before its colon", "resent blocks keep Resent-Reply-To as trace information, and a Received may lack its date"]
+    },
+    {
+      "clauses": ["section 5"],
+      "code": ["IETF.RFC.5322.Message.Bcc", "IETF.RFC.5322.Message.serialize", "IETF.RFC.5322.Message.Reply.init"],
+      "tests": ["Bcc is removed, kept or emptied, and an empty one may be written", "a reply answers with one Re, never to Bcc recipients or resenders"]
+    },
+    {
+      "clauses": ["section A.1.2"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.1.2, different types of mailboxes", "IETF.RFC.5322.Message+read Tests/A.1.2, different types of mailboxes"]
+    },
+    {
+      "clauses": ["section A.1.3"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.1.3, group addresses", "IETF.RFC.5322.Message+read Tests/A.1.3, group addresses"]
+    },
+    {
+      "clauses": ["section A.2"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.2, a message, its reply and the reply to that", "IETF.RFC.5322.Message+read Tests/A.2, a message, its reply and the reply to that"]
+    },
+    {
+      "clauses": ["section A.3"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.3, resent blocks stand first, the newest first", "IETF.RFC.5322.Message+read Tests/A.3, resent fields"]
+    },
+    {
+      "clauses": ["section A.4"],
+      "code": ["IETF.RFC.5322.Message.init", "IETF.RFC.5322.Message.serialize"],
+      "tests": ["IETF.RFC.5322.Message Tests/Appendix/A.4, trace fields stand first and keep their order", "IETF.RFC.5322.Message+read Tests/A.4, trace fields"]
+    },
+    {
+      "clauses": ["section A.5"],
+      "code": ["IETF.RFC.5322.Message.init"],
+      "tests": ["IETF.RFC.5322.Message+read Tests/A.5, white space and comments, and errata 2515 and 2579"]
+    },
+    {
+      "clauses": ["section A.6.1"],
+      "code": ["IETF.RFC.5322.Message.init"],
+      "tests": ["IETF.RFC.5322.Message+read Tests/A.6.1, obsolete addressing"]
+    },
+    {
+      "clauses": ["section A.6.2"],
+      "code": ["IETF.RFC.5322.Message.init"],
+      "tests": ["IETF.RFC.5322.Message+read Tests/A.6.2, an obsolete date"]
+    },
+    {
+      "clauses": ["section A.6.3"],
+      "code": ["IETF.RFC.5322.Message.init"],
+      "tests": ["IETF.RFC.5322.Message+read Tests/A.6.3, obsolete white space and comments, with the line of two spaces"]
+    }
+  ],
+  "left out": [
+    {
+      "clauses": ["section 1.1", "section 1.2.3"],
+      "reason": "advice",
+      "why": "They say what the document is about and how it is laid out, and ask nothing of a program."
+    },
+    {
+      "clauses": ["section 1.2.1"],
+      "reason": "advice",
+      "why": "It says how a reader takes words such as MUST in the text."
+    },
+    {
+      "clauses": ["section 1.2.2"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-5234, the notation in which this document writes its grammar"
+    },
+    {
+      "clauses": ["section 6"],
+      "reason": "advice",
+      "why": "It registers the names of the header fields with IANA. The fields themselves stand in section 3.6."
+    },
+    {
+      "clauses": ["section A", "section A.1", "section A.6"],
+      "reason": "advice",
+      "why": "A few sentences that introduce the examples below them, which are shown."
+    },
+    {
+      "clauses": ["section B"],
+      "reason": "advice",
+      "why": "It lists what changed since RFC 822, RFC 1123 and RFC 2822. What it names stands in sections 2 to 4."
+    }
+  ]
+}

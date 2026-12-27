@@ -187,6 +187,19 @@ extension IETF.RFC.`5322`.DateTime {
 }
 
 extension IETF.RFC.`5322`.DateTime {
+
+    public var isGenerable: Bool {
+        guard timezoneOffsetSeconds % 60 == 0, timezoneOffsetSeconds.magnitude < 360_000 else { return false }
+        let written = Components(
+            secondsSinceEpoch: secondsSinceEpoch,
+            timezoneOffsetSeconds: timezoneOffsetSeconds,
+            isLeapSecond: isLeapSecond
+        )
+        return written.year >= 1900
+    }
+}
+
+extension IETF.RFC.`5322`.DateTime {
     public static func < (lhs: Self, rhs: Self) -> Bool {
         (lhs.secondsSinceEpoch, lhs.isLeapSecond ? 0 : 1) < (rhs.secondsSinceEpoch, rhs.isLeapSecond ? 0 : 1)
     }
