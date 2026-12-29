@@ -173,6 +173,7 @@ let package = Package(
             name: "IETF RFC 5322 Tests",
             dependencies: [
                 .target(name: "IETF RFC 5322"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Time", package: "time"),
