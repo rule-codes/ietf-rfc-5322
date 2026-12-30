@@ -33,4 +33,7 @@
             return code == 0x20 || code == 0x09 || code == 0x0D || code == 0x0A
         }
     }
+
+    extension IETF.RFC.`5322`.Whitespace.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`5322`.Whitespace.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

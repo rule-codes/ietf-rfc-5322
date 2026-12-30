@@ -34,4 +34,7 @@
 
         public static var coder: Coder<ArraySlice<Byte>, [Byte]> { .init() }
     }
+
+    extension IETF.RFC.`5322`.Message.ID.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`5322`.Message.ID.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

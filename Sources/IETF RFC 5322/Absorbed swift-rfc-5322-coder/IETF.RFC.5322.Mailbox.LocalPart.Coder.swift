@@ -26,4 +26,7 @@
             IETF.RFC.`5322`.Scan.append(output.description, into: &buffer)
         }
     }
+
+    extension IETF.RFC.`5322`.Mailbox.LocalPart.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`5322`.Mailbox.LocalPart.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif
