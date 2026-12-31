@@ -122,7 +122,7 @@
       "tests": ["a year before 1900 or of one digit is refused", "a year of two or three digits counts from 1900 or 2000"]
     },
     {
-      "clauses": ["rule time", "rule time-of-day"],
+      "clauses": ["rule time", "rule time-of-day", "rule hour", "rule minute", "rule second"],
       "code": ["IETF.RFC.5322.DateTime.init"],
       "tests": ["hour, minute and second are two digits", "accepts a missing day of week and seconds", "the last value of each time field is accepted", "a fault in a date is named with its text"]
     },
