@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public enum Path: Hashable, Sendable {
+    @frozen public enum Path: Hashable {
 
         case empty
 

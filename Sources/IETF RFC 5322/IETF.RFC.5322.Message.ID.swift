@@ -12,7 +12,7 @@ import INCITS_4
 
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public struct ID: Hashable, Sendable {
+    @frozen public struct ID: Hashable {
 
         public let idLeft: String
 

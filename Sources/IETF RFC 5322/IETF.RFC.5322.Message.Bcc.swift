@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public enum Bcc: Hashable, Sendable {
+    @frozen public enum Bcc: Hashable {
 
         case removed
 

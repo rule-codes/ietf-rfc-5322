@@ -3,7 +3,7 @@ public import Cursor
 public import IETF_RFC_1123
 
 extension IETF.RFC.`5322` {
-    @frozen public struct Domain: Hashable, Sendable {
+    @frozen public struct Domain: Hashable {
 
         package let form: Form
 

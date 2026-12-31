@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public struct Reply: Hashable, Sendable {
+    @frozen public struct Reply: Hashable {
 
         public let to: IETF.RFC.`5322`.Address.List?
 

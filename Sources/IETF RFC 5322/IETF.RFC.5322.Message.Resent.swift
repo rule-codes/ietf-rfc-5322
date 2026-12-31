@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public struct Resent: Hashable, Sendable {
+    @frozen public struct Resent: Hashable {
 
         public let date: IETF.RFC.`5322`.DateTime
 

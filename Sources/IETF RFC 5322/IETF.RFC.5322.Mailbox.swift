@@ -13,7 +13,7 @@ import Standard_Library_Extensions
 
 extension IETF.RFC.`5322` {
 
-    @frozen public struct Mailbox: Hashable, Sendable {
+    @frozen public struct Mailbox: Hashable {
 
         public let displayName: String?
 

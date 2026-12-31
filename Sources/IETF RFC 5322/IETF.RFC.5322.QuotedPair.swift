@@ -2,7 +2,7 @@ public import Byte
 public import Cursor
 
 extension IETF.RFC.`5322` {
-    @frozen public struct QuotedPair: Hashable, Sendable {
+    @frozen public struct QuotedPair: Hashable {
 
         public let byte: Byte
     }

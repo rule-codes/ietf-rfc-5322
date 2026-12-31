@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public struct Raw: Hashable, Sendable {
+    @frozen public struct Raw: Hashable {
 
         public let fields: [Field]
 

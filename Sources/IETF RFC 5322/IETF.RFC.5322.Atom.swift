@@ -3,7 +3,7 @@ public import Byte
 public import Cursor
 
 extension IETF.RFC.`5322` {
-    @frozen public struct Atom: Hashable, Sendable {
+    @frozen public struct Atom: Hashable {
 
         public let text: String
 

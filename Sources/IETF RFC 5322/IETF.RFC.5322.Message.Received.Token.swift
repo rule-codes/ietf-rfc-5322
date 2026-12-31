@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Message.Received {
 
-    @frozen public enum Token: Hashable, Sendable {
+    @frozen public enum Token: Hashable {
 
         case word(IETF.RFC.`5322`.Word)
 

@@ -2,7 +2,7 @@ public import Byte
 public import Cursor
 
 extension IETF.RFC.`5322` {
-    @frozen public enum Address: Hashable, Sendable {
+    @frozen public enum Address: Hashable {
 
         case mailbox(Mailbox)
 

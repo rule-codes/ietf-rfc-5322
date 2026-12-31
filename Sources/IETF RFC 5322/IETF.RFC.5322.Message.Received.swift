@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public struct Received: Hashable, Sendable {
+    @frozen public struct Received: Hashable {
 
         public let tokens: [Token]
 

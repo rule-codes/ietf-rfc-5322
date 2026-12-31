@@ -2,7 +2,7 @@ public import Byte
 public import Cursor
 
 extension IETF.RFC.`5322`.Whitespace {
-    @frozen public struct Folding: Hashable, Sendable {
+    @frozen public struct Folding: Hashable {
 
         public let text: [Byte]
     }

@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public struct Originator: Hashable, Sendable {
+    @frozen public struct Originator: Hashable {
 
         public let from: IETF.RFC.`5322`.Address.List
 

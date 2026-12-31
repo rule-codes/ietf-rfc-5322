@@ -1,6 +1,6 @@
 extension IETF.RFC.`5322`.Message {
 
-    @frozen public struct Trace: Hashable, Sendable {
+    @frozen public struct Trace: Hashable {
 
         public let returnPath: Path?
 

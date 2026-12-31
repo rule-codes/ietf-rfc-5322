@@ -2,7 +2,7 @@ public import Byte
 public import Cursor
 
 extension IETF.RFC.`5322` {
-    @frozen public enum Word: Hashable, Sendable {
+    @frozen public enum Word: Hashable {
 
         case atom(Atom)
 
