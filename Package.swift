@@ -167,6 +167,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 5322"),
                 .target(name: "IETF RFC 5322 Foundation Integration"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
