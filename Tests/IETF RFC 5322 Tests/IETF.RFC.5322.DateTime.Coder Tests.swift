@@ -38,7 +38,7 @@
             #expect(date.timezoneOffsetSeconds == -18000)
         }
 
-        @Test
+        @Test(.tags(.`rule time`, .`rule time-of-day`, .`rule hour`, .`rule minute`, .`rule second`))
         func `accepts a missing day of week and seconds`() throws {
             var input = [Byte](utf8: "15 Nov 1994 08:12 +0200")[...]
             let date = try IETF.RFC.`5322`.DateTime.coder.parse(&input)

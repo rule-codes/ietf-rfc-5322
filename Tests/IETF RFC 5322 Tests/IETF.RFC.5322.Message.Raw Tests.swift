@@ -25,7 +25,7 @@ struct `IETF.RFC.5322.Message.Raw Tests` {
         ("\nbody", [], "body"),
     ]
 
-    @Test(arguments: texts)
+    @Test(.tags(.`section 2.1`), arguments: texts)
     func `a message splits into its fields and its body`(_ message: String, _ fields: [String], _ body: String?) {
         let raw = Raw([Byte](utf8: message))
         #expect(raw.fields.map(\.bytes).map(Self.text) == fields)

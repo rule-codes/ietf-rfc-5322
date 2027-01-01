@@ -71,7 +71,7 @@
                 #expect(!rendered.contains("bcc@example.com"))
             }
 
-            @Test
+            @Test(.tags(.`section 3.6.8`, .`rule optional-field`))
             func `renders Cc, Reply-To and additional headers`() throws {
                 let message = try IETF.RFC.`5322`.Message(
                     from: IETF.RFC.`5322`.Mailbox("sender@example.com"),
@@ -128,7 +128,7 @@
                 #expect(String(mailbox) == "\"Doe, John\" <john@example.com>")
             }
 
-            @Test
+            @Test(.tags(.`section 2.1.1`, .`section 2.2.3`))
             func `folds a long subject at whitespace within the line length`() throws {
                 let subject = Array(repeating: "word", count: 60).joined(separator: " ")
                 let message = try IETF.RFC.`5322`.Message(

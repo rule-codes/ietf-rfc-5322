@@ -27,7 +27,7 @@ struct `IETF.RFC.5322.Group Tests` {
         ("g:;(a", .token(.unterminatedComment)),
     ]
 
-    @Test(arguments: faults)
+    @Test(.tags(.`rule group`, .`rule group-list`), arguments: faults)
     func `reading text that is no group fails and takes nothing`(
         _ text: String,
         _ error: IETF.RFC.`5322`.Mailbox.Error

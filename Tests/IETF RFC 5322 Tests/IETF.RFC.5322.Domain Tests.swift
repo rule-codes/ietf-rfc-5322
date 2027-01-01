@@ -21,12 +21,12 @@ struct `IETF.RFC.5322.Domain Tests` {
         ("a..b", .invalid("a..b")), ("a.", .invalid("a.")), ("", .invalid("")), ("[é]", .invalid("[é]")),
     ]
 
-    @Test(arguments: faults)
+    @Test(.tags(.`rule domain`, .`rule domain-literal`, .`rule dtext`), arguments: faults)
     func `text that is no domain is refused with its fault`(_ text: String, _ error: IETF.RFC.`5322`.Domain.Error) {
         #expect(throws: error) { try IETF.RFC.`5322`.Domain(text) }
     }
 
-    @Test
+    @Test(.tags(.`rule obs-dtext`))
     func `a literal holds its meaning and is written with its escapes`() throws {
         let domain = try IETF.RFC.`5322`.Domain("[!Z \r\n ^~\\[\u{1}]")
         #expect(domain.literal == "!Z^~[\u{1}")

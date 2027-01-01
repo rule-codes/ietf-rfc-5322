@@ -11,7 +11,7 @@ struct `IETF.RFC.5322.Mailbox.LocalPart Tests` {
         ("a@..", .invalidDotAtom),
     ]
 
-    @Test(arguments: faults)
+    @Test(.tags(.`rule local-part`), arguments: faults)
     func `text that is no local part is refused with its fault`(
         _ text: String,
         _ error: IETF.RFC.`5322`.Mailbox.LocalPart.Error

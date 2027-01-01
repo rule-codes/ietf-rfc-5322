@@ -11,7 +11,7 @@ private func input(_ text: String) -> ArraySlice<Byte> {
 @Suite
 struct `IETF.RFC.5322.Token Tests` {
 
-    @Test
+    @Test(.tags(.`section 3.2.1`, .`rule quoted-pair`, .`rule obs-qp`))
     func `the backslash of a quoted pair is not part of the value`() throws {
         var pair = input("\\)x")
         #expect(IETF.RFC.`5322`.QuotedPair.read(&pair)?.byte == Byte(bitPattern: 0x29))
@@ -23,7 +23,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(alone == input("\\"))
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.2`, .`rule CFWS`, .`section 4.2`, .`rule FWS`, .`rule obs-FWS`))
     func `folding white space keeps its spaces and drops its line breaks`() {
         var folded = input(" \r\n \t\r\n x")
         #expect(IETF.RFC.`5322`.Whitespace.Folding.read(&folded)?.text == [Byte](utf8: "  \t "))
@@ -36,7 +36,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(lone == input("\r x"))
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.2`, .`rule CFWS`, .`rule ctext`, .`rule ccontent`, .`rule comment`, .`rule obs-ctext`))
     func `a comment of appendix A.5 is read with its quoted pair and nested comments`() throws {
         var quoted = input("(A nice \\) chap) <")
         #expect(try IETF.RFC.`5322`.Comment.read(&quoted)?.text == "A nice ) chap")
@@ -46,7 +46,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(try IETF.RFC.`5322`.Comment("a(b)").description == "(a\\(b\\))")
     }
 
-    @Test
+    @Test(.tags(.`rule ctext`, .`rule ccontent`, .`rule comment`, .`rule obs-ctext`))
     func `an unterminated comment is refused`() {
         var open = input("(a (b)")
         #expect(throws: IETF.RFC.`5322`.Token.Error.unterminatedComment) {
@@ -55,7 +55,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(open == input("(a (b)"))
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.2`, .`rule CFWS`))
     func `a run of comments and folding is one piece of CFWS`() throws {
         var run = input("\r\n        (a) (b)\r\n  x")
         let read = try IETF.RFC.`5322`.CFWS.read(&run)
@@ -63,7 +63,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(run == input("x"))
     }
 
-    @Test
+    @Test(.tags(.`section 3.2`, .`section 3.2.3`, .`rule atext`, .`rule atom`, .`rule specials`, .`rule dot-atom-text`, .`rule dot-atom`))
     func `atoms and dot atoms leave out the comments around them`() throws {
         var atom = input("(c) Pete(his account)@silly.test")
         #expect(try IETF.RFC.`5322`.Atom.read(&atom)?.text == "Pete")
@@ -75,7 +75,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(!IETF.RFC.`5322`.isSpecial(.init(unchecked: Byte(bitPattern: 0x20))))
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.4`, .`rule qtext`, .`rule qcontent`, .`rule quoted-string`, .`rule obs-qtext`))
     func `the value of a quoted string is its meaning`() throws {
         var quoted = input(" \"Giant; \\\"Big\\\"\r\n Box\" <")
         #expect(try IETF.RFC.`5322`.QuotedString.read(&quoted)?.text == "Giant; \"Big\" Box")
@@ -84,7 +84,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(throws: IETF.RFC.`5322`.Token.Error.self) { try IETF.RFC.`5322`.QuotedString("a\r\nb") }
     }
 
-    @Test
+    @Test(.tags(.`section 3.2`, .`section 3.2.5`, .`rule word`, .`rule phrase`, .`rule obs-phrase`))
     func `a word is an atom or a quoted string`() throws {
         var word = input("\"Mary Smith\" x")
         #expect(try IETF.RFC.`5322`.Word.read(&word)?.text == "Mary Smith")
@@ -94,7 +94,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(try IETF.RFC.`5322`.Word.read(&spaced)?.description == "c")
     }
 
-    @Test
+    @Test(.tags(.`section 3.2`, .`section 3.2.5`, .`rule word`, .`rule phrase`, .`rule obs-phrase`))
     func `a phrase takes a period in a name and joins its words by one space`() throws {
         var phrase = input("Joe Q. (the)\r\n Public <")
         #expect(try IETF.RFC.`5322`.Phrase.read(&phrase)?.text == "Joe Q. Public")
@@ -106,7 +106,7 @@ struct `IETF.RFC.5322.Token Tests` {
         #expect(try IETF.RFC.`5322`.Phrase.read(&period) == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1`, .`rule obs-NO-WS-CTL`, .`rule obs-phrase-list`))
     func `an obsolete phrase list may have empty members`() throws {
         var list = input(", one, (nothing), ,\"two words\",")
         let read = try IETF.RFC.`5322`.Phrase.List.read(&list)

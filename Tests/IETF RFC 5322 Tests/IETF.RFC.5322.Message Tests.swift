@@ -138,11 +138,14 @@ struct `IETF.RFC.5322.Message Tests` {
         }
     }
 
-    @Test(arguments: [
-        "From", "Sender", "to", "Cc", "Bcc", "Reply-To", "Date", "Subject", "Message-ID", "In-Reply-To", "References",
-        "Comments", "Keywords", "Return-Path", "Received", "Resent-From", "Resent-Sender", "Resent-To", "Resent-Cc",
-        "Resent-Bcc", "Resent-Reply-To", "Resent-Date", "Resent-Message-ID",
-    ])
+    @Test(
+        .tags(.`section 3.6.8`, .`rule optional-field`),
+        arguments: [
+            "From", "Sender", "to", "Cc", "Bcc", "Reply-To", "Date", "Subject", "Message-ID", "In-Reply-To", "References",
+            "Comments", "Keywords", "Return-Path", "Received", "Resent-From", "Resent-Sender", "Resent-To", "Resent-Cc",
+            "Resent-Bcc", "Resent-Reply-To", "Resent-Date", "Resent-Message-ID",
+        ]
+    )
     func `a field the message states is refused among the additional headers`(name: String) throws {
         let mailbox = try IETF.RFC.`5322`.Mailbox("a@b.com")
         let header = try IETF.RFC.`5322`.Header(name: .init(name), value: .init("x"))

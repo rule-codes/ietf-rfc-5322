@@ -6,7 +6,7 @@
     @Suite
     struct `IETF.RFC.5322.Message+read Tests` {
 
-        @Test
+        @Test(.tags(.`section 3.6.1`, .`rule orig-date`))
         func `A.1.1, one author to one recipient, and with a Sender`() throws {
             let message = try read(Self.hello)
             #expect(message.originator.from.description == "John Doe <jdoe@machine.example>")
@@ -22,7 +22,7 @@
             try same(sent)
         }
 
-        @Test
+        @Test(.tags(.`section A.1.2`))
         func `A.1.2, different types of mailboxes`() throws {
             let message = try read(
                 """
@@ -41,7 +41,7 @@
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`section A.1.3`))
         func `A.1.3, group addresses`() throws {
             let message = try read(
                 """
@@ -59,7 +59,7 @@
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`rule reply-to`, .`section 3.6.4`, .`rule message-id`, .`rule in-reply-to`, .`rule references`, .`section A.2`))
         func `A.2, a message, its reply and the reply to that`() throws {
             let second = try read(
                 """
@@ -97,7 +97,7 @@
             try same(third)
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.6`, .`rule resent-date`, .`rule resent-from`, .`rule resent-sender`, .`rule resent-to`, .`rule resent-cc`, .`rule resent-msg-id`, .`section A.3`))
         func `A.3, resent fields`() throws {
             let block = """
                 Resent-From: Mary Smith <mary@example.net>\r
@@ -121,7 +121,7 @@
             try same(twice)
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.7`, .`rule trace`, .`rule return`, .`rule path`, .`rule received`, .`rule received-token`, .`section A.4`))
         func `A.4, trace fields`() throws {
             let message = try read(
                 """
@@ -152,10 +152,13 @@
             try same(message)
         }
 
-        @Test(arguments: [
-            "<pete@silly.test(his host)>",
-            "<pete(his account)@silly.test(his host)>",
-        ])
+        @Test(
+            .tags(.`section A.5`),
+            arguments: [
+                "<pete@silly.test(his host)>",
+                "<pete(his account)@silly.test(his host)>",
+            ]
+        )
         func `A.5, white space and comments, and errata 2515 and 2579`(pete: String) throws {
             for chris in ["<c@(Chris's host.)public.example>", "<c@public.example(Chris's host.)>"] {
                 let message = try read(
@@ -189,7 +192,7 @@
             }
         }
 
-        @Test
+        @Test(.tags(.`section 3.1`, .`section 4`, .`section A.6.1`))
         func `A.6.1, obsolete addressing`() throws {
             let message = try read(
                 """
@@ -206,7 +209,7 @@
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`section A.6.2`))
         func `A.6.2, an obsolete date`() throws {
             let message = try read(
                 """
@@ -224,7 +227,7 @@
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`section 3.1`, .`section 4`, .`section A.6.3`))
         func `A.6.3, obsolete white space and comments, with the line of two spaces`() throws {
             let message = try read(
                 """
@@ -247,7 +250,7 @@
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.7`, .`rule trace`, .`rule return`, .`rule path`, .`rule received`, .`rule received-token`))
         func `a Return-Path with an address is read`() throws {
             let message = try read(
                 """
@@ -267,7 +270,7 @@
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`section 2.1`, .`section 3.5`, .`rule message`))
         func `a message without a body and one with an empty body are told apart`() throws {
             let head = "From: a@example.com\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\n"
             let without = try read(head)
@@ -282,7 +285,7 @@
             try same(empty)
         }
 
-        @Test
+        @Test(.tags(.`section 2.2.1`, .`rule unstructured`, .`rule obs-utext`, .`rule obs-unstruct`))
         func `a header section is read in order with every field kept`() throws {
             let raw = IETF.RFC.`5322`.Message.Raw(
                 bytes("X-B: 2\r\nSubject : one\r\n two\r\nX-A: 1\r\nX-B: 3\r\n\r\nbody")
@@ -301,7 +304,7 @@
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`rule obs-body`))
         func `a body with bare CR, bare LF or NUL is read and written as it is`() throws {
             let body = "a\rb\nc\u{0}d\r\n\r"
             let message = try read("From: a@example.com\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\n\r\n" + body)
@@ -320,7 +323,28 @@
             try same(message)
         }
 
-        @Test
+        @Test(
+            .tags(
+                .`section 4.5`,
+                .`section 4.5.1`,
+                .`section 4.5.2`,
+                .`section 4.5.5`,
+                .`section 4.5.8`,
+                .`rule obs-fields`,
+                .`rule obs-orig-date`,
+                .`rule obs-from`,
+                .`rule obs-sender`,
+                .`rule obs-reply-to`,
+                .`rule obs-subject`,
+                .`rule obs-comments`,
+                .`rule obs-keywords`,
+                .`rule obs-optional`,
+                .`section 4.5.3`,
+                .`rule obs-to`,
+                .`rule obs-cc`,
+                .`rule obs-bcc`
+            )
+        )
         func `fields stand in any order, To, Cc and Bcc are joined, and no other field is lost`() throws {
             let message = try read(
                 """
@@ -351,7 +375,22 @@
             try same(message)
         }
 
-        @Test
+        @Test(
+            .tags(
+                .`section 4.5.6`,
+                .`rule obs-resent-from`,
+                .`rule obs-resent-send`,
+                .`rule obs-resent-date`,
+                .`rule obs-resent-to`,
+                .`rule obs-resent-cc`,
+                .`rule obs-resent-bcc`,
+                .`rule obs-resent-mid`,
+                .`rule obs-resent-rply`,
+                .`section 4.5.7`,
+                .`rule obs-return`,
+                .`rule obs-received`
+            )
+        )
         func `resent blocks keep Resent-Reply-To as trace information, and a Received may lack its date`() throws {
             let message = try read(
                 """
@@ -383,19 +422,22 @@
             try same(message)
         }
 
-        @Test(arguments: [
-            ("From: a@example.com\r\nno colon here\r\n", "colon"),
-            ("From: a@example.com\r\nSubject: Caf\u{E9}\r\n", "Subject"),
-            ("From: not an address\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\n", "From"),
-            ("From: a@example.com\r\nDate: yesterday\r\n", "Date"),
-            ("From: a@example.com\r\n", "no Date"),
-            ("Date: Thu, 1 Jan 1970 00:00:00 +0000\r\n", "no From"),
-            ("From: a@example.com, b@example.com\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\n", "no Sender"),
-            (
-                "Resent-From: a@example.com\r\nFrom: a@example.com\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\n",
-                "no Resent-Date"
-            ),
-        ])
+        @Test(
+            .tags(.`section 3.6`, .`rule fields`, .`section 3.6.1`, .`rule orig-date`),
+            arguments: [
+                ("From: a@example.com\r\nno colon here\r\n", "colon"),
+                ("From: a@example.com\r\nSubject: Caf\u{E9}\r\n", "Subject"),
+                ("From: not an address\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\n", "From"),
+                ("From: a@example.com\r\nDate: yesterday\r\n", "Date"),
+                ("From: a@example.com\r\n", "no Date"),
+                ("Date: Thu, 1 Jan 1970 00:00:00 +0000\r\n", "no From"),
+                ("From: a@example.com, b@example.com\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\n", "no Sender"),
+                (
+                    "Resent-From: a@example.com\r\nFrom: a@example.com\r\nDate: Thu, 1 Jan 1970 00:00:00 +0000\r\n",
+                    "no Resent-Date"
+                ),
+            ]
+        )
         func `what does not fit is a typed error and the raw fields stay`(text: String, fault: String) throws {
             let raw = IETF.RFC.`5322`.Message.Raw(bytes(text))
             let error = #expect(throws: IETF.RFC.`5322`.Message.Raw.Error.self) {
@@ -448,7 +490,7 @@
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.7`, .`rule trace`, .`rule return`, .`rule path`, .`rule received`, .`rule received-token`))
         func `a Received names an address without angle brackets`() throws {
             let message = try read("Received: for a@x.test; Thu, 1 Jan 1970 00:00:00 +0000\r\n" + Self.hello)
             guard case .trace(let trace)? = message.blocks.first, let received = trace.received.first,
@@ -471,14 +513,14 @@
             #expect(message.additionalHeaders.map(\.description) == ["In-Reply-To: your letter", "References: my letter"])
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.3`, .`rule to`, .`rule cc`, .`rule bcc`, .`section 4.5.3`, .`rule obs-to`, .`rule obs-cc`, .`rule obs-bcc`))
         func `blind recipients are read and kept`() throws {
             let message = try read("Bcc: a@x.test\r\nBcc: b@x.test\r\n" + Self.hello)
             #expect(message.destination.bcc?.description == "a@x.test, b@x.test")
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.7`, .`rule trace`, .`rule return`, .`rule path`, .`rule received`, .`rule received-token`))
         func `comments are read in order, and a header after a return path belongs to its trace`() throws {
             let message = try read(
                 "Return-Path: <>\r\nX-Scan: clean\r\nReceived: from [192.0.2.1]; Thu, 1 Jan 1970 00:00:00 +0000\r\n"
@@ -508,7 +550,10 @@
             ("Resent-Bcc: c@x.test", 2), ("Resent-Message-ID: <2@x.test>", 2), ("Resent-Reply-To: c@x.test", 1),
         ]
 
-        @Test(arguments: resent)
+        @Test(
+            .tags(.`section 3.6.6`, .`rule resent-date`, .`rule resent-from`, .`rule resent-sender`, .`rule resent-to`, .`rule resent-cc`, .`rule resent-msg-id`, .`rule resent-bcc`),
+            arguments: resent
+        )
         func `a repeated resent field starts another block, once the open one is complete`(
             _ field: String,
             _ count: Int
@@ -542,7 +587,7 @@
             try same(message)
         }
 
-        @Test
+        @Test(.tags(.`rule resent-bcc`))
         func `an incomplete resent block takes another recipient field`() throws {
             let message = try read(
                 "Resent-To: a@x.test\r\nResent-To: b@x.test\r\nResent-Cc: a@x.test\r\nResent-Cc: b@x.test\r\n"

@@ -21,14 +21,14 @@ struct `IETF.RFC.5322.Header Tests` {
         #expect(header.value == "custom value")
     }
 
-    @Test
+    @Test(.tags(.`section 2.2`, .`section 3.6.8`, .`rule optional-field`))
     func `a header reads from its field form`() throws {
         let header = try IETF.RFC.`5322`.Header("Subject: Hello")
         #expect(header.name == .subject)
         #expect(header.value == "Hello")
     }
 
-    @Test
+    @Test(.tags(.`section 2.2`))
     func `header names compare case-insensitively`() throws {
         let lower = try IETF.RFC.`5322`.Header.Name("content-type")
         let mixed = try IETF.RFC.`5322`.Header.Name("Content-Type")

@@ -45,7 +45,7 @@ struct `IETF.RFC.5322.DateTime.Components Tests` {
         #expect(throws: Components.Error.weekdayOutOfRange(7)) { try Self.components(weekday: 7) }
     }
 
-    @Test
+    @Test(.tags(.`rule day-of-week`, .`rule day-name`))
     func `seven days in a row have seven weekdays, from Sunday`() {
         let sunday: Int64 = 1_609_632_000
         let days = (0..<7).map { IETF.RFC.`5322`.DateTime(secondsSinceEpoch: sunday + $0 * 86_400) }

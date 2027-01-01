@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct `IETF.RFC.5322.Mailbox Tests` {
 
-    @Test
+    @Test(.tags(.`section 3.4.1`, .`rule addr-spec`))
     func `a mailbox reads a bare address`() throws {
         let mailbox = try IETF.RFC.`5322`.Mailbox("user@example.com")
         #expect(mailbox.localPart.description == "user")
@@ -70,7 +70,7 @@ struct `IETF.RFC.5322.Mailbox Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`rule local-part`))
     func `the whole atext alphabet fits in one local part`() throws {
         let localPart = "test!#$%&'*+-/=?^_`{|}~user"
         let mailbox = try IETF.RFC.`5322`.Mailbox("\(localPart)@example.com")
@@ -99,7 +99,7 @@ struct `IETF.RFC.5322.Mailbox Tests` {
         #expect(mailbox.description == "user@example.com")
     }
 
-    @Test
+    @Test(.tags(.`section 3.4`, .`rule address`, .`rule mailbox`, .`rule name-addr`, .`rule angle-addr`, .`rule display-name`, .`rule mailbox-list`, .`rule address-list`))
     func `a mailbox with a display name renders as name-addr`() throws {
         let mailbox = try IETF.RFC.`5322`.Mailbox(
             displayName: "John Doe",
@@ -136,7 +136,7 @@ struct `IETF.RFC.5322.Mailbox Tests` {
         #expect(mailbox.description == text)
     }
 
-    @Test
+    @Test(.tags(.`section 3.4.1`, .`rule addr-spec`))
     func `text without an at sign is rejected`() {
         #expect(throws: IETF.RFC.`5322`.Mailbox.Error.missingAtSign) {
             _ = try IETF.RFC.`5322`.Mailbox("userexample.com")

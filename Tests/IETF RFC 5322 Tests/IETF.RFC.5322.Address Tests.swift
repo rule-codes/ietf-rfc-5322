@@ -10,7 +10,7 @@ import Testing
 @Suite
 struct `IETF.RFC.5322.Address Tests` {
 
-    @Test
+    @Test(.tags(.`section 3.4`, .`rule address`, .`rule mailbox`, .`rule name-addr`, .`rule angle-addr`, .`rule display-name`, .`rule mailbox-list`, .`rule address-list`))
     func `A.1.2 reads each form of mailbox`() throws {
         let from = try IETF.RFC.`5322`.Mailbox(#""Joe Q. Public" <john.q.public@example.com>"#)
         #expect(from.displayName == "Joe Q. Public")
@@ -24,7 +24,20 @@ struct `IETF.RFC.5322.Address Tests` {
         #expect(cc.description == #"boss@nil.test, "Giant; \"Big\" Box" <sysservices@example.net>"#)
     }
 
-    @Test
+    @Test(
+        .tags(
+            .`section 3.4`,
+            .`rule address`,
+            .`rule mailbox`,
+            .`rule name-addr`,
+            .`rule angle-addr`,
+            .`rule display-name`,
+            .`rule mailbox-list`,
+            .`rule address-list`,
+            .`rule group`,
+            .`rule group-list`
+        )
+    )
     func `A.1.3 reads a group and an empty group`() throws {
         let text = "A Group:Ed Jones <c@a.test>,joe@where.test,John <jdoe@one.test>;"
         let to = try IETF.RFC.`5322`.Address.List(text)
@@ -43,7 +56,21 @@ struct `IETF.RFC.5322.Address Tests` {
         }
     }
 
-    @Test
+    @Test(
+        .tags(
+            .`section 2.2.2`,
+            .`section 3.4`,
+            .`rule address`,
+            .`rule mailbox`,
+            .`rule name-addr`,
+            .`rule angle-addr`,
+            .`rule display-name`,
+            .`rule mailbox-list`,
+            .`rule address-list`,
+            .`rule group`,
+            .`rule group-list`
+        )
+    )
     func `A.5 reads comments and folding between the tokens`() throws {
         let from = try IETF.RFC.`5322`.Mailbox(#"Pete(A nice \) chap) <pete(his account)@silly.test(his host)>"#)
         #expect(from.displayName == "Pete")
@@ -62,7 +89,7 @@ struct `IETF.RFC.5322.Address Tests` {
         #expect(legacy.address == "joe@example.org")
     }
 
-    @Test
+    @Test(.tags(.`section 4.4`, .`rule obs-angle-addr`, .`rule obs-route`, .`rule obs-domain-list`, .`rule obs-mbox-list`, .`rule obs-addr-list`, .`rule obs-group-list`, .`rule obs-domain`))
     func `A.6.1 reads a route, empty members, a bare period and an obsolete domain`() throws {
         #expect(
             try IETF.RFC.`5322`.Mailbox("Joe Q. Public <john.q.public@example.com>").description
@@ -72,7 +99,7 @@ struct `IETF.RFC.5322.Address Tests` {
         #expect(to.description == "Mary Smith <mary@example.net>, jdoe@test.example")
     }
 
-    @Test
+    @Test(.tags(.`rule obs-domain`))
     func `A.6.3 reads comments inside a domain and a folded mailbox`() throws {
         let from = try IETF.RFC.`5322`.Mailbox("John Doe <jdoe@machine(comment).  example>")
         #expect(from.address == "jdoe@machine.example")
@@ -80,7 +107,7 @@ struct `IETF.RFC.5322.Address Tests` {
         #expect(to.description == "Mary Smith <mary@example.net>")
     }
 
-    @Test
+    @Test(.tags(.`section 4.4`, .`rule obs-angle-addr`, .`rule obs-route`, .`rule obs-domain-list`, .`rule obs-mbox-list`, .`rule obs-addr-list`, .`rule obs-group-list`))
     func `lists take empty members and need one address`() throws {
         #expect(try IETF.RFC.`5322`.Mailbox.List(",, a@b.example ,,").mailboxes.count == 1)
         #expect(try IETF.RFC.`5322`.Group("g: , , ;").mailboxes.isEmpty)
@@ -95,7 +122,10 @@ struct `IETF.RFC.5322.Address Tests` {
         }
     }
 
-    @Test(arguments: ["<a@b.example> junk", "Re: me <a@b.example>", "a@b.example c@d.example", "a@b@c"])
+    @Test(
+        .tags(.`section 3.4`, .`rule address`, .`rule mailbox`, .`rule name-addr`, .`rule angle-addr`, .`rule display-name`, .`rule mailbox-list`, .`rule address-list`),
+        arguments: ["<a@b.example> junk", "Re: me <a@b.example>", "a@b.example c@d.example", "a@b@c"]
+    )
     func `text after or before a mailbox is refused`(_ text: String) {
         #expect(throws: IETF.RFC.`5322`.Mailbox.Error.self) { try IETF.RFC.`5322`.Mailbox(text) }
     }
@@ -111,7 +141,7 @@ struct `IETF.RFC.5322.Address Tests` {
         #expect(try IETF.RFC.`5322`.Mailbox(#""" <one@y.test>"#).displayName == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 3.4.1`, .`rule addr-spec`, .`rule domain`, .`rule domain-literal`, .`rule dtext`))
     func `a domain is a host name, a dot-atom or a literal`() throws {
         let literal = try IETF.RFC.`5322`.Mailbox("user@[192.0.2.1]")
         #expect(literal.domain.literal == "192.0.2.1")
@@ -133,7 +163,7 @@ struct `IETF.RFC.5322.Address Tests` {
         #expect(throws: IETF.RFC.`5322`.Domain.Error.self) { try IETF.RFC.`5322`.Domain("[a[b]") }
     }
 
-    @Test
+    @Test(.tags(.`section 3.4.1`, .`rule addr-spec`, .`rule local-part`, .`rule obs-local-part`))
     func `a local part is equal and written by its meaning`() throws {
         let quoted = try IETF.RFC.`5322`.Mailbox.LocalPart(#""abc""#)
         #expect(quoted == (try IETF.RFC.`5322`.Mailbox.LocalPart("abc")))

@@ -13,7 +13,7 @@ struct `IETF.RFC.5322.Header.Value Tests` {
         ("a\r\n b", "a b"), ("\r\n b", "b"), ("a\r\n\tb\r\n c", "a\tb c"), ("a\r\n \r\n b", "a  b"),
     ]
 
-    @Test(arguments: texts)
+    @Test(.tags(.`section 2.2.1`, .`rule unstructured`, .`rule obs-utext`, .`rule obs-unstruct`), arguments: texts)
     func `a value drops its folds and the white space before it`(_ text: String, _ value: String) throws {
         #expect(try Value(text).rawValue == value)
         #expect(try Value(ascii: [Byte](utf8: text)).rawValue == value)

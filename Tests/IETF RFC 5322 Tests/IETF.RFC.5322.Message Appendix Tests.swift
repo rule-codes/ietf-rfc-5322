@@ -7,7 +7,21 @@
         @Suite
         struct Appendix {
 
-            @Test
+            @Test(
+                .tags(
+                    .`section 3.5`,
+                    .`rule message`,
+                    .`section 3.6.1`,
+                    .`rule orig-date`,
+                    .`section 3.6.2`,
+                    .`rule from`,
+                    .`rule sender`,
+                    .`section 3.6.5`,
+                    .`rule subject`,
+                    .`rule comments`,
+                    .`rule keywords`
+                )
+            )
             func `A.1.1, one author to one recipient, and with a Sender`() throws {
                 let written = """
                     From: John Doe <jdoe@machine.example>\r
@@ -27,7 +41,7 @@
                 )
             }
 
-            @Test
+            @Test(.tags(.`section 3.6.3`, .`rule to`, .`rule cc`, .`rule bcc`, .`section A.1.2`))
             func `A.1.2, different types of mailboxes`() throws {
                 let message = try IETF.RFC.`5322`.Message(
                     originator: .init(from: .init("\"Joe Q. Public\" <john.q.public@example.com>")),
@@ -52,7 +66,7 @@
                 )
             }
 
-            @Test
+            @Test(.tags(.`section A.1.3`))
             func `A.1.3, group addresses`() throws {
                 let message = try IETF.RFC.`5322`.Message(
                     originator: .init(from: .init("Pete <pete@silly.example>")),
@@ -77,7 +91,7 @@
                 )
             }
 
-            @Test
+            @Test(.tags(.`rule reply-to`, .`section 3.6.4`, .`rule message-id`, .`rule in-reply-to`, .`rule references`, .`section A.2`))
             func `A.2, a message, its reply and the reply to that`() throws {
                 let answer = IETF.RFC.`5322`.Message.Reply(answering: [try hello()])
                 let second = try IETF.RFC.`5322`.Message(
@@ -131,7 +145,20 @@
                 )
             }
 
-            @Test
+            @Test(
+                .tags(
+                    .`section 3.6`,
+                    .`rule fields`,
+                    .`section 3.6.6`,
+                    .`rule resent-date`,
+                    .`rule resent-from`,
+                    .`rule resent-sender`,
+                    .`rule resent-to`,
+                    .`rule resent-cc`,
+                    .`rule resent-msg-id`,
+                    .`section A.3`
+                )
+            )
             func `A.3, resent blocks stand first, the newest first`() throws {
                 let earlier = IETF.RFC.`5322`.Message.Resent(
                     date: try .init("Mon, 24 Nov 1997 14:22:01 -0800"),
@@ -164,7 +191,7 @@
                 #expect(try hello(blocks: [.resent(later), .resent(earlier)]).description == above + block + original)
             }
 
-            @Test
+            @Test(.tags(.`section 3.6`, .`rule fields`, .`section 3.6.7`, .`rule trace`, .`rule return`, .`rule path`, .`rule received`, .`rule received-token`, .`section A.4`))
             func `A.4, trace fields stand first and keep their order`() throws {
                 let last = IETF.RFC.`5322`.Message.Received(
                     tokens: [
@@ -202,7 +229,7 @@
                 #expect(IETF.RFC.`5322`.Message.Path.empty.description == "<>")
             }
 
-            @Test
+            @Test(.tags(.`section 3.6.2`, .`rule from`, .`rule sender`))
             func `RFC 6854, groups in From and several authors with a Sender`() throws {
                 #expect(try written(from: "Nightly Monitor Robot:;").hasPrefix("From: Nightly Monitor Robot:;\r\n"))
                 #expect(
@@ -217,7 +244,7 @@
                 )
             }
 
-            @Test
+            @Test(.tags(.`section 3.6.5`, .`rule subject`, .`rule comments`, .`rule keywords`))
             func `Comments and Keywords are written each time they stand`() throws {
                 let message = try IETF.RFC.`5322`.Message(
                     originator: .init(from: .init("a@example.com")),
@@ -229,7 +256,7 @@
                 #expect(message.description.contains("Keywords: swift, \"e-mail, too\"\r\nKeywords: third\r\n"))
             }
 
-            @Test
+            @Test(.tags(.`section 3.6.3`, .`rule to`, .`rule cc`, .`rule bcc`, .`section 5`))
             func `Bcc is removed, kept or emptied, and an empty one may be written`() throws {
                 var message = try IETF.RFC.`5322`.Message(
                     originator: .init(from: .init("a@example.com")),

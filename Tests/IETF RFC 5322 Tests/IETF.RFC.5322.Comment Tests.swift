@@ -18,7 +18,7 @@ struct `IETF.RFC.5322.Comment Tests` {
         #expect(throws: IETF.RFC.`5322`.Token.Error.notGenerable("")) { try IETF.RFC.`5322`.Atom("") }
     }
 
-    @Test
+    @Test(.tags(.`rule ctext`, .`rule ccontent`, .`rule comment`, .`rule obs-ctext`))
     func `a comment holds nested comments to any depth, and obsolete control characters`() throws {
         let depth = 1_000
         let nested = String(repeating: "(", count: depth) + "\u{1}" + String(repeating: ")", count: depth)

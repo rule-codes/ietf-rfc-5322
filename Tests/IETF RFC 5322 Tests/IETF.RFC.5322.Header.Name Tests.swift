@@ -15,7 +15,7 @@ struct `IETF.RFC.5322.Header.Name Tests` {
         ("a\u{7F}", .invalidCharacter("a\u{7F}", code: .del, reason: "Must be printable ASCII except colon")),
     ]
 
-    @Test(arguments: faults)
+    @Test(.tags(.`rule field-name`, .`rule ftext`), arguments: faults)
     func `text that is no field name is refused with its fault`(_ text: String, _ error: Name.Error) {
         #expect(throws: error) { try Name(text) }
         #expect(throws: error) { try Name(ascii: [Byte](utf8: text)) }

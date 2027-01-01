@@ -27,13 +27,13 @@ struct `IETF.RFC.5322.Header+Line Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 2.2.3`))
     func `a body folded twice in a row is unfolded`() throws {
         let header = try IETF.RFC.`5322`.Header("Subject: This\r\n \r\n is a test")
         #expect(header.value == "This  is a test")
     }
 
-    @Test
+    @Test(.tags(.`section 2.2.1`, .`rule unstructured`, .`rule obs-utext`, .`rule obs-unstruct`, .`section 3.1`, .`section 4`))
     func `obsolete characters are read and never written`() throws {
         let header = try IETF.RFC.`5322`.Header("Subject: a\u{0}b\u{1}c\rd\ne")
         #expect(header.value.rawValue == "a\u{0}b\u{1}c\rd\ne")
@@ -41,14 +41,14 @@ struct `IETF.RFC.5322.Header+Line Tests` {
         #expect(header.value.description == "abcde")
     }
 
-    @Test
+    @Test(.tags(.`section 2.2.1`, .`rule unstructured`, .`rule obs-utext`, .`rule obs-unstruct`))
     func `a program still cannot make an obsolete value`() {
         #expect(throws: IETF.RFC.`5322`.Header.Value.Error.self) { try IETF.RFC.`5322`.Header.Value("a\nb") }
         #expect(throws: IETF.RFC.`5322`.Header.Value.Error.self) { try IETF.RFC.`5322`.Header.Value("a\u{1}b") }
         #expect(throws: IETF.RFC.`5322`.Header.Error.self) { try IETF.RFC.`5322`.Header("X: a\r\nBcc: b") }
     }
 
-    @Test
+    @Test(.tags(.`section 3.1`, .`section 4`))
     func `a message refuses a header that was read and may not be written`() throws {
         let header = try IETF.RFC.`5322`.Header("X-Read: a\u{1}b")
         #expect(throws: IETF.RFC.`5322`.Message.Error.ungenerableHeader(header.name)) {
@@ -64,7 +64,7 @@ struct `IETF.RFC.5322.Header+Line Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 2.1.1`, .`section 3.5`, .`rule message`))
     func `a line that cannot be folded under 998 characters is refused`() throws {
         #expect(throws: IETF.RFC.`5322`.Message.Error.lineTooLong(.subject)) {
             try message(subject: String(repeating: "a", count: 1200))
@@ -89,7 +89,7 @@ struct `IETF.RFC.5322.Header+Line Tests` {
             }
         }
 
-        @Test
+        @Test(.tags(.`section 2.2.3`))
         func `a written subject that ends in spaces has no line of only spaces`() throws {
             let subject = String(repeating: "a", count: 60) + " b" + String(repeating: " ", count: 40)
             let written = try message(subject: subject).description
@@ -114,7 +114,7 @@ struct `IETF.RFC.5322.Header+Line Tests` {
             #expect(try IETF.RFC.`5322`.Header.coder.serialize(afterColon).starts(with: [Byte](utf8: "Subject:\r\n a")))
         }
 
-        @Test
+        @Test(.tags(.`section 2.2.3`))
         func `a list of named mailboxes folds after commas and keeps each mailbox whole`() throws {
             let mailboxes = try (1...5).map { number in
                 try IETF.RFC.`5322`.Mailbox("Recipient Number \(number) <recipient.\(number)@example.com>")

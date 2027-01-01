@@ -35,7 +35,7 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(dateTime.timezoneOffsetSeconds == 3600)
     }
 
-    @Test
+    @Test(.tags(.`rule day`, .`rule month`))
     func `a date-time builds from calendar components`() throws {
         let dateTime = try IETF.RFC.`5322`.DateTime(
             year: 2024,
@@ -95,13 +95,13 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(dateTime.description.hasSuffix("+0100"))
     }
 
-    @Test
+    @Test(.tags(.`rule zone`))
     func `the rendered form carries a negative timezone offset`() throws {
         let dateTime = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 1, timezoneOffsetSeconds: -18000)
         #expect(dateTime.description.hasSuffix("-0500"))
     }
 
-    @Test
+    @Test(.tags(.`rule day`, .`rule month`))
     func `the rendered form zero-pads day, hour and minute`() throws {
         let dateTime = try IETF.RFC.`5322`.DateTime(year: 2024, month: 1, day: 5, hour: 9, minute: 3)
         #expect(dateTime.description == "Fri, 05 Jan 2024 09:03:00 +0000")
@@ -138,14 +138,14 @@ struct `IETF.RFC.5322.DateTime Tests` {
         #expect(dateTime.description == text)
     }
 
-    @Test
+    @Test(.tags(.`section 3.3`, .`rule date-time`))
     func `a text form whose day name disagrees with the date is rejected`() {
         #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
             _ = try IETF.RFC.`5322`.DateTime("Mon, 01 Jan 2021 12:00:00 +0000")
         }
     }
 
-    @Test
+    @Test(.tags(.`rule day-of-week`, .`rule day-name`))
     func `a text form without a day name is accepted`() throws {
         let dateTime = try IETF.RFC.`5322`.DateTime("15 Jan 2024 14:30:00 -0800")
         #expect(dateTime == (try IETF.RFC.`5322`.DateTime("Mon, 15 Jan 2024 14:30:00 -0800")))

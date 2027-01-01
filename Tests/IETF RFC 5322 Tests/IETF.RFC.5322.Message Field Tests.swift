@@ -6,7 +6,7 @@ extension `IETF.RFC.5322.Message Tests` {
     @Suite
     struct Fields {
 
-        @Test
+        @Test(.tags(.`section 3.6`, .`rule fields`))
         func `a message with only From, Date and a body has no other field`() throws {
             let message = try IETF.RFC.`5322`.Message(
                 originator: .init(from: list("jdoe@machine.example")),
@@ -18,7 +18,7 @@ extension `IETF.RFC.5322.Message Tests` {
             #expect(message.subject == nil)
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.2`, .`rule from`, .`rule sender`))
         func `several authors, those of groups counted, need a Sender`() throws {
             #expect(throws: IETF.RFC.`5322`.Message.Originator.Error.missingSender) {
                 try IETF.RFC.`5322`.Message.Originator(from: list("ben@example.com,carol@example.com"))
@@ -37,7 +37,7 @@ extension `IETF.RFC.5322.Message Tests` {
             }
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.3`, .`rule to`, .`rule cc`, .`rule bcc`))
         func `To and Cc name at least one address and Bcc may be empty`() throws {
             #expect(throws: IETF.RFC.`5322`.Message.Destination.Error.emptyTo) {
                 try IETF.RFC.`5322`.Message.Destination(to: .init([]))
@@ -48,7 +48,7 @@ extension `IETF.RFC.5322.Message Tests` {
             #expect(try IETF.RFC.`5322`.Message.Destination(to: nil, bcc: .init([])).bcc?.addresses == [])
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.4`, .`rule message-id`, .`rule in-reply-to`, .`rule references`))
         func `identification and keyword lists that are present are not empty`() throws {
             let originator = try IETF.RFC.`5322`.Message.Originator(from: list("a@example.com"))
             #expect(throws: IETF.RFC.`5322`.Message.Error.emptyField(.references)) {
@@ -59,7 +59,7 @@ extension `IETF.RFC.5322.Message Tests` {
             }
         }
 
-        @Test
+        @Test(.tags(.`rule reply-to`))
         func `an empty reply field and a comment with a line break are refused`() throws {
             let originator = try IETF.RFC.`5322`.Message.Originator(from: list("a@example.com"))
             let date = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 0)
@@ -75,7 +75,7 @@ extension `IETF.RFC.5322.Message Tests` {
             }
         }
 
-        @Test
+        @Test(.tags(.`section 3.6`, .`rule fields`))
         func `the limits of the field table hold for additional headers`() throws {
             let originator = try IETF.RFC.`5322`.Message.Originator(from: list("a@example.com"))
             let sender = try IETF.RFC.`5322`.Header(name: .sender, value: .init("b@example.com"))
@@ -95,35 +95,38 @@ extension `IETF.RFC.5322.Message Tests` {
             }
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.7`, .`rule trace`, .`rule return`, .`rule path`, .`rule received`, .`rule received-token`))
         func `a trace block has a Received field`() {
             #expect(throws: IETF.RFC.`5322`.Message.Trace.Error.emptyReceived) {
                 try IETF.RFC.`5322`.Message.Trace(received: [])
             }
         }
 
-        @Test(arguments: [
-            ("a\rb", IETF.RFC.`5322`.Message.Error.bareLineBreakInBody),
-            ("a\nb", .bareLineBreakInBody),
-            ("a\r", .bareLineBreakInBody),
-            ("a\n\r", .bareLineBreakInBody),
-            ("a\u{0}b", .nullInBody),
-            (String(repeating: "a", count: 999), .bodyLineTooLong),
-        ])
+        @Test(
+            .tags(.`section 2.1.1`, .`section 2.3`, .`rule text`, .`rule body`, .`section 3.5`, .`rule message`),
+            arguments: [
+                ("a\rb", IETF.RFC.`5322`.Message.Error.bareLineBreakInBody),
+                ("a\nb", .bareLineBreakInBody),
+                ("a\r", .bareLineBreakInBody),
+                ("a\n\r", .bareLineBreakInBody),
+                ("a\u{0}b", .nullInBody),
+                (String(repeating: "a", count: 999), .bodyLineTooLong),
+            ]
+        )
         func `a body that the grammar refuses is refused`(body: String, error: IETF.RFC.`5322`.Message.Error) {
             #expect(throws: error) {
                 try message(body: body)
             }
         }
 
-        @Test
+        @Test(.tags(.`section 2.1.1`, .`section 2.3`, .`rule text`, .`rule body`))
         func `a body of 998-octet lines and octets above 127 is held`() throws {
             let line = String(repeating: "a", count: 998)
             #expect(try message(body: "\(line)\r\n\(line)\r\n").body.count == 2000)
             #expect(try message(body: "Café\r\n").body.count == 7)
         }
 
-        @Test
+        @Test(.tags(.`section 3.6.4`, .`rule message-id`, .`rule in-reply-to`, .`rule references`))
         func `a reply takes References from the parent's References, else its single In-Reply-To`() throws {
             let one = try IETF.RFC.`5322`.Message.ID("<1@x.test>")
             let two = try IETF.RFC.`5322`.Message.ID("<2@x.test>")
@@ -139,7 +142,26 @@ extension `IETF.RFC.5322.Message Tests` {
             #expect(both.references == nil)
         }
 
-        @Test
+        @Test(
+            .tags(
+                .`section 3.6.3`,
+                .`rule to`,
+                .`rule cc`,
+                .`rule bcc`,
+                .`section 3.6.5`,
+                .`rule subject`,
+                .`rule comments`,
+                .`rule keywords`,
+                .`section 3.6.6`,
+                .`rule resent-date`,
+                .`rule resent-from`,
+                .`rule resent-sender`,
+                .`rule resent-to`,
+                .`rule resent-cc`,
+                .`rule resent-msg-id`,
+                .`section 5`
+            )
+        )
         func `a reply answers with one Re, never to Bcc recipients or resenders`() throws {
             let parent = try IETF.RFC.`5322`.Message(
                 originator: .init(from: list("a@example.com")),

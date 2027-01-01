@@ -37,7 +37,7 @@ struct `IETF.RFC.5322.DateTime.Value Tests` {
         #expect(kept == date)
     }
 
-    @Test
+    @Test(.tags(.`rule day-of-week`, .`rule day-name`))
     func `the day name needs its comma`() {
         #expect(throws: IETF.RFC.`5322`.DateTime.Error.invalidFormat("expected ',' after the day name")) {
             try IETF.RFC.`5322`.DateTime("Tue 15 Nov 1994 08:12:31 +0000")
@@ -51,13 +51,14 @@ struct `IETF.RFC.5322.DateTime.Value Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`rule obs-zone`))
     func `a military zone letter reads as UTC in either case`() throws {
         #expect(try IETF.RFC.`5322`.DateTime("15 Nov 1994 08:12:31 z").timezoneOffsetSeconds == 0)
         #expect(try IETF.RFC.`5322`.DateTime("15 Nov 1994 08:12:31 Z").timezoneOffsetSeconds == 0)
     }
 
     @Test(
+        .tags(.`section 3.1`, .`section 4`, .`section 3.3`, .`rule date-time`, .`section 3.6.1`, .`rule orig-date`),
         arguments: [
             (-2_208_988_800, 0, true), (-2_208_988_801, 0, false), (-2_208_988_800, -60, false), (-2_208_988_860, 60, true),
             (0, 359_940, true), (0, 360_000, false), (0, -359_940, true), (0, -360_000, false), (0, 3_661, false),

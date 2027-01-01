@@ -12,7 +12,7 @@ import Testing
 @Suite
 struct `IETF.RFC.5322.Message.ID Tests` {
 
-    @Test
+    @Test(.tags(.`rule msg-id`, .`rule id-left`, .`rule id-right`, .`rule no-fold-literal`))
     func `an identifier has a left and a right side`() throws {
         let identifier = try IETF.RFC.`5322`.Message.ID(" (id) <5678.21-Nov-1997@example.com> (end)")
         #expect(identifier.idLeft == "5678.21-Nov-1997")
@@ -21,21 +21,24 @@ struct `IETF.RFC.5322.Message.ID Tests` {
         #expect(try IETF.RFC.`5322`.Message.ID("a@[192.0.2.1]").idRight == "[192.0.2.1]")
     }
 
-    @Test
+    @Test(.tags(.`rule obs-id-left`, .`rule obs-id-right`))
     func `A.6.3 reads the obsolete identifier`() throws {
         let identifier = try IETF.RFC.`5322`.Message.ID("<1234   @   local(blah)  .machine .example>")
         #expect(identifier.description == "<1234@local.machine.example>")
         #expect(identifier.isGenerable)
     }
 
-    @Test(arguments: [
-        "<a@b@c>", "<@>", "<a@>", "<@b>", "<..@..>", "<a(b@c>", "<a<b@c>", "a@b>", "<a@b", "<a@b> x",
-    ])
+    @Test(
+        .tags(.`rule msg-id`, .`rule id-left`, .`rule id-right`, .`rule no-fold-literal`),
+        arguments: [
+            "<a@b@c>", "<@>", "<a@>", "<@b>", "<..@..>", "<a(b@c>", "<a<b@c>", "a@b>", "<a@b", "<a@b> x",
+        ]
+    )
     func `text that is no identifier is refused`(_ text: String) {
         #expect(throws: IETF.RFC.`5322`.Message.ID.Error.self) { try IETF.RFC.`5322`.Message.ID(text) }
     }
 
-    @Test
+    @Test(.tags(.`section 3.6.4`, .`rule message-id`, .`rule in-reply-to`, .`rule references`))
     func `a list reads one or more identifiers`() throws {
         let list = try IETF.RFC.`5322`.Message.ID.List("<a@x.test> <b@x.test>(c)\r\n <c@x.test><d@x.test>")
         #expect(list.ids.map(\.idLeft) == ["a", "b", "c", "d"])
@@ -43,7 +46,7 @@ struct `IETF.RFC.5322.Message.ID Tests` {
         #expect(list.isGenerable)
     }
 
-    @Test
+    @Test(.tags(.`section 4.5.4`, .`rule obs-message-id`, .`rule obs-in-reply-to`, .`rule obs-references`))
     func `the phrases of the obsolete form are ignored`() throws {
         let list = try IETF.RFC.`5322`.Message.ID.List(
             #"Your message of "Tue, 1 Jul" <a@x.test> from John Q. Doe <b@x.test>"#
@@ -59,7 +62,7 @@ struct `IETF.RFC.5322.Message.ID Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`rule obs-id-left`, .`rule obs-id-right`))
     func `an identifier with a quoted left side is read and not generated`() throws {
         let identifier = try IETF.RFC.`5322`.Message.ID(#"<"a b"@x.test>"#)
         #expect(identifier.idLeft == "a b")
@@ -75,7 +78,7 @@ struct `IETF.RFC.5322.Message.ID Tests` {
         #expect(identifier.description == "<a.b@x.test>")
     }
 
-    @Test
+    @Test(.tags(.`rule msg-id`, .`rule id-left`, .`rule id-right`, .`rule no-fold-literal`))
     func `an identifier with a domain literal can be generated`() throws {
         #expect(try IETF.RFC.`5322`.Message.ID("a@[192.0.2.1]").isGenerable)
     }
@@ -203,7 +206,7 @@ struct `IETF.RFC.5322.Message.ID Tests` {
         #expect(throws: Self.fault("(a", .commercialAt)) { try IETF.RFC.`5322`.Message.ID.read(&input) }
     }
 
-    @Test
+    @Test(.tags(.`rule msg-id`, .`rule id-left`, .`rule id-right`, .`rule no-fold-literal`))
     func `a unique part is dot-atom text and its domain may be written`() throws {
         let domain = try IETF.RFC.`5322`.Domain("x.test")
         let reason = "Unique part must be dot-atom-text (RFC 5322 3.6.4)"
@@ -224,7 +227,7 @@ struct `IETF.RFC.5322.Message.ID Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`rule obs-id-left`, .`rule obs-id-right`))
     func `an identifier read in an obsolete form is not written`() throws {
         #expect(try !IETF.RFC.`5322`.Message.ID("<a@[b\\]]>").isGenerable)
         #if Coder
