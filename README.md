@@ -8,6 +8,8 @@ Class: standard.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
+Only this package's own tests cover it: no public test program and no public test data does.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main")`
@@ -132,6 +134,10 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 ### IETF_RFC_5322_Foundation_Integration
 
 - `IETF.RFC.5322.DateTime.Format` (struct)
+
+## Later documents
+
+- Follows RFC 6854: Section 2 allows group syntax in From and Sender and their Resent forms; this package already reads and writes address lists there and refuses a Sender group with several mailboxes.
 
 ## Left out
 
