@@ -29,7 +29,7 @@ extension IETF.RFC.`5322` {
 extension IETF.RFC.`5322`.Header {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: [Byte](bitPatterns: string.utf8))
     }
 
     @inlinable

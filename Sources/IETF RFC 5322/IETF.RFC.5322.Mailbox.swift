@@ -61,7 +61,7 @@ extension IETF.RFC.`5322` {
 extension IETF.RFC.`5322`.Mailbox {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: [Byte](bitPatterns: string.utf8))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
@@ -128,7 +128,7 @@ extension IETF.RFC.`5322`.Mailbox {
         }
         guard IETF.RFC.`5322`.Token.take(0x40, from: &input) else {
             guard rest.utf8.contains(0x40) else { throw .missingAtSign }
-            throw .localPart(LocalPart.fault(in: [Byte](rest.utf8.lazy.map(Byte.init(bitPattern:)))))
+            throw .localPart(LocalPart.fault(in: [Byte](bitPatterns: rest.utf8)))
         }
         do throws(IETF.RFC.`5322`.Domain.Error) {
             return (localPart, try IETF.RFC.`5322`.Domain.read(&input))

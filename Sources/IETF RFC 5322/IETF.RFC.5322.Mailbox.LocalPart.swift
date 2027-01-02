@@ -23,7 +23,7 @@ extension IETF.RFC.`5322`.Mailbox {
 extension IETF.RFC.`5322`.Mailbox.LocalPart {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: [Byte](bitPatterns: string.utf8))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
@@ -63,7 +63,7 @@ extension IETF.RFC.`5322`.Mailbox.LocalPart {
         }
         input.seek(to: start)
         let rest = IETF.RFC.`5322`.Token.rest(&input)
-        throw Self.fault(in: [Byte](rest.utf8.lazy.map(Byte.init(bitPattern:))))
+        throw Self.fault(in: [Byte](bitPatterns: rest.utf8))
     }
 
     static func fault(in bytes: [Byte]) -> IETF.RFC.`5322`.Mailbox.LocalPart.Error {

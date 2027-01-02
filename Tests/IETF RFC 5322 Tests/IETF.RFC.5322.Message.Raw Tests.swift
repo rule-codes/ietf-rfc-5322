@@ -8,7 +8,7 @@ struct `IETF.RFC.5322.Message.Raw Tests` {
     typealias Raw = IETF.RFC.`5322`.Message.Raw
 
     static func text(_ bytes: [Byte]) -> String {
-        String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+        String(decoding: bytes, as: UTF8.self)
     }
 
     static let texts: [(String, [String], String?)] = [

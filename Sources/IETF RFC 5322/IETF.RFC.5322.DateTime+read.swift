@@ -195,6 +195,6 @@ extension IETF.RFC.`5322`.DateTime {
     }
 
     private static func text(_ bytes: [Byte]) -> String {
-        String(decoding: bytes.lazy.map({ $0.bitPattern }), as: UTF8.self)
+        String(decoding: bytes, as: UTF8.self)
     }
 }

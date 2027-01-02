@@ -115,7 +115,7 @@ struct `IETF.RFC.5322.Message.ID Tests` {
     }
 
     static func text(_ bytes: some Swift.Sequence<Byte>) -> String {
-        String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+        String(decoding: bytes, as: UTF8.self)
     }
 
     @Test(arguments: texts)

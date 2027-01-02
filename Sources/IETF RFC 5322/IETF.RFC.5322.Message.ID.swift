@@ -28,7 +28,7 @@ extension IETF.RFC.`5322`.Message {
 extension IETF.RFC.`5322`.Message.ID {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: [Byte](bitPatterns: string.utf8))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)

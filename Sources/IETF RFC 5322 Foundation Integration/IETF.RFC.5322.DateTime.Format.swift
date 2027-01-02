@@ -28,7 +28,7 @@
         public func parse(
             _ value: some StringProtocol
         ) throws(IETF.RFC.`5322`.DateTime.Error) -> Foundation.Date {
-            try IETF.RFC.`5322`.DateTime(ascii: value.utf8.map(Byte.init(bitPattern:))).foundationDate
+            try IETF.RFC.`5322`.DateTime(ascii: [Byte](bitPatterns: value.utf8)).foundationDate
         }
     }
 

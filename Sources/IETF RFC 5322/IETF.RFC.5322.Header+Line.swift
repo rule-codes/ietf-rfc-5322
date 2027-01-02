@@ -25,7 +25,7 @@ extension IETF.RFC.`5322`.Header {
         var scope = FoldingScope()
         var result: [Byte] = []
         result.reserveCapacity(name.description.utf8.count + ": ".utf8.count + bytes.count)
-        result.append(contentsOf: name.description.utf8.lazy.map(Byte.init(bitPattern:)))
+        result.append(bitPatterns: name.description.utf8)
         result.append(Byte(bitPattern: 0x3A))
         let colonEnd = result.count
         result.append(Byte(bitPattern: 0x20))

@@ -50,7 +50,7 @@ extension IETF.RFC.`5322`.Header.Value {
     var text: String { rawValue }
 
     var octets: [Byte] {
-        [Byte](rawValue.utf8.lazy.map(Byte.init(bitPattern:)))
+        [Byte](utf8: rawValue)
     }
 
     public var isGenerable: Bool {

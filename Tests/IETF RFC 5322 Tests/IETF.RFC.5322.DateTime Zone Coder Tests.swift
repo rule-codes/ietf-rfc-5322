@@ -10,7 +10,7 @@
         struct `Date-time coder zone digits` {
             @Test(arguments: ["+-100", "+01-5", "+0+00", "-+100"])
             func `a sign inside the zone digits is refused`(_ zone: String) {
-                var input = ArraySlice(("Tue, 15 Nov 1994 08:12:31 " + zone).utf8.map(Byte.init(bitPattern:)))
+                var input = ArraySlice([Byte](bitPatterns: ("Tue, 15 Nov 1994 08:12:31 " + zone).utf8))
                 #expect(throws: IETF.RFC.`5322`.DateTime.Error.self) {
                     try IETF.RFC.`5322`.DateTime.coder.parse(&input)
                 }

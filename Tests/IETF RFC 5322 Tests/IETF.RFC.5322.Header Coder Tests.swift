@@ -156,7 +156,7 @@
         ) throws {
             let header = try IETF.RFC.`5322`.Header(name: .to, value: .init(value))
             let bytes = try IETF.RFC.`5322`.Header.coder.serialize(header)
-            #expect(String(decoding: bytes.map(\.bitPattern), as: UTF8.self) == lines.joined(separator: "\r\n"))
+            #expect(String(decoding: bytes, as: UTF8.self) == lines.joined(separator: "\r\n"))
         }
 
         @Test

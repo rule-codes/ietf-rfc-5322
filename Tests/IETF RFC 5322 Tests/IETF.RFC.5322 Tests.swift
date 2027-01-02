@@ -27,7 +27,7 @@ struct `IETF.RFC.5322 Tests` {
         _ codes: [UInt8],
         _ read: (inout ArraySlice<Byte>) throws(Failure) -> Value?
     ) -> Value? {
-        var input = codes.map(Byte.init(bitPattern:))[...]
+        var input = [Byte](bitPatterns: codes)[...]
         let value = attempt { () throws(Failure) in try read(&input) }
         return input.isEmpty ? value : nil
     }
@@ -91,7 +91,7 @@ struct `IETF.RFC.5322 Tests` {
     @Test(.tags(.`section 2.2`, .`rule field-name`, .`rule ftext`))
     func `a field name holds printable characters except the colon`() {
         let ftext = Set<UInt8>(33...57).union(59...126)
-        let read = Self.accepted { IETF.RFC.`5322`.Message.Raw.Field(bytes: [$0, 0x3A].map(Byte.init(bitPattern:))).name != nil }
+        let read = Self.accepted { IETF.RFC.`5322`.Message.Raw.Field(bytes: [Byte](bitPatterns: [$0, 0x3A])).name != nil }
 
         #expect(read == ftext)
     }
@@ -99,7 +99,7 @@ struct `IETF.RFC.5322 Tests` {
     @Test(.tags(.`section 2.2.1`, .`rule unstructured`, .`rule obs-utext`, .`rule obs-unstruct`))
     func `an unstructured body is read with every ASCII character and written with the printable ones`() throws {
         let header = { (code: UInt8) in
-            Self.attempt { try IETF.RFC.`5322`.Message.Raw.Field(bytes: [0x58, 0x3A, 0x61, code, 0x62].map(Byte.init(bitPattern:))).header() }
+            Self.attempt { try IETF.RFC.`5322`.Message.Raw.Field(bytes: [Byte](bitPatterns: [0x58, 0x3A, 0x61, code, 0x62])).header() }
         }
         let read = Self.accepted { header($0) != nil }
         let kept = read.filter { header($0)?.value.rawValue == String(decoding: [0x61, $0, 0x62], as: UTF8.self) }
