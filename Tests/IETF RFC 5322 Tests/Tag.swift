@@ -51,6 +51,7 @@ extension Tag {
     @Tag static var `rule date-time`: Self
     @Tag static var `rule day-of-week`: Self
     @Tag static var `rule day-name`: Self
+    @Tag static var `rule date`: Self
     @Tag static var `rule day`: Self
     @Tag static var `rule month`: Self
     @Tag static var `rule year`: Self

@@ -166,7 +166,7 @@ struct `IETF.RFC.5322.DateTime+read Tests` {
     }
 
     @Test(
-        .tags(.`section 3.3`, .`rule date-time`),
+        .tags(.`section 3.3`, .`rule date-time`, .`rule date`),
         arguments: [
             ("Thu, 13 Feb 1969 23:32:54 -0330", -27_723_426),
             ("Fri, 21 Nov 1997 09:55:06 -0600", 880_127_706),
@@ -206,7 +206,20 @@ struct `IETF.RFC.5322.DateTime+read Tests` {
     ]
 
     @Test(
-        .tags(.`section 3.3`, .`rule date-time`, .`rule day-of-week`, .`rule day-name`, .`rule day`, .`rule month`, .`rule time`, .`rule time-of-day`, .`rule hour`, .`rule minute`, .`rule second`),
+        .tags(
+            .`section 3.3`,
+            .`rule date-time`,
+            .`rule day-of-week`,
+            .`rule day-name`,
+            .`rule date`,
+            .`rule day`,
+            .`rule month`,
+            .`rule time`,
+            .`rule time-of-day`,
+            .`rule hour`,
+            .`rule minute`,
+            .`rule second`
+        ),
         arguments: faults
     )
     func `a fault in a date is named with its text`(_ text: String, _ error: IETF.RFC.`5322`.DateTime.Error) {
